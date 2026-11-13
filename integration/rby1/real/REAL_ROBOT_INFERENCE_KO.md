@@ -193,3 +193,21 @@ UPC client 가 수집 때와 **같은 방식으로** 관측을 만들어야 하�
 | 04:05:29 | 학습 20k step 시작 (`EST_GIB=48`) | 1.4 s/it → 끝 ~11:55 KST [E] |
 | 04:07 | serve 첫 시도 실패 | tmux 가 tmux server 환경을 물려받아 benchmark checkout 의 openpi 를 import (config 없음). serve 를 스크립트 경유 (`_serve_fg`, env.sh source) 로 고침 |
 | 04:13–04:15 | smoke checkpoint 서빙 · `probe` · `ws_check` · fake client | 경로 정상. 왕복 200 ms, 첫 call 34 s. 왼쪽 idx 0–7 변화 ≤ 0.0024. smoke (30 step) 라 오른팔 MAE 0.18 rad (최종 checkpoint 와 비교용). fake loop: 10 추론 · 100 step, step 제한 동작, jump 문턱 정지 동작 |
+
+## 8. 놓치기 쉬운 것 (13:00 전에 확인)
+
+1. **노트북의 SDM SSH 접속.**
+   - tunnel 은 로봇 옆 노트북에서 SDM 에 SSH 로 붙을 수 있어야 한다. 지금 VS Code 로 붙는 PC 와 다른 노트북이면 key · `~/.ssh/config` 를 미리 옮긴다.
+   - 미리 `ssh <SDM host> true` 로 확인한다.
+2. **로봇 LAN ↔ 노트북 방화벽.** 노트북 8100 inbound 허용. UPC 에서 `nc -zv <노트북 IP> 8100` 로 확인한다.
+3. **서버 데우기.** 서버를 띄운 뒤 첫 call 은 34 s (JIT) 걸린다. 시험 전에 `probe` 로 한 번 부른다.
+4. **시작 자세.** 준비 자세가 아니라 데이터 첫 frame 중앙값 (§1.2) 이다. `--robot rby1-lerobot` 은 시작할 때 6 s 동안 그 자세로 옮긴다 (`--no-move-to-start` 로 끔).
+5. **장면 재현.** 책상 · 바구니 · 블록 위치와 조명을 수집 때와 맞춘다. 데이터는 64 episode, 한 장면이다.
+6. **기록.**
+   - 서버 `--record` (`policy_records/`) 와 client `rollouts/` 를 남긴다.
+   - 외부 카메라로 시험 영상을 찍어 둔다 (supplement 후보).
+   - 이 기록은 뒤에 RB-Y1 AG3S 의 attention head 를 다시 고를 때 쓴다 (계획표 §4.4).
+7. **GPU 일정.**
+   - 시험이 끝나면 서버를 끄고 (`tmux kill-session -t rby1_real_serve`) SL-AUD 세션 (dev-7a) 에 알린다.
+   - 그때까지 논문 queue 는 멈춰 있다 (마감 11-17 20:59).
+8. **GitHub push.** SDM 에는 push 인증이 없다 (`gh`, SSH key, credential 모두 없음). branch `rby1-real/red-block` 의 commit 은 인증이 있는 곳에서 push 한다.
