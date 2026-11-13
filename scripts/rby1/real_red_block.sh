@@ -15,6 +15,8 @@
 #   bash scripts/rby1/real_red_block.sh train    # GPU(shared lock): 20k step, tmux session rby1_real_red_block
 #   bash scripts/rby1/real_red_block.sh resume   # 같은 run 에서 마지막 checkpoint 부터 이어서
 #   bash scripts/rby1/real_red_block.sh status   # run dir, tmux, gpu_lock, checkpoint 목록, log 끝
+#   bash scripts/rby1/real_red_block.sh serve [STEP]  # GPU(shared lock): 실물 inference 서버, tmux rby1_real_serve, port 8100
+#   bash scripts/rby1/real_red_block.sh probe    # CPU: 학습 frame 으로 서버 왕복 latency · action 차이 점검 (로봇 없음)
 #
 # 환경 변수: EST_GIB (gpu_lock 추정 peak, 기본 60 — smoke 결과로 고친다), NUM_WORKERS (기본 2: pod 규칙
 # 세션당 CPU worker <= 2), EXP (기본 red_block_v1), RBY1_MAIN_CHECKOUT (기본 /mnt/dev/AG3S_VLA).
@@ -211,7 +213,52 @@ cmd_status() {
   if [ -f "$log" ]; then echo "--- $log (끝)"; tail -n 5 "$log"; fi
 }
 
+# 실물 inference 서버. 인자 = checkpoint step (없으면 가장 큰 step). SERVE_PORT (기본 8100), SERVE_GIB (기본 16),
+# SERVE_EXP (기본 $EXP, smoke 로 경로 점검할 때 SERVE_EXP=smoke). 서버는 자기 run dir 을 새로 만든다 (serve_policy 의
+# log 파일이 mode "x" 라 학습 run dir 을 다시 쓰지 않는다). policy_records 는 그 run dir 아래에 남는다.
+SERVE_PORT="${SERVE_PORT:-8100}"
+SERVE_TMUX=rby1_real_serve
+ckpt_dir() {
+  local base="$AG3S_RUN_DIR/checkpoints/$CONFIG/${SERVE_EXP:-$EXP}" step="${1:-}"
+  if [ -z "$step" ]; then
+    step="$(ls -1 "$base" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail -1)"
+  fi
+  [ -n "$step" ] && [ -d "$base/$step/params" ] || die "checkpoint 없음: $base/${step:-<step>}"
+  echo "$base/$step"
+}
+
+cmd_serve() {
+  load_run
+  local ck; ck="$(ckpt_dir "${1:-}")"
+  command -v tmux >/dev/null || die "tmux 없음"
+  tmux has-session -t "$SERVE_TMUX" 2>/dev/null && die "tmux session 이 이미 있음: $SERVE_TMUX (끄기: tmux kill-session -t $SERVE_TMUX)"
+  local log="$AG3S_RUN_DIR/logs/serve_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)_port${SERVE_PORT}.console.log"
+  # tmux 세션은 tmux server 의 환경을 물려받는다 (env.sh 의 PYTHONPATH 가 없음 -> venv editable install 인 benchmark
+  # checkout 의 openpi 를 import). 그래서 train 처럼 이 스크립트를 다시 불러 env.sh 를 source 한다 (11-14 04:07 실패 재현).
+  tmux new-session -d -s "$SERVE_TMUX" \
+    "cd '$ROOT' && SERVE_PORT='$SERVE_PORT' SERVE_GIB='${SERVE_GIB:-16}' bash scripts/rby1/real_red_block.sh _serve_fg '$ck' 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
+  echo "serving $ck on 0.0.0.0:$SERVE_PORT (tmux $SERVE_TMUX, log $log)"
+  echo "점검: bash scripts/rby1/real_red_block.sh probe   |   끄기: tmux kill-session -t $SERVE_TMUX"
+}
+
+cmd__serve_fg() {
+  local ck="$1"
+  echo "$(date -Is) serve $ck port=$SERVE_PORT est=${SERVE_GIB:-16}GiB"
+  env -u AG3S_RUN_DIR "$PY" -c 'import openpi, sys; print("openpi:", openpi.__file__)'
+  env -u AG3S_RUN_DIR "$PY" scripts/setup/gpu_lock.py shared --est-gib "${SERVE_GIB:-16}" --tag rby1-real-serve -- \
+    env -u AG3S_RUN_DIR "$PY" third_party/openpi/scripts/serve_policy.py --port "$SERVE_PORT" --record \
+      --default-prompt "Pick up the red block and place it in the basket" \
+      policy:checkpoint --policy.config "$CONFIG" --policy.dir "$ck"
+}
+
+cmd_probe() {
+  load_run
+  local out="$AG3S_RUN_DIR/logs/probe_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S).json"
+  JAX_PLATFORMS=cpu "$PY" scripts/rby1/real_red_block_probe.py --host 127.0.0.1 --port "$SERVE_PORT" --json-out "$out" "$@"
+  echo "probe json: $out"
+}
+
 case "${1:-}" in
-  init|check|fetch|norm|smoke|train|resume|status|_train_fg) sub="$1"; shift; "cmd_${sub}" "$@" ;;
-  *) sed -n '2,22p' "$0"; exit 2 ;;
+  init|check|fetch|norm|smoke|train|resume|status|serve|probe|_train_fg|_serve_fg) sub="$1"; shift; "cmd_${sub}" "$@" ;;
+  *) sed -n '2,24p' "$0"; exit 2 ;;
 esac
