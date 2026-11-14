@@ -2,7 +2,8 @@
 
 > 작성: sdm-rby1real, 2026-11-14 14:4x KST. 대상: UPC 에서 촬영 · 수집을 맡는 사람과 UPC Claude.
 > 목적: (1) 세 카메라의 intrinsics · extrinsics (hand-eye) 를 구해 depth 를 로봇 base frame 에 정확히 올린다.
-> (2) 다음 과제 (테이블 위 풀 2 · 목공본드 1 → 쓰레기통 [오른손], 컵 3 → 3구 거치대 [왼손]) 의 정책 학습과 AG3S 검증 · 개발에 쓸 데이터를 한 번에 모은다.
+> (2) 다음 과제의 정책 학습과 AG3S 검증 · 개발에 쓸 데이터를 한 번에 모은다.
+> **과제 (11-14 19:2x 변경):** 시뮬 과일 episode 처럼 가운데 바구니 1 개, 좌우에 컵 3 개 · 블록 3 개 (빨강 · 초록 · 파랑) → 물체 하나를 집어 바구니에 넣는다.
 
 ---
 
@@ -101,7 +102,7 @@ A1 과 같은 방법으로 왼팔.
 
 1. **depth 정확도 확인:** 보드를 그대로 둔 채, 준비 자세에서 세 카메라로 5 장 (보드 평면과 depth 평면을 비교).
 2. **로봇 자기 몸:** 테이블에 아무것도 없이, 양팔을 3–4 가지 자세로 두고 세 카메라 color + depth. depth 에서 로봇 점을 지우는 self-filter 가 실물 로봇과 맞는지 본다.
-3. **실제 과제 장면 정지 촬영:** 풀 2 · 본드 1 · 컵 3 · 쓰레기통 · 3구 거치대를 5 가지 배치로 놓고, 준비 자세에서 세 카메라 color + depth + 관절. AG3S 를 로봇 없이 먼저 돌려 보는 데 쓴다 (계획 P2 · P4).
+3. **실제 과제 장면 정지 촬영:** 바구니 · 컵 3 · 블록 3 (R · G · B) 을 5 가지 배치로 놓고, 준비 자세에서 세 카메라 color + depth + 관절. AG3S 를 로봇 없이 먼저 돌려 보는 데 쓴다 (계획 P2 · P4).
 
 ---
 
@@ -129,11 +130,12 @@ A1 과 같은 방법으로 왼팔.
 
 ### C2. episode 설계 (정책 학습)
 
-1. **한 episode = 물체 하나를 옮기는 일 하나 (atomic)** 를 권한다. 예:
-   - 오른손: "put the left glue stick in the trash bin", "put the wood glue in the trash bin"
-   - 왼손: "place the red cup in the left slot"
+1. **한 episode = 물체 하나를 집어 바구니에 넣기 (atomic)** 를 권한다. 예:
+   - "Pick up the red block and place it in the basket" (기존 red_block 데이터와 같은 문장 형식)
+   - "Pick up the left cup and place it in the basket"
    - 문장에 **물체 이름 (명사)** 을 꼭 넣는다. RB-Y1 AG3S 의 attention cell 은 prompt 의 명사 token 을 읽는다 (`noun_target`).
-   - 같은 물체가 둘 (풀 2, 컵 3) 이면 구분하는 말 (left / right, 색) 을 정해 일관되게 쓴다.
+   - 블록은 색으로 구분한다. 컵이 셋 다 같으면 **로봇 시점 좌 · 중 · 우** (episode 시작 때, 테이블 전체 기준) 로 부른다. 컵 색이 다르면 색으로.
+   - 손은 물체가 놓인 쪽 팔 (로봇 오른쪽 물체 → 오른손).
 2. **episode 마다 대상 물체 id 와 손 (left / right)** 을 metadata 로 남긴다 (prompt 와 별도 필드). AG3S 평가에서 "대상 vs 장애물" 정답이 된다.
 3. **시작 자세:** red_block 데이터는 움직임 시작에서 잘리고 ep000 (준비 자세 시작) 을 빼서, 실물 시험 때 시작 자세를 따로 맞춰야 했다. 이번에는 **모든 episode 를 준비 자세에서 시작**하고 자르지 않거나 (가장 간단), 자른다면 시작 frame 을 metadata 에 남긴다.
 4. **양팔:** 이번 과제는 양팔을 쓴다. 한 episode 에서 쓰지 않는 팔은 준비 자세에 두는지, 다른 일을 하는지 정해서 일관되게.
@@ -145,7 +147,7 @@ A1 과 같은 방법으로 왼팔.
 
 1. 과제 장면 정지 촬영 (A5-3) — 배치를 바꿔 10 장 정도.
 2. 각 물체 하나만 테이블에 두고 세 카메라 depth 촬영 (물체별 1–2 장). 물체 크기 · 모양 확인용 (예: `--graspable-hand-sized-mm` 같은 크기 규칙).
-3. 쓰레기통 · 3구 거치대의 위치를 바꾼 장면 (목적지 인식).
+3. 바구니 위치를 조금씩 바꾼 장면 (목적지 인식).
 4. **손 모양 (실물 그리퍼 · bracket 이 MuJoCo 와 달라서 필요, 11-14 추가):** 테이블 위 물체를 치우거나, 손을 테이블에서 30 cm 이상 들어 **손 뒤에 아무것도 없게** 한 뒤 head 로 찍는다.
    - 손마다 손목을 돌려 가며 6–8 장 (위 · 옆 · 아래가 head 에 보이도록), 그리퍼 열림 · 닫힘 둘 다.
    - calibration 촬영처럼 A4 형식 (zed_raw · 관절 24). 2–3 분이면 된다.
@@ -187,18 +189,19 @@ A1 과 같은 방법으로 왼팔.
 
 | 필드 | 예 |
 |---|---|
-| `task` | `"put the left glue stick in the trash bin"` |
+| `task` | `"Pick up the red block and place it in the basket"` |
 | `hand` | `"right"` / `"left"` |
-| `target_object` | `glue_stick_1`, `glue_stick_2`, `wood_glue`, `cup_1`, `cup_2`, `cup_3` |
-| `target_desc` | `"left glue stick"` (문장에 쓴 구분 말) |
-| `destination` | `trash_bin`, `slot_left`, `slot_middle`, `slot_right` |
+| `target_object` | `block_red`, `block_green`, `block_blue`, `cup_1`, `cup_2`, `cup_3` |
+| `target_desc` | `"red block"`, `"left cup"` (문장에 쓴 구분 말) |
+| `destination` | `basket` |
+| `object_side` | 물체가 처음 놓인 쪽 `left` / `right` (로봇 시점) |
 | `layout_id` | 배치 번호 (같은 배치를 여러 episode 에서 쓰면 같은 값) |
 | `start_pose` | `"ready"` |
 | `success` | `true` / `false` |
 | `contact_note` | 다른 물체를 건드렸으면 무엇을 (없으면 `""`) |
 | `calib_session` | `board1_1114` 등 |
 
-- **과제 문장:** 같은 물체가 여럿이면 **로봇 시점의 좌 · 중 · 우** 로 구분한다 (episode 시작 때 기준).
-  - 오른손: `put the {left|right} glue stick in the trash bin`, `put the wood glue in the trash bin`
-  - 왼손: `place the {left|middle|right} cup in the {left|middle|right} slot`
+- **과제 문장 (11-14 19:2x 변경):** `Pick up the {red|green|blue} block and place it in the basket`,
+  `Pick up the {left|middle|right} cup and place it in the basket` (컵이 같으면 로봇 시점 좌 · 중 · 우, 색이 다르면 색).
+  - `target_object`: `block_red`, `block_green`, `block_blue`, `cup_1`, `cup_2`, `cup_3` / `destination`: `basket` / `hand`: 물체가 놓인 쪽.
 - **안 쓰는 팔:** 준비 자세 그대로, 그리퍼 열림, 그 팔의 leader arm 은 쓰지 않는다.
