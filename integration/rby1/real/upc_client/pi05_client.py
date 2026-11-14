@@ -134,6 +134,10 @@ def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float,
 
 
 def run(args: argparse.Namespace) -> int:
+    spec.use_profile(args.profile)
+    log.info("profile %s | prompt %r | left arm hold %s | left gripper raw hold %.3f | start %s", spec.PROFILE, spec.PROMPT,
+             np.round(np.degrees(spec.LEFT_ARM_HOLD_RAD), 1).tolist(), spec.LEFT_GRIPPER_RAW_HOLD,
+             np.round(np.degrees(spec.RIGHT_ARM_START_RAD), 1).tolist())
     if args.robot == "fake":
         robot, cams = FakeRobot(), FakeCameras()
     elif args.robot == "rby1-lerobot":   # 권장: 수집과 같은 rby1-lerobot Rby1 class
@@ -288,6 +292,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--profile", choices=("red_block", "basket"), default="red_block",
+                    help="과제별 prompt · 왼팔 · 왼 그리퍼 · 시작 자세 (rby1_real_spec.PROFILES)")
     ap.add_argument("--robot", choices=("fake", "rby1-lerobot", "rby1"), default="fake",
                     help="rby1-lerobot (권장, 수집과 같은 Rby1 class) / rby1 (rby1_sdk 직접, 그리퍼 미완)")
     ap.add_argument("--no-move-to-start", action="store_true", help="시작 자세 이동을 건너뛴다")

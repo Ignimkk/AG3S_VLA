@@ -203,7 +203,7 @@ class Rby1Lerobot:
         act = {self._k(f"right_arm_{i}"): float(q7[i]) for i in range(7)}
         act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
         act[self._k("right_gripper_0")] = float(gripper01)
-        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_OPEN)   # 빼면 vendor 가 1.0 (닫힘) 을 보냄
+        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_HOLD)   # profile 의 수집 상태 (red_block 열림 0.002, basket 닫힘 0.999)
         self.robot.send_action(act)
 
     def move_to_start(self, seconds: float = 8.0) -> None:
@@ -215,7 +215,7 @@ class Rby1Lerobot:
         act = {self._k(f"right_arm_{i}"): float(spec.RIGHT_ARM_START_RAD[i]) for i in range(7)}
         act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
         act[self._k("right_gripper_0")] = float(spec.RIGHT_GRIPPER_START)
-        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_OPEN)   # 빼면 vendor 가 1.0 (닫힘) 을 보냄
+        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_HOLD)   # profile 의 수집 상태 (red_block 열림 0.002, basket 닫힘 0.999)
         t0 = time.monotonic()
         while time.monotonic() - t0 < seconds:
             self.robot.send_action(act)

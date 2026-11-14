@@ -82,3 +82,41 @@ def split_action(a16: np.ndarray) -> tuple[np.ndarray, float]:
     a16 = np.asarray(a16)
     assert a16.shape == (16,), a16.shape
     return a16[RIGHT_ARM].astype(np.float64), float(np.clip(a16[RIGHT_GRIPPER], 0.0, 1.0))
+
+
+# ---- 과제별 설정 (profile) ----------------------------------------------------------------------
+# use_profile(name) 이 위의 전역값을 바꾼다. pi05_client.py --profile 로 고른다.
+#   red_block (11-14): 위의 값 그대로.
+#   basket    (11-15): 오른손 · 오른쪽 컵 -> 바구니 (rby1_basket_cup_16d_v1). 수집 내내 왼 그리퍼 닫힘
+#             (sidecar gripper_calib: 왼쪽 close_rad 0.588 ≈ 수집 중 encoder 0.598), 왼팔은 ep3-11 자세.
+PROFILES = {
+    "red_block": dict(
+        PROMPT="Pick up the red block and place it in the basket",
+        LEFT_ARM_HOLD_RAD=[-0.1745, 0.3491, 0.0873, -2.2689, 0.0, 1.3090, -1.3963],
+        LEFT_GRIPPER_POLICY_VALUE=0.998,          # 열림 (정책 규약 1 = 열림)
+        RIGHT_ARM_START_RAD=[-0.4689, -0.4055, -0.0560, -2.0791, -0.4063, 1.6336, 1.3018],
+    ),
+    "basket": dict(
+        PROMPT="Pick up the right cup and place it in the basket",
+        LEFT_ARM_HOLD_RAD=[-0.6029, 0.6504, -0.1856, -1.9742, 0.2961, 1.7012, -0.8713],   # deg [-34.5, 37.3, -10.6, -113.1, 17.0, 97.5, -49.9]
+        LEFT_GRIPPER_POLICY_VALUE=0.001,          # 닫힘
+        RIGHT_ARM_START_RAD=[-0.4981, -0.7876, 0.0994, -1.8244, -0.7637, 1.3456, 1.1812],  # 12 ep 첫 frame 평균 (deg [-28.5, -45.1, 5.7, -104.5, -43.8, 77.1, 67.7])
+    ),
+}
+PROFILE = "red_block"
+
+
+def use_profile(name: str) -> None:
+    global PROMPT, LEFT_ARM_HOLD_RAD, LEFT_GRIPPER_POLICY_VALUE, LEFT_GRIPPER_RAW_OPEN, LEFT_GRIPPER_RAW_HOLD, RIGHT_ARM_START_RAD, PROFILE
+    pr = PROFILES[name]
+    PROFILE = name
+    PROMPT = pr["PROMPT"]
+    LEFT_ARM_HOLD_RAD = np.array(pr["LEFT_ARM_HOLD_RAD"])
+    LEFT_GRIPPER_POLICY_VALUE = pr["LEFT_GRIPPER_POLICY_VALUE"]
+    # 실물 명령용 왼 그리퍼 원시값 (vendor 하드웨어 규약 0 = 열림, 1 = 닫힘) = 1 - 정책값. red_block 0.002 (열림), basket 0.999 (닫힘).
+    LEFT_GRIPPER_RAW_HOLD = 1.0 - LEFT_GRIPPER_POLICY_VALUE
+    LEFT_GRIPPER_RAW_OPEN = LEFT_GRIPPER_RAW_HOLD      # 예전 이름 (호환)
+    RIGHT_ARM_START_RAD = np.array(pr["RIGHT_ARM_START_RAD"])
+
+
+LEFT_GRIPPER_RAW_HOLD = LEFT_GRIPPER_RAW_OPEN
