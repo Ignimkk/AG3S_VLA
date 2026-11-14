@@ -79,6 +79,47 @@ class FakeCameras:
 
 
 # ------------------------------------------------------------------------------------------------
+class VideoRecorder:
+    """step 마다 카메라 최신 frame 을 mp4 로 (별도 thread 에서 encode 해 제어 주기를 밀지 않는다)."""
+
+    def __init__(self, out_dir: pathlib.Path, fps: float) -> None:
+        import queue
+        import threading
+
+        import cv2
+
+        self.cv2, self.q, self.writers, self.out_dir, self.fps = cv2, queue.Queue(maxsize=64), {}, out_dir, fps
+        self.dropped = 0
+        self.th = threading.Thread(target=self._run, daemon=True)
+        self.th.start()
+
+    def push(self, frames: dict[str, np.ndarray]) -> None:
+        try:
+            self.q.put_nowait(frames)
+        except Exception:  # noqa: BLE001  (queue full -> drop, 제어가 우선)
+            self.dropped += 1
+
+    def _run(self) -> None:
+        while True:
+            frames = self.q.get()
+            if frames is None:
+                break
+            for name, img in frames.items():
+                w = self.writers.get(name)
+                if w is None:
+                    h, wd = img.shape[:2]
+                    w = self.cv2.VideoWriter(str(self.out_dir / f"video_{name}.mp4"),
+                                             self.cv2.VideoWriter_fourcc(*"mp4v"), self.fps, (wd, h))
+                    self.writers[name] = w
+                w.write(self.cv2.cvtColor(img, self.cv2.COLOR_RGB2BGR))
+
+    def close(self) -> None:
+        self.q.put(None)
+        self.th.join(timeout=30)
+        for w in self.writers.values():
+            w.release()
+
+
 def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float,
              state16: np.ndarray | None = None) -> dict:
     h, w = spec.MODEL_IMAGE_HW
@@ -100,7 +141,7 @@ def run(args: argparse.Namespace) -> int:
         robot = robot_io_rby1.Rby1Lerobot(
             address=args.address, dry_run=args.dry_run,
             zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial, slow=args.slow)
-        cams = robot
+        cams = robot                     # 같은 객체: close 는 한 번만
     else:                                # rby1_sdk 직접 (그리퍼 driver 미완)
         import robot_io_rby1
         robot = robot_io_rby1.Rby1RightArm(address=args.address, dry_run=args.dry_run)
@@ -112,8 +153,20 @@ def run(args: argparse.Namespace) -> int:
 
     out_dir = pathlib.Path(args.record_dir) / time.strftime("%Y%m%d_%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
-    rec = {"t": [], "q": [], "g": [], "cmd_q": [], "cmd_g": [], "clipped": [], "infer_ms": [], "chunk_first": []}
-    chunks, obs_imgs = [], []
+    rec = {"t": [], "q": [], "g": [], "cmd_q": [], "cmd_g": [], "clipped": [], "infer_ms": [], "chunk_first": [],
+           "meas_q_right": [], "meas_q_left": [], "meas_grip_raw": []}
+    chunks, obs_imgs, obs_state, obs_t = [], [], [], []
+    frames_dir = out_dir / "frames_full"
+    if args.save_full_images:
+        frames_dir.mkdir(exist_ok=True)
+    video = None
+    if args.video and hasattr(robot, "latest_frames"):
+        try:
+            video = VideoRecorder(out_dir, spec.FPS / args.slow)
+        except Exception as e:  # noqa: BLE001
+            log.warning("video 기록 끔: %r", e)
+    stop_reason = "max_seconds"
+    t_closed = t_reopened = None
 
     client = websocket_client_policy.WebsocketClientPolicy(host=args.host, port=args.port)
     log.info("server metadata: %s", client.get_server_metadata())
@@ -141,6 +194,12 @@ def run(args: argparse.Namespace) -> int:
                 break
             chunks.append(chunk.astype(np.float32))
             obs_imgs.append({k: v for k, v in obs["images"].items()})
+            obs_state.append(np.asarray(obs["state"], dtype=np.float32))
+            obs_t.append(time.monotonic() - t_start)
+            if args.save_full_images:
+                from PIL import Image
+                for name, img in images.items():
+                    Image.fromarray(img).save(frames_dir / f"{len(chunks) - 1:04d}_{name}.jpg", quality=90)
             jump = float(np.abs(chunk[0, spec.RIGHT_ARM] - q).max())
             log.info("infer %.0f ms | first-target jump %.3f rad | left idx0-7 drift %.4f",
                      infer_ms, jump, float(np.abs(chunk[:, :8] - obs["state"][:8]).max()))
@@ -151,7 +210,8 @@ def run(args: argparse.Namespace) -> int:
                 break
             if jump > args.jump_abort_rad:
                 log.warning("dry-run: first-target jump %.3f rad > %.3f (실행이었다면 정지)", jump, args.jump_abort_rad)
-            ref = q if last_cmd_q is None else last_cmd_q
+            # dry-run 은 로봇이 안 움직이므로 기준을 매번 측정 자세로 (안 그러면 step 제한이 헛되이 걸림)
+            ref = q if (last_cmd_q is None or args.dry_run) else last_cmd_q
             for k in range(min(args.exec_steps, spec.ACTION_HORIZON)):
                 tick = time.monotonic()
                 tq, tg = spec.split_action(chunk[k])
@@ -166,28 +226,57 @@ def run(args: argparse.Namespace) -> int:
                 last_cmd_q = tq
                 # 실물 lerobot backend 는 get_observation 이 카메라까지 읽어 느리므로 step 안에서는 명령값만 기록한다
                 qm, gm = (tq, tg) if getattr(robot, "skip_step_read", False) else robot.read()
-                for key, val in (("t", time.monotonic() - t_start), ("q", qm), ("g", gm), ("cmd_q", tq),
+                meas = robot.read_measured() if hasattr(robot, "read_measured") else None
+                now = time.monotonic() - t_start
+                for key, val in (("t", now), ("q", qm), ("g", gm), ("cmd_q", tq),
                                  ("cmd_g", tg), ("clipped", clipped), ("infer_ms", infer_ms if k == 0 else np.nan),
-                                 ("chunk_first", k == 0)):
+                                 ("chunk_first", k == 0),
+                                 ("meas_q_right", np.full(7, np.nan) if meas is None else meas["q_right"]),
+                                 ("meas_q_left", np.full(7, np.nan) if meas is None else meas["q_left"]),
+                                 ("meas_grip_raw", np.full(2, np.nan) if meas is None or meas["grip_raw"] is None
+                                  else np.resize(meas["grip_raw"], 2))):
                     rec[key].append(val)
+                if video is not None:
+                    fr = robot.latest_frames()
+                    if fr is not None:
+                        video.push(fr)
+                # 과제 끝 판정: 그리퍼를 닫았다가 (명령 < 0.5) 다시 연 (> 0.9) 뒤 N 초가 지나면 정지
+                if tg < 0.5 and t_closed is None:
+                    t_closed = now
+                if t_closed is not None and t_reopened is None and tg > 0.9:
+                    t_reopened = now
+                    log.info("그리퍼 다시 엶 (닫음 %.1f s -> 엶 %.1f s)", t_closed, t_reopened)
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
+            if args.stop_after_release_s > 0 and t_reopened is not None and \
+                    time.monotonic() - t_start - t_reopened >= args.stop_after_release_s:
+                stop_reason = "released"
+                log.info("놓은 뒤 %.1f s 지남 -> 정지 (과제 끝으로 판정)", args.stop_after_release_s)
+                break
     except KeyboardInterrupt:
         log.warning("Ctrl-C -> hold")
         rc = 130
+        stop_reason = "ctrl_c"
     except Exception:
         log.exception("error -> hold")
         rc = 1
+        stop_reason = "error"
     finally:
         try:
             robot.hold()
         finally:
             robot.close()
-            cams.close()
+            if cams is not robot:
+                cams.close()
+            if video is not None:
+                video.close()
         np.savez_compressed(out_dir / "rollout.npz", **{k: np.asarray(v) for k, v in rec.items()},
-                            chunks=np.asarray(chunks))
+                            chunks=np.asarray(chunks), obs_state=np.asarray(obs_state), obs_t=np.asarray(obs_t))
         np.savez_compressed(out_dir / "obs_images_224.npz",
                             **{f"{i:04d}_{k}": v for i, d in enumerate(obs_imgs) for k, v in d.items()})
-        summary = {"rc": rc, "seconds": time.monotonic() - t_start, "n_infer": len(chunks),
+        summary = {"rc": rc, "stop_reason": stop_reason, "t_gripper_closed": t_closed, "t_gripper_reopened": t_reopened,
+                   "video_dropped": None if video is None else video.dropped,
+                   "q_is_command_not_measured": bool(getattr(robot, "skip_step_read", False)),
+                   "seconds": time.monotonic() - t_start, "n_infer": len(chunks),
                    "n_steps": len(rec["t"]), "n_clipped": int(n_clipped), "args": vars(args),
                    "infer_ms_median": float(np.nanmedian(rec["infer_ms"])) if rec["infer_ms"] else None}
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
@@ -209,6 +298,11 @@ def main() -> None:
     ap.add_argument("--max-step-rad", type=float, default=0.05, help="step 당 joint 변화 상한 (0.05 rad @15 Hz = 0.75 rad/s)")
     ap.add_argument("--jump-abort-rad", type=float, default=0.25, help="첫 목표가 현재 자세에서 이보다 멀면 정지")
     ap.add_argument("--max-seconds", type=float, default=30.0)
+    ap.add_argument("--stop-after-release-s", type=float, default=6.0,
+                    help="그리퍼를 닫았다 다시 연 뒤 이 시간이 지나면 정지 (0 = 끔)")
+    ap.add_argument("--save-full-images", action=argparse.BooleanOptionalAction, default=True,
+                    help="추론마다 원본 해상도 이미지 3장을 JPEG 로 저장 (frames_full/)")
+    ap.add_argument("--video", action="store_true", help="step 마다 카메라 최신 frame 을 mp4 로 (rby1-lerobot)")
     ap.add_argument("--zed", default="/dev/v4l/by-id/usb-Technologies__Inc._ZED-video-index0",
                     help="rby1-lerobot: front ZED 장치 (번호가 바뀌므로 by-id 경로)")
     ap.add_argument("--left-serial", default="215222079577", help="rby1-lerobot: left 손목 D435i")

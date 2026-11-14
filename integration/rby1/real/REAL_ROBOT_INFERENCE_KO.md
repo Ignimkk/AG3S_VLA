@@ -263,3 +263,36 @@ python pi05_client.py --host <서버 주소> --robot rby1-lerobot --exec-steps 1
   `--no-move-to-start` 로 끌 수 있다.
 - 참고 [D]: episode 마다 시작 자세가 평균에서 joint max 기준 중앙 0.24 rad, 최대 0.60 rad 떨어져 있다. 평균 자세는 데이터의 한가운데지만, 어느 한 episode 의 시작과 같지는 않다.
 - mock 확인 (12:55): 준비 자세 (평균에서 0.586 rad) → 8 s 이동 → 차이 0.000 → dry-run 추론 (첫 목표 jump 0.011–0.018 rad).
+
+## 10. 첫 실물 시험 (2026-11-14 13:23–13:35 KST) [M: UPC 보고 · rollout 확인]
+
+- 서버 ckpt `19999`, 노트북 tunnel (192.168.50.233:8100), UPC `.venv_infer` (rby1_client 기반, msgpack · websockets 만 추가).
+- connect 때 vendor 가 `cutoff_frequency` 를 5 Hz 로 설정 → 수집과 같은 조건 (UPC 확인).
+
+| 실행 | rc | 추론 | 왕복 median | step 제한 | 과제 |
+|---|---|---|---|---|---|
+| dry-run 20 s | 0 | 22 | 238 ms | 57 | — |
+| `--slow 2` 30 s | 0 | 19 | 231 ms | 1 | 성공 (닫음 15.1 s → 놓음 27.2 s) |
+| 정속 60 s | 130 (Ctrl-C 46.7 s) | 49 | 227 ms | 3 | 성공 (닫음 7.1 s → 놓음 14.3 s) |
+
+- 시작 자세 도달 오차 0.000 rad, 첫 목표 jump 0.007–0.026 rad.
+- chunk 경계 차이 median 0.016–0.024, max 0.055 rad.
+- 정속 step 간 명령 변화 median 0.007, p95 0.033, max 0.050 rad.
+- 왼팔 · 왼 그리퍼는 움직이지 않음.
+- 놓은 뒤 15–19 s 에 시작 자세 근처로 복귀하고, 그 뒤 30 s 가까이 거의 정지했다.
+- 그림: `outputs/2026-11-14_rby1_real_red_block/real_rollout_{commands,frames}.png`.
+
+### 10.1 시험 뒤 고친 것 (UPC Claude 요청)
+
+| 요청 | 반영 |
+|---|---|
+| 기록: policy 에 넣은 state · 원본 이미지가 없음 | 추론마다 `obs_state` (16D) · `obs_t` 를 rollout.npz 에, 원본 480×640 3장을 `frames_full/NNNN_<cam>.jpg` 로 (`--no-save-full-images` 로 끔) |
+| 기록: q/g 가 명령값 | step 마다 `meas_q_right` · `meas_q_left` (rby1_sdk `get_state`, 카메라 없이) · `meas_grip_raw` (vendor gripper `get_positions`). vendor 내부 속성이라 실패하면 NaN, 경고 한 번 |
+| 연속 영상 | `--video`: step 마다 카메라 최신 frame (`async_read`) 을 별도 thread 에서 `video_<cam>.mp4` 로 (queue 가 차면 버리고 수를 기록) |
+| close 두 번 | 같은 객체면 한 번만 |
+| 과제 뒤에도 계속 돎 | `--stop-after-release-s 6` (기본): 그리퍼를 닫았다 (< 0.5) 다시 연 (> 0.9) 뒤 6 s 면 정지, `stop_reason=released` |
+| dry-run step 제한 57 건 | dry-run 에서는 기준점을 매 chunk 측정 자세로 (로봇이 안 움직여 `last_cmd_q` 와 벌어지던 문제) |
+| 동기 추론 멈칫 (0.23 s / 0.67 s) | 보류. 필요하면 비동기 chunk 실행 (다음 chunk 를 미리 요청 · 겹치는 구간 정렬) 을 따로 구현 |
+
+mock 확인 (13:42–13:43): A) 실서버 + vendor 흉내 robot `--video` → 실측 50 step NaN 0, 원본 이미지 15 장, mp4 3 개 × 50 frame (640×480), drop 0.
+B) 실물 정속 chunk 49 개 재생 → 닫음 5.1 s → 엶 10.6 s → 6 s 뒤 `stop_reason=released`.

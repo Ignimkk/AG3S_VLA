@@ -240,6 +240,39 @@ class Rby1Lerobot:
         log.warning("disconnect: 그리퍼 전원이 꺼진다 (쥔 물체가 떨어질 수 있음)")
         self.robot.disconnect()
 
+    # ---- 기록용 (UPC Claude 요청 11-14 13:4x) --------------------------------------------------------
+    def read_measured(self) -> dict | None:
+        """카메라 없이 실측 관절 (rby1_sdk state) 과 그리퍼 원시값을 읽는다. vendor 내부 속성을 쓰므로 실패하면 None."""
+        try:
+            sdk = self.robot._robot
+            if getattr(self, "_sdk_idx", None) is None:
+                m = sdk.model()
+                self._sdk_idx = (np.asarray(m.right_arm_idx), np.asarray(m.left_arm_idx))
+            pos = np.asarray(sdk.get_state().position, dtype=np.float64)
+            out = {"q_right": pos[self._sdk_idx[0]], "q_left": pos[self._sdk_idx[1]], "grip_raw": None}
+            for name in ("_gripper", "gripper", "_grippers"):
+                gobj = getattr(self.robot, name, None)
+                if gobj is not None and hasattr(gobj, "get_positions"):
+                    out["grip_raw"] = np.asarray(gobj.get_positions(), dtype=np.float64)
+                    break
+            return out
+        except Exception as e:  # noqa: BLE001
+            if not getattr(self, "_meas_warned", False):
+                log.warning("read_measured 실패 (기록만 빠짐): %r", e)
+                self._meas_warned = True
+            return None
+
+    def latest_frames(self) -> dict[str, np.ndarray] | None:
+        """연속 영상용: 카메라의 최신 frame (async_read). 실패하면 None."""
+        try:
+            cams = getattr(self.robot, "cameras")
+            return {self.CAM_KEYS[k]: np.asarray(cams[k].async_read(timeout_ms=200), dtype=np.uint8) for k in self.CAM_KEYS}
+        except Exception as e:  # noqa: BLE001
+            if not getattr(self, "_frames_warned", False):
+                log.warning("latest_frames 실패 (영상 기록만 빠짐): %r", e)
+                self._frames_warned = True
+            return None
+
     # cameras interface
     def grab(self) -> dict[str, np.ndarray]:
         o = self._observe()
