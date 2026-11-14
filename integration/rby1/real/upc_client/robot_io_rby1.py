@@ -99,57 +99,110 @@ class Rby1RightArm:
 
 
 # ------------------------------------------------------------------------------------------------
-# 권장 backend: RainbowRobotics rby1-lerobot 의 Rby1 robot class (lerobot_robot_rby1 0.3.x)
-#   - feature 순서 R7 · L7 · Rg · Lg, 그리퍼 1 = 열림, 카메라 key front/left/right -> 학습 데이터와 같다.
-#   - 그리퍼 homing (양방향 ~6 s) 이 connect() 안에서 자동으로 돈다 (그리퍼가 움직인다).
-#   - 첫 send_action 부터 5 s 동안 minimum_time 이 5.0 -> 0.07 s 로 줄어든다 (startup ramp).
-#     그래서 policy 를 돌리기 전에 move_to_start() 로 시작 자세를 6 s 보내 ramp 를 끝낸다.
-#   - 왼팔은 use_left_arm=False 로 빼서 명령하지 않는다 (SDK 가 현재 위치 유지).
-# 출처: github.com/RainbowRobotics/rby1-lerobot (config_rby1.py, rby1.py, gripper.py, command_builders.py)
+# 권장 backend: 수집에 쓴 rby1-lerobot Rby1 class 그대로 (UPC ~/mk_dev/rby1/vendor/rby1-lerobot, 6d9c619 + 패치).
+# UPC Claude 확인 (2026-11-14 12:4x):
+#   - 수집: collect/record.sh red_block, --dataset.fps=15, --robot.type=rby1 --robot.action_mode=joint
+#     --robot.use_impedance=false --robot.move_to_ready_on_connect=true, teleop rby1_leader_arm.
+#   - feature key 는 `.pos` 가 없다 (right_arm_0 … right_gripper_0). upstream dev 의 `.pos` 이름과 다르다.
+#     -> 실행 때 robot.action_features 를 보고 접미사를 정한다.
+#   - 카메라: front = ZED 왼쪽 눈 (ZedLeftCameraConfig, 2560x720@15 -> 4:3 crop -> 640x480),
+#     left = D435i 215222079577, right = D435i 045322074647, 640x480@15, RGB.
+#   - 그리퍼: obs right_gripper_0 = 1 - hw (1 = 열림), left_gripper_0 = hw (뒤집지 않음 -> 변환 때 1 - x).
+#     명령 right 는 rby1.py 가 1 - action 으로 바꿔 보낸다 -> 데이터 규약 (1 = 열림) 그대로 보낸다.
+#   - connect(): 전원 · servo · control manager · tool flange 12V · 양쪽 그리퍼 homing, 그리고
+#     move_to_ready_on_connect=True 면 준비 자세 (torso · head · 양팔) 로 이동. 준비 자세 값은
+#     vendor constants.py 가 import 때 RBY1_* 환경변수에서 읽는다 -> **collect/env.sh 를 source 한 shell 에서 실행**.
+#   - 왼팔: 수집 때처럼 use_left_arm=True, 준비 자세 상수를 매 step 보낸다. 왼 그리퍼 key 는 보내지 않는다 (현재값 유지).
 # ------------------------------------------------------------------------------------------------
+DEFAULT_ZED = "/dev/v4l/by-id/usb-Technologies__Inc._ZED-video-index0"
+DEFAULT_LEFT_SERIAL = "215222079577"
+DEFAULT_RIGHT_SERIAL = "045322074647"
+
+
 class Rby1Lerobot:
     """robot interface + cameras interface 를 한 객체로 제공한다 (get_observation 이 둘을 같이 준다)."""
 
     CAM_KEYS = {"front": "cam_high", "left": "cam_left_wrist", "right": "cam_right_wrist"}
+    skip_step_read = True
 
-    def __init__(self, address: str, dry_run: bool, serials: dict[str, str], fps: int = 30) -> None:
+    def __init__(self, address: str, dry_run: bool, zed: str = DEFAULT_ZED,
+                 left_serial: str = DEFAULT_LEFT_SERIAL, right_serial: str = DEFAULT_RIGHT_SERIAL,
+                 fps: int = int(spec.FPS)) -> None:
+        import dataclasses
+        import os
+
+        if not any(k.startswith("RBY1_READY") for k in os.environ):
+            raise SystemExit("RBY1_READY_* 환경변수가 없다: 먼저 `source ~/mk_dev/rby1/collect/env.sh` "
+                             "(준비 자세 · torso · head 값이 수집과 달라진다)")
         from lerobot_robot_rby1 import Rby1, Rby1Config
+        from lerobot_robot_rby1.zed_camera import ZedLeftCameraConfig
         from lerobot.cameras.realsense.configuration_realsense import RealSenseCameraConfig
 
         h, w = spec.TRAIN_IMAGE_HW
-        cams = {k: RealSenseCameraConfig(serial_number_or_name=serials[k], fps=fps, width=w, height=h)
-                for k in self.CAM_KEYS}
-        cfg = Rby1Config(address=address, use_left_arm=False, use_right_arm=True, use_gripper=True,
-                         use_torso=False, use_mobile_base=False, move_to_ready_on_connect=False, cameras=cams)
+        cams = {
+            "front": ZedLeftCameraConfig(index_or_path=zed, width=2560, height=720, fps=fps),
+            "left": RealSenseCameraConfig(serial_number_or_name=left_serial, fps=fps, width=w, height=h),
+            "right": RealSenseCameraConfig(serial_number_or_name=right_serial, fps=fps, width=w, height=h),
+        }
+        want = dict(address=address, action_mode="joint", use_impedance=False, move_to_ready_on_connect=True,
+                    use_right_arm=True, use_left_arm=True, use_gripper=True, use_torso=False,
+                    use_mobile_base=False, cameras=cams)
+        names = {f.name for f in dataclasses.fields(Rby1Config)}
+        kw = {k: v for k, v in want.items() if k in names}
+        skipped = sorted(set(want) - set(kw))
+        if skipped:
+            log.warning("Rby1Config 에 없는 필드라 넘기지 않음: %s", skipped)
         self.dry_run = dry_run
-        self.robot = Rby1(cfg)
-        log.info("Rby1.connect() (그리퍼 homing ~6 s)")
+        self.robot = Rby1(Rby1Config(**kw))
+        feats = list(self.robot.action_features)
+        self.sfx = ".pos" if "right_arm_0.pos" in feats else ""
+        need = [f"right_arm_{i}{self.sfx}" for i in range(7)] + [f"left_arm_{i}{self.sfx}" for i in range(7)] \
+            + [f"right_gripper_0{self.sfx}"]
+        missing = [k for k in need if k not in feats]
+        if missing:
+            raise SystemExit(f"action_features 에 없는 key: {missing} (있는 것: {feats})")
+        log.info("Rby1.connect(): 전원 · servo · 그리퍼 homing (~6 s) · 준비 자세 이동 (~5 s) — 로봇이 움직인다")
         self.robot.connect()
-        self.joint_limits = None   # Rby1 이 dynamics model 의 limit 로 자른다
+        self.joint_limits = None   # Rby1 이 관절 한계로 clip 한다
         self._obs = None
         self._fresh = False
 
-    # robot interface
+    def _k(self, name: str) -> str:
+        return f"{name}{self.sfx}"
+
     def _observe(self) -> dict:
         self._obs = self.robot.get_observation()
         return self._obs
 
-    def read(self) -> tuple[np.ndarray, float]:
-        # grab() 바로 뒤면 같은 관측을 쓴다 (이미지와 state 가 같은 순간)
+    def _cached_or_new(self) -> dict:
         o = self._obs if self._fresh else self._observe()
         self._fresh = False
-        q = np.array([o[f"right_arm_{i}.pos"] for i in range(7)], dtype=np.float64)
-        return q, float(o["right_gripper_0.pos"])
+        return o
+
+    # robot interface
+    def read(self) -> tuple[np.ndarray, float]:
+        o = self._cached_or_new()
+        q = np.array([o[self._k(f"right_arm_{i}")] for i in range(7)], dtype=np.float64)
+        return q, float(o[self._k("right_gripper_0")])
+
+    def policy_state16(self) -> np.ndarray:
+        """수집 순서 16D (측정값) -> policy state. read() 와 같은 관측을 쓴다 (grab -> policy_state16 순서)."""
+        o = self._cached_or_new()
+        real16 = np.array([o[self._k(f"right_arm_{i}")] for i in range(7)]
+                          + [o[self._k(f"left_arm_{i}")] for i in range(7)]
+                          + [o[self._k("right_gripper_0")], o[self._k("left_gripper_0")]], dtype=np.float32)
+        return spec.real_to_policy_state(real16)
 
     def command(self, q7: np.ndarray, gripper01: float, dt: float) -> None:
         if self.dry_run:
             return
-        act = {f"right_arm_{i}.pos": float(q7[i]) for i in range(7)}
-        act["right_gripper_0.pos"] = float(gripper01)
+        act = {self._k(f"right_arm_{i}"): float(q7[i]) for i in range(7)}
+        act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
+        act[self._k("right_gripper_0")] = float(gripper01)
         self.robot.send_action(act)
 
     def move_to_start(self, seconds: float = 6.0) -> None:
-        """시작 자세 (데이터 첫 frame 중앙값) 로 천천히. startup ramp 를 여기서 소진한다."""
+        """준비 자세 -> 시작 자세 (데이터 첫 frame 중앙값). startup ramp (5 s) 를 여기서 소진한다."""
         if self.dry_run:
             return
         t0 = time.monotonic()
@@ -160,13 +213,14 @@ class Rby1Lerobot:
     def hold(self) -> None:
         if self.dry_run:
             return
+        self._fresh = False
         q, g = self.read()
         self.command(q, g, 1.0 / spec.FPS)
 
     def close(self) -> None:
         self.robot.disconnect()
 
-    # cameras interface (read() 직전 관측을 쓰지 않고 새로 읽는다: grab -> read 순서로 부른다)
+    # cameras interface
     def grab(self) -> dict[str, np.ndarray]:
         o = self._observe()
         self._fresh = True

@@ -18,8 +18,9 @@
   - --max-seconds 넘으면 정지
 
 usage (UPC):
-  python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --dry-run --max-seconds 20 --cam-front S1 --cam-left S2 --cam-right S3
-  python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --exec-steps 10 --max-seconds 60 ...
+  source ~/mk_dev/rby1/collect/env.sh && conda activate rby1_client   # 준비 자세 RBY1_* · vendor rby1-lerobot
+  python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --dry-run --max-seconds 20
+  python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --exec-steps 10 --max-seconds 60
 """
 from __future__ import annotations
 
@@ -78,7 +79,8 @@ class FakeCameras:
 
 
 # ------------------------------------------------------------------------------------------------
-def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float) -> dict:
+def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float,
+             state16: np.ndarray | None = None) -> dict:
     h, w = spec.MODEL_IMAGE_HW
     imgs = {}
     for name in spec.CAMERAS.values():
@@ -86,7 +88,8 @@ def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float) -> d
         assert img.ndim == 3 and img.shape[2] == 3 and img.dtype == np.uint8, (name, img.shape, img.dtype)
         small = image_tools.convert_to_uint8(image_tools.resize_with_pad(img, h, w))
         imgs[name] = np.ascontiguousarray(small.transpose(2, 0, 1))  # CHW (AlohaInputs 가 HWC 로 되돌림)
-    return {"images": imgs, "state": spec.policy_state(q7, g01), "prompt": spec.PROMPT}
+    state = spec.policy_state(q7, g01) if state16 is None else np.asarray(state16, dtype=np.float32)
+    return {"images": imgs, "state": state, "prompt": spec.PROMPT}
 
 
 def run(args: argparse.Namespace) -> int:
@@ -96,7 +99,7 @@ def run(args: argparse.Namespace) -> int:
         import robot_io_rby1
         robot = robot_io_rby1.Rby1Lerobot(
             address=args.address, dry_run=args.dry_run,
-            serials={"front": args.cam_front, "left": args.cam_left, "right": args.cam_right}, fps=args.cam_fps)
+            zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial)
         cams = robot
     else:                                # rby1_sdk 직접 (그리퍼 driver 미완)
         import robot_io_rby1
@@ -123,8 +126,12 @@ def run(args: argparse.Namespace) -> int:
     try:
         while time.monotonic() - t_start < args.max_seconds:
             images = cams.grab()
-            q, g = robot.read()
-            obs = make_obs(images, q, g)
+            state16 = robot.policy_state16() if hasattr(robot, "policy_state16") else None
+            if state16 is not None:
+                q, g = state16[spec.RIGHT_ARM].astype(np.float64), float(state16[spec.RIGHT_GRIPPER])
+            else:
+                q, g = robot.read()
+            obs = make_obs(images, q, g, state16)
             t0 = time.perf_counter()
             chunk = np.asarray(client.infer(obs)["actions"])
             infer_ms = (time.perf_counter() - t0) * 1000
@@ -137,11 +144,13 @@ def run(args: argparse.Namespace) -> int:
             jump = float(np.abs(chunk[0, spec.RIGHT_ARM] - q).max())
             log.info("infer %.0f ms | first-target jump %.3f rad | left idx0-7 drift %.4f",
                      infer_ms, jump, float(np.abs(chunk[:, :8] - obs["state"][:8]).max()))
-            if jump > args.jump_abort_rad:
+            if jump > args.jump_abort_rad and not args.dry_run:
                 log.error("first target %.3f rad from current pose (> %.3f) -> stop. 시작 자세를 확인할 것 "
                           "(spec.RIGHT_ARM_START_RAD)", jump, args.jump_abort_rad)
                 rc = 3
                 break
+            if jump > args.jump_abort_rad:
+                log.warning("dry-run: first-target jump %.3f rad > %.3f (실행이었다면 정지)", jump, args.jump_abort_rad)
             ref = q if last_cmd_q is None else last_cmd_q
             for k in range(min(args.exec_steps, spec.ACTION_HORIZON)):
                 tick = time.monotonic()
@@ -155,7 +164,8 @@ def run(args: argparse.Namespace) -> int:
                 robot.command(tq, tg, period)
                 ref = tq
                 last_cmd_q = tq
-                qm, gm = robot.read()
+                # 실물 lerobot backend 는 get_observation 이 카메라까지 읽어 느리므로 step 안에서는 명령값만 기록한다
+                qm, gm = (tq, tg) if getattr(robot, "skip_step_read", False) else robot.read()
                 for key, val in (("t", time.monotonic() - t_start), ("q", qm), ("g", gm), ("cmd_q", tq),
                                  ("cmd_g", tg), ("clipped", clipped), ("infer_ms", infer_ms if k == 0 else np.nan),
                                  ("chunk_first", k == 0)):
@@ -199,6 +209,10 @@ def main() -> None:
     ap.add_argument("--max-step-rad", type=float, default=0.05, help="step 당 joint 변화 상한 (0.05 rad @15 Hz = 0.75 rad/s)")
     ap.add_argument("--jump-abort-rad", type=float, default=0.25, help="첫 목표가 현재 자세에서 이보다 멀면 정지")
     ap.add_argument("--max-seconds", type=float, default=30.0)
+    ap.add_argument("--zed", default="/dev/v4l/by-id/usb-Technologies__Inc._ZED-video-index0",
+                    help="rby1-lerobot: front ZED 장치 (번호가 바뀌므로 by-id 경로)")
+    ap.add_argument("--left-serial", default="215222079577", help="rby1-lerobot: left 손목 D435i")
+    ap.add_argument("--right-serial", default="045322074647", help="rby1-lerobot: right 손목 D435i")
     ap.add_argument("--record-dir", default="rollouts")
     # 카메라 인자는 robot_io_rby1.Cameras.add_args 가 더한다 (실물 모드에서만 의미 있음)
     try:

@@ -213,3 +213,39 @@ UPC client 가 수집 때와 **같은 방식으로** 관측을 만들어야 하�
    - 시험이 끝나면 서버를 끄고 (`tmux kill-session -t rby1_real_serve`) SL-AUD 세션 (dev-7a) 에 알린다.
    - 그때까지 논문 queue 는 멈춰 있다 (마감 11-17 20:59).
 8. **GitHub push.** SDM 에는 push 인증이 없다 (`gh`, SSH key, credential 모두 없음). branch `rby1-real/red-block` 의 commit 은 인증이 있는 곳에서 push 한다.
+
+## 9. UPC 확인 결과 반영 (2026-11-14 12:4x, UPC Claude 보고) — **이 절이 §2.3 · §6 보다 우선**
+
+[M: UPC 쪽 확인] 수집은 `~/mk_dev/rby1/collect/record.sh` (conda `rby1_client` + vendor `rby1-lerobot` 6d9c619 + 패치, `--dataset.fps=15`) 였다.
+
+| 항목 | 수집 실제 | client 반영 |
+|---|---|---|
+| feature key | `right_arm_0` … (`.pos` 없음) | 실행 때 `action_features` 로 접미사 자동 |
+| front 카메라 | ZED 왼쪽 눈 (`ZedLeftCameraConfig`, 2560×720@15 → 4:3 crop → 640×480) | `--zed /dev/v4l/by-id/usb-Technologies__Inc._ZED-video-index0` (번호가 바뀌므로 by-id) |
+| left / right | D435i 215222079577 / 045322074647, 640×480@15, RGB | 기본값으로 넣음 |
+| 준비 자세 | `move_to_ready_on_connect=true`, torso · head · 양팔 값은 `collect/env.sh` 의 `RBY1_*` 환경변수 | `move_to_ready_on_connect=True`, `RBY1_READY*` 없으면 시작 거부 |
+| 왼팔 | 준비 자세 상수 (`[-10, 20, 5, -130, 0, 75, -80]°`) | `use_left_arm=True`, 매 step 상수 전송. 왼 그리퍼 key 는 보내지 않음 (현재값 유지) |
+| state | follower 측정 position, 왼 그리퍼는 raw (뒤집기 전) | 측정 16D → `real_to_policy_state` (왼 그리퍼 `1 - x`) |
+| action | leader arm joint (오른 wrist +90° offset 후 clip), 오른 그리퍼 trigger/1000 | policy 출력 그대로 (데이터와 같은 공간) |
+| 팔 명령 | position, hold 600 s, min_time 5.0 → 0.07 (5 s ramp) | `move_to_start` 6 s 로 ramp 소진 |
+
+- **`connect()` 는 전원 · servo · control manager · 그리퍼 homing · 준비 자세 이동을 한다.** `--dry-run` 이어도 여기까지는 로봇이 움직인다. policy 명령만 보내지 않는다.
+- 로봇 파라미터 `joint_position_command.cutoff_frequency` 가 지금 3.0 (10/16 에는 5.0, 11/07 수집 때 값은 모름) [U].
+- mock (vendor 규약 흉내) 로 SDM 서버에 붙여 확인 (12:50): env 없으면 거부, 준비 자세 connect → 시작 자세 6 s → 추론 8회 · 80 step, 보낸 key 15 개 (오른팔 7 · 왼팔 7 · 오른 그리퍼), 왕복 ~92 ms.
+
+### 9.1 UPC 실행 (수집 env 그대로)
+
+```bash
+source ~/mk_dev/rby1/collect/env.sh          # RBY1_* 준비 자세, vendor rby1-lerobot PYTHONPATH
+conda activate rby1_client
+pip install msgpack "websockets>=11"         # rby1_client 에 없음 (사용자 승인 뒤). dm-tree 는 쓰지 않는다
+export PYTHONPATH="$HOME/rby1_pi05/openpi-client/src:$PYTHONPATH"   # openpi-client 는 설치 대신 경로로
+cd ~/rby1_pi05/upc_client
+python ws_check.py --host <서버 주소> --port 8100
+python pi05_client.py --host <서버 주소> --robot rby1-lerobot --dry-run --max-seconds 20
+python pi05_client.py --host <서버 주소> --robot rby1-lerobot --slow 2 --exec-steps 10 --max-seconds 30
+python pi05_client.py --host <서버 주소> --robot rby1-lerobot --exec-steps 10 --max-seconds 60
+```
+
+- `<서버 주소>`: 노트북 tunnel 이면 노트북 IP (UPC 보고: 192.168.50.233 은 12:4x 에 8100 timeout → tunnel · 방화벽 확인).
+  UPC 는 인터넷이 된다 (wlan0). UPC 에 SDM SSH key 가 있으면 UPC 에서 직접 `ssh -N -L 8100:127.0.0.1:8100 <SDM>` 후 `--host 127.0.0.1` 도 된다.
