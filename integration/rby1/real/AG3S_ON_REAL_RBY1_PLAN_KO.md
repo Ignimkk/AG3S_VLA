@@ -131,3 +131,10 @@ S2 로 실물 경로 전체를 먼저 통과시키고, S1 에서 바뀌는 것�
 - P1: UPC client 에 정지 관측 수집 모드 (`--ag3s-obs`) 와 FK · K · stamp 계산을 만든다 — head depth 결정 (1) 전에도 손목 depth 로 시작할 수 있다.
 - P2: SDM CPU 정합 그림 도구 (base frame point cloud + URDF capsule overlay).
 - S1 flag 분류표를 `AG3S_VERSIONS` 에서 자동으로 뽑아 (CPU import) 세 무리로 확정.
+
+## 8. 갱신 (2026-11-14 18:5x)
+
+- **S1 기준 판 확정:** SL-AUD 채택 gate 를 통과한 후보가 없어 논문 최종 판은 `-gh156a` (동결 판 + `--graspable-hand-sized-mm 156 --graspable-hand-sized-attention-top`), Tab. 1 은 그 `-fwd` 짝 (SL-AUD 세션 알림 18:4x). S1 은 이것을 RB-Y1 실물로 옮긴다.
+- **GPU 일정:** 논문 Tab. 1 (tab1q) 이 18:42 부터 독점, AG3S arm ~11-15 05:00, GT oracle arm ~11-15 13:00. P4 · P5 (GPU) 는 그 뒤, 급하면 arm 사이 경계 (SL-AUD 세션에 요청).
+- **calibration (P3) 결과:** `integration/rby1/real/calib/results/calib_board1_1114_v2.json` — 공동 최적화 재투영 오른 4.7 · 왼 5.2 · head 0.19 px. head depth 는 ZED raw stereo (SGBM, 척도 30.22/30 mm) 로 만들 수 있다.
+- **손 모양:** 실물 그리퍼 · bracket 이 MuJoCo 와 다르다 (사용자 확인). 지금 데이터로 만든 근사 (v0) 는 기각. 다음 수집 때 손만 찍기 (요청 사양 C3-4) → v1. 그 전까지 offline 개발은 손목 아래 넉넉한 원기둥 (B 안) 을 쓸지 사용자 결정 대기.
