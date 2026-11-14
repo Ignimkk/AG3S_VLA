@@ -171,7 +171,7 @@ A1 과 같은 방법으로 왼팔.
 | 6 | 무손실 흑백 제안 | 받아들임. 단 **정책용으로 읽는 같은 raw frame (RGB) 을 흑백으로 바꿔** 저장 (19:3x 수정) | YUYV Y 를 직접 받으려면 카메라 읽는 방식을 바꿔야 하고, 그러면 정책 컬러 영상이 달라질 수 있다. RGB→흑백 변환은 stereo 에 충분하다 |
 
 **저장량 (추정):** head 좌 · 우 PNG 약 0.6–1 MB × 2 × 5 fps ≈ 6–10 MB/s, 손목 depth 약 0.3 MB × 2 × 5 fps ≈ 3 MB/s → 합 약 10 MB/s.
-13 s episode 약 130 MB, 250 episode 약 33 GB → 외장 SSD 필요 (UPC 여유 3 GB).
+13 s episode 약 90–140 MB. UPC 여유는 약 3.5 GB 이고 **episode 마다 로컬 PC 로 옮기므로** (19:4x 사용자 확인) UPC 에는 한두 episode 분량만 있으면 된다. 로컬 PC 에서 확인한 뒤에만 UPC 쪽을 지운다. 전체 250 episode 는 로컬 PC 에 약 25–35 GB.
 
 **sidecar 구조:**
 
