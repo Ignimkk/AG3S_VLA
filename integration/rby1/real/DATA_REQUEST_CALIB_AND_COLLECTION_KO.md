@@ -134,7 +134,10 @@ A1 과 같은 방법으로 왼팔.
    - "Pick up the red block and place it in the basket" (기존 red_block 데이터와 같은 문장 형식)
    - "Pick up the left cup and place it in the basket"
    - 문장에 **물체 이름 (명사)** 을 꼭 넣는다. RB-Y1 AG3S 의 attention cell 은 prompt 의 명사 token 을 읽는다 (`noun_target`).
-   - 블록은 색으로 구분한다. 컵이 셋 다 같으면 **로봇 시점 좌 · 중 · 우** (episode 시작 때, 테이블 전체 기준) 로 부른다. 컵 색이 다르면 색으로.
+   - 블록은 색으로 구분한다. 컵은 셋 다 같고 스티커를 붙일 수 없다 (11-14 사용자) → **테이블 전체에서 로봇 시점 왼쪽부터 left · middle · right** 로 부른다 (episode 시작 때, 남은 컵만 세어서: 둘 남으면 left · right).
+     - 좌 · 우 만 쓰면 한쪽에 컵 두 개일 때 문장이 컵 하나를 가리키지 못한다. 그러면 정책도 습관대로 고르고, AG3S 가 다른 컵을 대상으로 잡으면 집을 컵이 장애물이 되어 막힌다 (Panda 의 "대상 오인식").
+     - 컵끼리 좌우로 10 cm 이상 떨어뜨려 순서가 헷갈리지 않게.
+     - **한쪽에 컵 두 개인 episode 를 일부러 포함**하고 `target_object` · `target_desc` 를 꼭 남긴다 (오인식 오프라인 측정용).
    - 손은 물체가 놓인 쪽 팔 (로봇 오른쪽 물체 → 오른손).
 2. **episode 마다 대상 물체 id 와 손 (left / right)** 을 metadata 로 남긴다 (prompt 와 별도 필드). AG3S 평가에서 "대상 vs 장애물" 정답이 된다.
 3. **시작 자세:** red_block 데이터는 움직임 시작에서 잘리고 ep000 (준비 자세 시작) 을 빼서, 실물 시험 때 시작 자세를 따로 맞춰야 했다. 이번에는 **모든 episode 를 준비 자세에서 시작**하고 자르지 않거나 (가장 간단), 자른다면 시작 frame 을 metadata 에 남긴다.
@@ -202,6 +205,6 @@ A1 과 같은 방법으로 왼팔.
 | `calib_session` | `board1_1114` 등 |
 
 - **과제 문장 (11-14 19:2x 변경):** `Pick up the {red|green|blue} block and place it in the basket`,
-  `Pick up the {left|middle|right} cup and place it in the basket` (컵이 같으면 로봇 시점 좌 · 중 · 우, 색이 다르면 색).
+  `Pick up the {left|middle|right} cup and place it in the basket` (컵은 같다 → 테이블 전체에서 로봇 시점 왼쪽부터 left · middle · right, 남은 컵만).
   - `target_object`: `block_red`, `block_green`, `block_blue`, `cup_1`, `cup_2`, `cup_3` / `destination`: `basket` / `hand`: 물체가 놓인 쪽.
 - **안 쓰는 팔:** 준비 자세 그대로, 그리퍼 열림, 그 팔의 leader arm 은 쓰지 않는다.

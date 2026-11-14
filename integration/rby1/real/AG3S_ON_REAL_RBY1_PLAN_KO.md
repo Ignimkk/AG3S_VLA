@@ -141,3 +141,6 @@ S2 로 실물 경로 전체를 먼저 통과시키고, S1 에서 바뀌는 것�
 - **URDF (11-14 19:0x):** 로봇에서 export 한 `rby1a_v1.2_from_robot.urdf` 를 `robots/rby1/description/models/rby1a/urdf_from_robot/` 에 두었다.
   저장소 URDF 와 FK 비교 (calibration 50 장): torso · `link_*_arm_6` 은 0.0 mm (어깨 20° 는 같은 운동학의 다른 표기), `link_head_2` 60 mm, `ee_*` 28.7 mm.
   → calibration 은 그대로 유효. **실물 AG3S 서버의 로봇 모델 (self-filter · TCP · 손바닥 · head) 은 로봇 URDF 로 바꿔야 한다** (S1 · S2 공통 작업에 추가).
+- **과제 변경 (11-14 19:2x):** 가운데 바구니, 좌우에 같은 컵 3 · 블록 R/G/B, 물체 하나를 바구니에. 컵은 구분 표시 불가.
+  - 위험: 같은 컵 두 개가 가까이 있으면 명사 기반 attention (`noun_target`, S2 · P0m) 은 둘을 가르지 못한다 → AG3S 가 다른 컵을 대상으로 잡으면 정책이 집으려는 컵이 장애물이 되어 막힌다.
+  - 대응: 문장을 테이블 전체 좌 · 중 · 우로 고유하게, attention 은 action query 쪽 (S1 `-gh156a` 의 방식) 을 우선 검토, 수집 데모 (sidecar depth · 관절 + `target_object`) 로 실물 시험 전에 오인식률을 오프라인으로 잰다.
