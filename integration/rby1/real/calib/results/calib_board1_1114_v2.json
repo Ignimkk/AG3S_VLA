@@ -16,7 +16,7 @@
    0,
    -40
   ],
-  "note": "\uc900\ube44 \uc790\uc138 (collect/env.sh). \ubc14\uafb8\uba74 \ub2e4\uc2dc"
+  "note": "준비 자세 (collect/env.sh). 바꾸면 다시"
  },
  "T_base_headcam_left_eye": [
   [
@@ -96,7 +96,7 @@
     -0.000114436,
     0.0
    ],
-   "crop": "x\u2208[160,1120) then x2/3"
+   "crop": "x∈[160,1120) then x2/3"
   }
  },
  "T_link_right_arm_6_cam": [
@@ -228,5 +228,17 @@
   "right": 0.28975038704756595,
   "left": -2.735439563429837
  },
- "usage": "T_base_cam(wrist) = FK(q)[link_*_arm_6] @ T_link_*_arm_6_cam ; T_base_cam(head) = T_base_headcam_left_eye (head/torso \uace0\uc815)"
+ "usage": "T_base_cam(wrist) = FK(q)[link_*_arm_6] @ T_link_*_arm_6_cam ; T_base_cam(head) = T_base_headcam_left_eye (head/torso 고정)",
+ "urdf_check_2026-11-14": {
+  "robot_export": "robots/rby1/description/models/rby1a/urdf_from_robot/rby1a_v1.2_from_robot.urdf (UPC 에서 받음, RBY1_A_v1.2)",
+  "fk_vs_repo_urdf_on_50_captures": {
+   "link_torso_5": "0.0 mm / 0.00 deg",
+   "link_right_arm_6": "0.0 mm / 0.00 deg",
+   "link_left_arm_6": "0.0 mm / 0.00 deg",
+   "link_head_2": "60.0 mm (평행이동)",
+   "ee_right / ee_left": "28.7 mm (FT 센서 link 없음, tool 17.4 mm 등)"
+  },
+  "meaning": "손목 hand-eye (link_*_arm_6 기준) 와 head 변환 (보드로 직접) 은 두 URDF 어느 쪽으로도 그대로 유효. ee / head link 를 쓰는 계산 (TCP, 손바닥, head self-filter) 은 로봇 URDF 를 써야 한다.",
+  "residual_source": "사진 한 장 PnP 는 공장 intrinsics 로 RMS 0.21-0.26 px, FK 를 거치면 4.7 / 5.2 px -> 남은 오차는 로봇 운동학 (관절 encoder · 링크 치수) 쪽. 0.3-0.7 m 에서 중앙 약 4 mm, 최대 약 1 cm."
+ }
 }

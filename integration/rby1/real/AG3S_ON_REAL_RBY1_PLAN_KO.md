@@ -138,3 +138,6 @@ S2 로 실물 경로 전체를 먼저 통과시키고, S1 에서 바뀌는 것�
 - **GPU 일정:** 논문 Tab. 1 (tab1q) 이 18:42 부터 독점, AG3S arm ~11-15 05:00, GT oracle arm ~11-15 13:00. P4 · P5 (GPU) 는 그 뒤, 급하면 arm 사이 경계 (SL-AUD 세션에 요청).
 - **calibration (P3) 결과:** `integration/rby1/real/calib/results/calib_board1_1114_v2.json` — 공동 최적화 재투영 오른 4.7 · 왼 5.2 · head 0.19 px. head depth 는 ZED raw stereo (SGBM, 척도 30.22/30 mm) 로 만들 수 있다.
 - **손 모양:** 실물 그리퍼 · bracket 이 MuJoCo 와 다르다 (사용자 확인). 지금 데이터로 만든 근사 (v0) 는 기각. 다음 수집 때 손만 찍기 (요청 사양 C3-4) → v1. 그 전까지 offline 개발은 손목 아래 넉넉한 원기둥 (B 안) 을 쓸지 사용자 결정 대기.
+- **URDF (11-14 19:0x):** 로봇에서 export 한 `rby1a_v1.2_from_robot.urdf` 를 `robots/rby1/description/models/rby1a/urdf_from_robot/` 에 두었다.
+  저장소 URDF 와 FK 비교 (calibration 50 장): torso · `link_*_arm_6` 은 0.0 mm (어깨 20° 는 같은 운동학의 다른 표기), `link_head_2` 60 mm, `ee_*` 28.7 mm.
+  → calibration 은 그대로 유효. **실물 AG3S 서버의 로봇 모델 (self-filter · TCP · 손바닥 · head) 은 로봇 URDF 로 바꿔야 한다** (S1 · S2 공통 작업에 추가).
