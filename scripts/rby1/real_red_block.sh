@@ -16,6 +16,7 @@
 #   bash scripts/rby1/real_red_block.sh resume   # 같은 run 에서 마지막 checkpoint 부터 이어서
 #   bash scripts/rby1/real_red_block.sh status   # run dir, tmux, gpu_lock, checkpoint 목록, log 끝
 #   bash scripts/rby1/real_red_block.sh serve [STEP]  # GPU(shared lock): 실물 inference 서버, tmux rby1_real_serve, port 8100
+#        다른 학습 결과: SERVE_CKPT=<.../checkpoints/<config>/<exp>/<step>> [SERVE_CONFIG=<config>] bash ... serve
 #   bash scripts/rby1/real_red_block.sh probe    # CPU: 학습 frame 으로 서버 왕복 latency · action 차이 점검 (로봇 없음)
 #
 # 환경 변수: EST_GIB (gpu_lock 추정 peak, 기본 60 — smoke 결과로 고친다), NUM_WORKERS (기본 2: pod 규칙
@@ -228,27 +229,36 @@ ckpt_dir() {
 }
 
 cmd_serve() {
-  load_run
-  local ck; ck="$(ckpt_dir "${1:-}")"
+  # SERVE_CKPT=<checkpoint step 디렉터리> 를 주면 그것을 (다른 run · 다른 학습 결과), 없으면 이 run 의 EXP 에서 고른다.
+  # SERVE_CONFIG=<openpi config 이름> 으로 config 를 바꿀 수 있다 (기본 이 스크립트의 CONFIG).
+  local ck
+  if [ -n "${SERVE_CKPT:-}" ]; then
+    [ -d "$SERVE_CKPT/params" ] || die "checkpoint 아님 (params 없음): $SERVE_CKPT"
+    ck="$SERVE_CKPT"; AG3S_RUN_DIR="$(cat "$STATE_FILE" 2>/dev/null || dirname "$(dirname "$(dirname "$(dirname "$ck")")")")"
+    export AG3S_RUN_DIR; mkdir -p "$AG3S_RUN_DIR/logs"
+  else
+    load_run
+    ck="$(ckpt_dir "${1:-}")"
+  fi
   command -v tmux >/dev/null || die "tmux 없음"
   tmux has-session -t "$SERVE_TMUX" 2>/dev/null && die "tmux session 이 이미 있음: $SERVE_TMUX (끄기: tmux kill-session -t $SERVE_TMUX)"
   local log="$AG3S_RUN_DIR/logs/serve_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)_port${SERVE_PORT}.console.log"
   # tmux 세션은 tmux server 의 환경을 물려받는다 (env.sh 의 PYTHONPATH 가 없음 -> venv editable install 인 benchmark
   # checkout 의 openpi 를 import). 그래서 train 처럼 이 스크립트를 다시 불러 env.sh 를 source 한다 (11-14 04:07 실패 재현).
   tmux new-session -d -s "$SERVE_TMUX" \
-    "cd '$ROOT' && SERVE_PORT='$SERVE_PORT' SERVE_GIB='${SERVE_GIB:-16}' bash scripts/rby1/real_red_block.sh _serve_fg '$ck' 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
-  echo "serving $ck on 0.0.0.0:$SERVE_PORT (tmux $SERVE_TMUX, log $log)"
+    "cd '$ROOT' && SERVE_PORT='$SERVE_PORT' SERVE_GIB='${SERVE_GIB:-16}' SERVE_CONFIG='${SERVE_CONFIG:-$CONFIG}' bash scripts/rby1/real_red_block.sh _serve_fg '$ck' 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
+  echo "serving $ck (config ${SERVE_CONFIG:-$CONFIG}) on 0.0.0.0:$SERVE_PORT (tmux $SERVE_TMUX, log $log)"
   echo "점검: bash scripts/rby1/real_red_block.sh probe   |   끄기: tmux kill-session -t $SERVE_TMUX"
 }
 
 cmd__serve_fg() {
   local ck="$1"
-  echo "$(date -Is) serve $ck port=$SERVE_PORT est=${SERVE_GIB:-16}GiB"
+  echo "$(date -Is) serve $ck config=${SERVE_CONFIG:-$CONFIG} port=$SERVE_PORT est=${SERVE_GIB:-16}GiB"
   env -u AG3S_RUN_DIR "$PY" -c 'import openpi, sys; print("openpi:", openpi.__file__)'
   env -u AG3S_RUN_DIR "$PY" scripts/setup/gpu_lock.py shared --est-gib "${SERVE_GIB:-16}" --tag rby1-real-serve -- \
     env -u AG3S_RUN_DIR "$PY" third_party/openpi/scripts/serve_policy.py --port "$SERVE_PORT" --record \
       --default-prompt "Pick up the red block and place it in the basket" \
-      policy:checkpoint --policy.config "$CONFIG" --policy.dir "$ck"
+      policy:checkpoint --policy.config "${SERVE_CONFIG:-$CONFIG}" --policy.dir "$ck"
 }
 
 cmd_probe() {
@@ -260,5 +270,5 @@ cmd_probe() {
 
 case "${1:-}" in
   init|check|fetch|norm|smoke|train|resume|status|serve|probe|_train_fg|_serve_fg) sub="$1"; shift; "cmd_${sub}" "$@" ;;
-  *) sed -n '2,24p' "$0"; exit 2 ;;
+  *) sed -n '2,25p' "$0"; exit 2 ;;
 esac
