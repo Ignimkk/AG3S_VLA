@@ -168,7 +168,7 @@ A1 과 같은 방법으로 왼팔.
 | 3 | 저장 위치 | LeRobot 데이터셋 옆 sidecar 좋다 (아래 구조) | |
 | 4 | episode 메타 | 아래 필드 | AG3S 평가의 "대상 vs 장애물" 정답, attention 선택 |
 | 5 | 노출 · WB | **고정** (세 카메라 모두 auto 끔, 값 기록). 시험 때도 같은 값 | 날마다 · 장면마다 영상 분포가 달라지지 않게 |
-| 6 | 무손실 흑백 제안 | 받아들임. **YUYV 의 Y 채널을 그대로** (색 변환 없이) 저장 | Y 채널이 곧 무손실 흑백이다 |
+| 6 | 무손실 흑백 제안 | 받아들임. 단 **정책용으로 읽는 같은 raw frame (RGB) 을 흑백으로 바꿔** 저장 (19:3x 수정) | YUYV Y 를 직접 받으려면 카메라 읽는 방식을 바꿔야 하고, 그러면 정책 컬러 영상이 달라질 수 있다. RGB→흑백 변환은 stereo 에 충분하다 |
 
 **저장량 (추정):** head 좌 · 우 PNG 약 0.6–1 MB × 2 × 5 fps ≈ 6–10 MB/s, 손목 depth 약 0.3 MB × 2 × 5 fps ≈ 3 MB/s → 합 약 10 MB/s.
 13 s episode 약 130 MB, 250 episode 약 33 GB → 외장 SSD 필요 (UPC 여유 3 GB).
@@ -177,7 +177,7 @@ A1 과 같은 방법으로 왼팔.
 
 ```
 <dataset_root>/sidecar/<원본 episode 이름>/
-  head_left/<frame_index:06d>.png     # uint8 1280×720, YUYV Y 채널
+  head_left/<frame_index:06d>.png     # uint8 1280×720, 정책용 raw frame (crop 전) 왼쪽 절반을 흑백으로
   head_right/<frame_index:06d>.png
   left_depth/<frame_index:06d>.png    # uint16 640×480, color-aligned
   right_depth/<frame_index:06d>.png
