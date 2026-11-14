@@ -42,6 +42,12 @@ def main():
     ap.add_argument("capture_dir")
     ap.add_argument("--report", required=True, help="handeye_check.py 의 report.json / captures.json 이 있는 폴더")
     ap.add_argument("--head-tol-mm", type=float, default=15.0)
+    ap.add_argument("--plane-sigma-mm", type=float, default=0.0,
+                    help=">0 이면 손목 depth 의 테이블 점이 하나의 수평면 (z = 미지수 하나, 두 손목 공통) 에 있게 하는 잔차를 더한다")
+    ap.add_argument("--tag", default="", help="결과 파일 이름 꼬리 (joint_refine<tag>.json)")
+    ap.add_argument("--plane-range", type=float, nargs=2, default=(0.2, 0.9), help="테이블 점으로 쓸 카메라 거리 (m)")
+    ap.add_argument("--plane-ref-board-mm", type=float, default=None,
+                    help="주면 테이블 면 = 보드 윗면 - 이 값 (mm) 으로 고정 (미지수 없음). 안 주면 테이블 높이를 미지수로")
     a = ap.parse_args()
     D = pathlib.Path(a.capture_dir)
     O = pathlib.Path(a.report)
@@ -97,6 +103,39 @@ def main():
     TH = TB @ hc.inv(hc.mean_T(hs_T))
     x0 = np.concatenate([to_vec(XR), to_vec(XL), to_vec(TH), to_vec(TB)])
 
+    # 손목 depth 의 테이블 점 (카메라 좌표). 초기 X 로 base 에 올려 테이블 높이 ±4 cm 안의 점만 골라 고정한다.
+    plane_obs = []
+    if a.plane_sigma_mm > 0:
+        z0 = TB[2, 3]
+        rng = np.random.default_rng(0)
+        for name in sorted(caps):
+            m = json.load(open(D / name / "meta.json"))
+            q = dict(zip(m["joint_names"], m["q_before"]))
+            qv = np.array([q[n] for n in use])
+            for side, X0 in (("right", XR), ("left", XL)):
+                dimg = cv2.imread(str(D / name / f"{side}_depth_aligned.png"), cv2.IMREAD_UNCHANGED)
+                if dimg is None:
+                    continue
+                sc = m["depth_scale_m_per_unit"]
+                sc = sc.get(side) if isinstance(sc, dict) else sc
+                Kd = K[side][0]
+                z = dimg.astype(float) * float(sc)
+                v, u = np.nonzero((z > a.plane_range[0]) & (z < a.plane_range[1]))
+                if len(u) < 500:
+                    continue
+                zz = z[v, u]
+                Pc = np.stack([(u - Kd[0, 2]) * zz / Kd[0, 0], (v - Kd[1, 2]) * zz / Kd[1, 1], zz], 1)
+                Tl = chain.link_pose(qv, f"link_{side}_arm_6")
+                Pb = ((Tl @ X0)[:3, :3] @ Pc.T).T + (Tl @ X0)[:3, 3]
+                sel = np.nonzero(np.abs(Pb[:, 2] - z0) < 0.04)[0]
+                if len(sel) < 200:
+                    continue
+                sel = rng.choice(sel, 150, replace=False)
+                plane_obs.append((side, Tl, Pc[sel], name))
+        print("plane observations", {k: sum(o[0] == k for o in plane_obs) for k in ("right", "left")})
+        if a.plane_ref_board_mm is None:
+            x0 = np.concatenate([x0, [TB[2, 3] - 0.002]])
+
     def residuals(x, per=False):
         XR, XL, TH, TB = (to_T(x[i * 6:(i + 1) * 6]) for i in range(4))
         out, per_kind, seq = [], {"right": [], "left": [], "head": []}, []
@@ -116,14 +155,26 @@ def main():
             e = float(np.sqrt(np.mean(r.reshape(-1, 2) ** 2, axis=0).sum()))
             per_kind[kind].append(e)
             seq.append(e)
+        if plane_obs:
+            zt = x[24] if a.plane_ref_board_mm is None else TB[2, 3] - a.plane_ref_board_mm / 1000.0
+            pz = {"right": [], "left": []}
+            for side, Tl, Pc, _ in plane_obs:
+                T = Tl @ (XR if side == "right" else XL)
+                zb = (T[:3, :3] @ Pc.T).T[:, 2] + T[2, 3]
+                r = (zb - zt) / (a.plane_sigma_mm / 1000.0) / np.sqrt(len(Pc) / 42.0)   # 한 장의 무게를 보드 한 장 (42 corner) 과 비슷하게
+                out.append(r)
+                pz[side].append(float(np.median(zb - zt) * 1000))
+            if per:
+                per_kind["plane_offset_mm_right"] = pz["right"]
+                per_kind["plane_offset_mm_left"] = pz["left"]
         return (per_kind, seq) if per else np.concatenate(out)
 
     before, _ = residuals(x0, per=True)
     sol = least_squares(residuals, x0, loss="huber", f_scale=2.0)
     after, after_seq = residuals(sol.x, per=True)
     XR2, XL2, TH2, TB2 = (to_T(sol.x[i * 6:(i + 1) * 6]) for i in range(4))
-    summ = lambda d: {k: {"n": len(v), "rms_px_median": float(np.median(v)) if v else None,
-                          "rms_px_max": float(np.max(v)) if v else None} for k, v in d.items()}
+    summ = lambda d: {k: {"n": len(v), "median": float(np.median(v)) if v else None,
+                          "max_abs": float(np.max(np.abs(v))) if v else None} for k, v in d.items()}
     res = {"before": summ(before), "after": summ(after),
            "T_link_right_arm_6_cam": XR2.tolist(), "T_link_left_arm_6_cam": XL2.tolist(),
            "T_base_headcam": TH2.tolist(), "T_base_board": TB2.tolist(),
@@ -131,7 +182,9 @@ def main():
                                        "X_L": float(np.linalg.norm(XL2[:3, 3] - XL[:3, 3]) * 1000),
                                        "T_base_head": float(np.linalg.norm(TH2[:3, 3] - TH[:3, 3]) * 1000)},
            "per_capture_after": [{"kind": o[0], "name": o[3], "rms_px": r} for o, r in zip(obs, after_seq)]}
-    (O / "joint_refine.json").write_text(json.dumps(res, indent=1))
+    if plane_obs:
+        res["table_z_m"] = float(sol.x[24]) if a.plane_ref_board_mm is None else float(TB2[2, 3] - a.plane_ref_board_mm / 1000.0)
+    (O / f"joint_refine{a.tag}.json").write_text(json.dumps(res, indent=1))
     print("before", json.dumps(res["before"]))
     print("after ", json.dumps(res["after"]))
     print("change from separate (mm)", res["change_from_separate_mm"])
