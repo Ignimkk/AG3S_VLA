@@ -46,6 +46,9 @@ def main():
                     help=">0 이면 손목 depth 의 테이블 점이 하나의 수평면 (z = 미지수 하나, 두 손목 공통) 에 있게 하는 잔차를 더한다")
     ap.add_argument("--tag", default="", help="결과 파일 이름 꼬리 (joint_refine<tag>.json)")
     ap.add_argument("--plane-range", type=float, nargs=2, default=(0.2, 0.9), help="테이블 점으로 쓸 카메라 거리 (m)")
+    ap.add_argument("--extra-sidecar", default=None,
+                    help="수집 sidecar 폴더 (…/dataset): 로봇이 멈춘 frame 의 손목 depth 테이블 점을 평면 관측으로 더한다")
+    ap.add_argument("--depth-scale", action="store_true", help="손목 카메라별 depth 척도 보정 (1 + s) 을 미지수로 더한다")
     ap.add_argument("--plane-ref-board-mm", type=float, default=None,
                     help="주면 테이블 면 = 보드 윗면 - 이 값 (mm) 으로 고정 (미지수 없음). 안 주면 테이블 높이를 미지수로")
     a = ap.parse_args()
@@ -132,9 +135,40 @@ def main():
                     continue
                 sel = rng.choice(sel, 150, replace=False)
                 plane_obs.append((side, Tl, Pc[sel], name))
+        if a.extra_sidecar:
+            import glob as _g
+            for sd in sorted(_g.glob(str(pathlib.Path(a.extra_sidecar) / "*/sidecar/*"))):
+                sd = pathlib.Path(sd)
+                m = json.load(open(sd / "meta.json"))
+                Jq = np.load(sd / "joints24.npy")
+                ix = [m["joint_names"].index(n) for n in use]
+                saved = sorted(int(f[:-4]) for f in os.listdir(sd / "right_depth"))
+                still = [f for f in saved if 0 < f < len(Jq) - 1 and np.abs(Jq[f + 1, ix] - Jq[f - 1, ix]).max() < 0.002]
+                for f in still[:: max(1, len(still) // 6)][:6]:
+                    qv = Jq[f, ix]
+                    for side, X0 in (("right", XR), ("left", XL)):
+                        dimg = cv2.imread(str(sd / f"{side}_depth/{f:06d}.png"), cv2.IMREAD_UNCHANGED)
+                        if dimg is None:
+                            continue
+                        Kd = K[side][0]
+                        z = dimg.astype(float) * 0.001
+                        v, u = np.nonzero((z > a.plane_range[0]) & (z < a.plane_range[1]))
+                        if len(u) < 500:
+                            continue
+                        zz = z[v, u]
+                        Pc = np.stack([(u - Kd[0, 2]) * zz / Kd[0, 0], (v - Kd[1, 2]) * zz / Kd[1, 1], zz], 1)
+                        Tl = chain.link_pose(qv, f"link_{side}_arm_6")
+                        Pb = ((Tl @ X0)[:3, :3] @ Pc.T).T + (Tl @ X0)[:3, 3]
+                        sel = np.nonzero(np.abs(Pb[:, 2] - z0) < 0.02)[0]
+                        if len(sel) < 200:
+                            continue
+                        plane_obs.append((side, Tl, Pc[rng.choice(sel, 150, replace=False)], "sc:" + sd.name + f":{f}"))
         print("plane observations", {k: sum(o[0] == k for o in plane_obs) for k in ("right", "left")})
         if a.plane_ref_board_mm is None:
             x0 = np.concatenate([x0, [TB[2, 3] - 0.002]])
+    n_base = len(x0)
+    if a.depth_scale:
+        x0 = np.concatenate([x0, [0.0, 0.0]])   # 오른 · 왼 손목 depth 척도 s (Pc * (1 + s))
 
     def residuals(x, per=False):
         XR, XL, TH, TB = (to_T(x[i * 6:(i + 1) * 6]) for i in range(4))
@@ -160,6 +194,8 @@ def main():
             pz = {"right": [], "left": []}
             for side, Tl, Pc, _ in plane_obs:
                 T = Tl @ (XR if side == "right" else XL)
+                if a.depth_scale:
+                    Pc = Pc * (1.0 + x[n_base + (0 if side == "right" else 1)])
                 zb = (T[:3, :3] @ Pc.T).T[:, 2] + T[2, 3]
                 r = (zb - zt) / (a.plane_sigma_mm / 1000.0) / np.sqrt(len(Pc) / 42.0)   # 한 장의 무게를 보드 한 장 (42 corner) 과 비슷하게
                 out.append(r)
@@ -182,6 +218,8 @@ def main():
                                        "X_L": float(np.linalg.norm(XL2[:3, 3] - XL[:3, 3]) * 1000),
                                        "T_base_head": float(np.linalg.norm(TH2[:3, 3] - TH[:3, 3]) * 1000)},
            "per_capture_after": [{"kind": o[0], "name": o[3], "rms_px": r} for o, r in zip(obs, after_seq)]}
+    if a.depth_scale:
+        res["depth_scale_right"] = float(1 + sol.x[n_base]); res["depth_scale_left"] = float(1 + sol.x[n_base + 1])
     if plane_obs:
         res["table_z_m"] = float(sol.x[24]) if a.plane_ref_board_mm is None else float(TB2[2, 3] - a.plane_ref_board_mm / 1000.0)
     (O / f"joint_refine{a.tag}.json").write_text(json.dumps(res, indent=1))
