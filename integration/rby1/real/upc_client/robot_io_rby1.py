@@ -201,14 +201,25 @@ class Rby1Lerobot:
         act[self._k("right_gripper_0")] = float(gripper01)
         self.robot.send_action(act)
 
-    def move_to_start(self, seconds: float = 6.0) -> None:
-        """준비 자세 -> 시작 자세 (데이터 첫 frame 중앙값). startup ramp (5 s) 를 여기서 소진한다."""
-        if self.dry_run:
-            return
+    def move_to_start(self, seconds: float = 8.0) -> None:
+        """준비 자세 (= 뺀 ep000 시작 자세) -> 시작 자세 (데이터 첫 frame 평균). policy 명령이 아닌 준비 동작이라
+        --dry-run 에서도 한다 (dry-run 관측도 학습 분포 안에서 보려고). 첫 send_action 부터 startup ramp
+        (minimum_time 5.0 -> 0.07 s, 5 s) 가 걸려 천천히 간다."""
+        q0, _ = self.read()
+        log.info("시작 자세로 이동: 현재 오른팔과 차이 max %.3f rad", float(np.abs(q0 - spec.RIGHT_ARM_START_RAD).max()))
+        act = {self._k(f"right_arm_{i}"): float(spec.RIGHT_ARM_START_RAD[i]) for i in range(7)}
+        act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
+        act[self._k("right_gripper_0")] = float(spec.RIGHT_GRIPPER_START)
         t0 = time.monotonic()
         while time.monotonic() - t0 < seconds:
-            self.command(spec.RIGHT_ARM_START_RAD, spec.RIGHT_GRIPPER_START, 1.0 / spec.FPS)
+            self.robot.send_action(act)
             time.sleep(1.0 / spec.FPS)
+        self._fresh = False
+        q1, g1 = self.read()
+        err = float(np.abs(q1 - spec.RIGHT_ARM_START_RAD).max())
+        log.info("시작 자세 도달: 오른팔 차이 max %.3f rad, 그리퍼 %.3f", err, g1)
+        if err > 0.05:
+            raise RuntimeError(f"시작 자세에 도달하지 못함 (max {err:.3f} rad) — 로봇 상태 확인")
 
     def hold(self) -> None:
         if self.dry_run:

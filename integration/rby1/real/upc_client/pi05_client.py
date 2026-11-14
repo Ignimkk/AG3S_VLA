@@ -107,7 +107,7 @@ def run(args: argparse.Namespace) -> int:
         cams = robot_io_rby1.Cameras.from_args(args)
 
     if hasattr(robot, "move_to_start") and not args.no_move_to_start:
-        log.info("시작 자세로 이동 (6 s): %s", np.round(spec.RIGHT_ARM_START_RAD, 3).tolist())
+        log.info("시작 자세 (학습 데이터 첫 frame 평균) 로 이동: %s", np.round(spec.RIGHT_ARM_START_RAD, 3).tolist())
         robot.move_to_start()
 
     out_dir = pathlib.Path(args.record_dir) / time.strftime("%Y%m%d_%H%M%S")
