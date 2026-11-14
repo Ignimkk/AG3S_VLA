@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--repo-id", default="local/rby1_red_block_16d_v1")
     ap.add_argument("--episodes", default="0,16,32,48")
     ap.add_argument("--k", type=int, default=15, help="비교할 chunk 앞부분 길이 (15 = 1 s)")
+    ap.add_argument("--fracs", default="0.1,0.4,0.7", help="episode 안에서 볼 위치 (0-1, 쉼표)")
     ap.add_argument("--json-out", default="")
     a = ap.parse_args()
 
@@ -53,7 +54,7 @@ def main() -> None:
     first = True
     for ep in [int(x) for x in a.episodes.split(",")]:
         lo, hi = int(ep_from[ep]), int(ep_to[ep])
-        for frac in (0.1, 0.4, 0.7):
+        for frac in [float(x) for x in a.fracs.split(",")]:
             t = lo + int(frac * (hi - lo))
             item = ds[t]
             obs = {

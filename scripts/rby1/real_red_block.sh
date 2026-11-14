@@ -277,7 +277,34 @@ cmd_probe() {
   echo "probe json: $out"
 }
 
+# checkpoint 비교 (과적합 확인): step 마다 서버를 띄워 검증 episode · 학습 episode 의 action 오차를 잰다.
+# 인자: step 목록 (기본: 이 run 의 모든 step). SWEEP_VAL (기본 basket 은 11), SWEEP_TRAIN (기본 0,5,10).
+cmd_sweep() {
+  load_run
+  local base="$AG3S_RUN_DIR/checkpoints/$CONFIG/$EXP" steps="${*:-}"
+  [ -n "$steps" ] || steps="$(ls -1 "$base" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tr '\n' ' ')"
+  local val="${SWEEP_VAL:-11}" tr="${SWEEP_TRAIN:-0,5,10}" fr="0.05,0.15,0.25,0.35,0.45,0.55,0.65,0.75,0.85,0.95"
+  local out="$AG3S_RUN_DIR/logs/sweep_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)"; mkdir -p "$out"
+  for st in $steps; do
+    echo "=== step $st"
+    ( RBY1_PROFILE="$PROFILE" SERVE_PORT="$SERVE_PORT" setsid bash "$ROOT/scripts/rby1/real_red_block.sh" _serve_fg "$base/$st" > "$out/serve_$st.log" 2>&1 ) &
+    local spid=$!
+    for i in $(seq 1 120); do
+      "$PY" -c "import socket,sys; s=socket.socket(); s.settimeout(1); sys.exit(0 if s.connect_ex(('127.0.0.1', int('$SERVE_PORT')))==0 else 1)" && break
+      sleep 5
+    done
+    JAX_PLATFORMS=cpu "$PY" scripts/rby1/real_red_block_probe.py --host 127.0.0.1 --port "$SERVE_PORT" --repo-id "$REPO_ID" \
+      --episodes "$val" --fracs "$fr" --json-out "$out/val_$st.json" 2>&1 | grep SUMMARY | sed "s/^/val   /"
+    JAX_PLATFORMS=cpu "$PY" scripts/rby1/real_red_block_probe.py --host 127.0.0.1 --port "$SERVE_PORT" --repo-id "$REPO_ID" \
+      --episodes "$tr" --fracs "$fr" --json-out "$out/train_$st.json" 2>&1 | grep SUMMARY | sed "s/^/train /"
+    pkill -TERM -f "serve_policy.py --port $SERVE_PORT" 2>/dev/null || true
+    wait "$spid" 2>/dev/null || true
+    sleep 5
+  done
+  echo "sweep 결과: $out"
+}
+
 case "${1:-}" in
-  init|check|fetch|norm|smoke|train|resume|status|serve|probe|_train_fg|_serve_fg) sub="$1"; shift; "cmd_${sub}" "$@" ;;
+  init|check|fetch|norm|smoke|train|resume|status|serve|probe|sweep|_train_fg|_serve_fg) sub="$1"; shift; "cmd_${sub}" "$@" ;;
   *) sed -n '2,25p' "$0"; exit 2 ;;
 esac
