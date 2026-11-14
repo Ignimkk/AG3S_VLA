@@ -1,0 +1,142 @@
+"""손목 2 대 + head 카메라 + 보드 (하나, 고정) 를 함께 맞추는 공동 최적화 (bundle adjustment, CPU).
+
+미지수: X_R = T_link_right_arm_6_cam, X_L = T_link_left_arm_6_cam, T_base_head (head · torso 고정), T_base_board.
+관측: 보드 corner 화소 (A1 오른 손목, A2 왼 손목, 보드가 고정이던 동안의 head 원본 왼쪽 눈).
+잔차: corner 재투영 오차 (px). 초기값: handeye_check.py 의 따로 푼 결과.
+진단: 공동으로 맞춘 뒤에도 카메라별 잔차가 작으면 두 손목의 불일치는 hand-eye 자체의 불확실성,
+      크게 남으면 로봇 모델 (FK) 이 두 팔 사이에서 어긋났다는 뜻이다.
+"""
+from __future__ import annotations
+
+import argparse
+import configparser
+import glob
+import json
+import os
+import pathlib
+import sys
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import cv2  # noqa: E402
+from scipy.optimize import least_squares  # noqa: E402
+from scipy.spatial.transform import Rotation as Rot  # noqa: E402
+
+import handeye_check as hc  # noqa: E402
+
+
+def to_vec(T):
+    return np.concatenate([Rot.from_matrix(T[:3, :3]).as_rotvec(), T[:3, 3]])
+
+
+def to_T(v):
+    return hc.T_from(Rot.from_rotvec(v[:3]).as_matrix(), v[3:])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("capture_dir")
+    ap.add_argument("--report", required=True, help="handeye_check.py 의 report.json / captures.json 이 있는 폴더")
+    ap.add_argument("--head-tol-mm", type=float, default=15.0)
+    a = ap.parse_args()
+    D = pathlib.Path(a.capture_dir)
+    O = pathlib.Path(a.report)
+    R = json.load(open(O / "report.json"))
+    caps = {c["name"]: c for c in json.load(open(O / "captures.json"))}
+    infos = sorted(i for i in D.glob("info_*") if (i / "camera_info.json").exists() and (i / "SN23282.conf").exists())
+    ci = json.load(open(infos[-1] / "camera_info.json"))
+    sq = R["square_m"]
+    K = {"right": hc.realsense_K(ci, "right")[:2], "left": hc.realsense_K(ci, "left")[:2],
+         "head": hc.zed_left_hd(infos[-1] / "SN23282.conf")}
+
+    from AG3S.ag3s.robot_models.urdf_sphere_chain import load_rby1
+    os.chdir(ROOT)
+    names24 = json.load(open(next(D.glob("A1_*")) / "meta.json"))["joint_names"]
+    use = [n for n in names24 if not n.endswith("wheel")]
+    chain = load_rby1(joint_names=use)
+
+    obs = []   # (kind, T_base_link or None, corners (N,2), objpts (N,3) board-centered)
+    pat = (6, 7)
+    obj = hc.obj_points(pat, sq) - np.array([(pat[0] - 1) * sq / 2, (pat[1] - 1) * sq / 2, 0])
+    head_ref = None
+    hs = [np.array(c["cams"]["front_raw_left"]["T_cam_board"])[:3, 3] for n, c in caps.items()
+          if n.startswith(("A1", "A2", "A3")) and c["cams"].get("front_raw_left", {}).get("found")]
+    head_ref = np.median(hs, axis=0) if hs else None
+    for name, c in sorted(caps.items()):
+        g = name.split("_")[0]
+        m = json.load(open(D / name / "meta.json"))
+        q = dict(zip(m["joint_names"], m["q_before"]))
+        qv = np.array([q[n] for n in use])
+        for cam, kind, link, fn in (("right", "right", "link_right_arm_6", "right_color.png"),
+                                     ("left", "left", "link_left_arm_6", "left_color.png")):
+            if (g, cam) not in (("A1", "right"), ("A2", "left")) or not c["cams"].get(cam, {}).get("found"):
+                continue
+            gray = cv2.imread(str(D / name / fn), cv2.IMREAD_GRAYSCALE)
+            p, corners = hc.detect(gray)
+            obs.append((kind, chain.link_pose(qv, link), corners, name))
+        hcam = c["cams"].get("front_raw_left", {})
+        if g in ("A1", "A2", "A3") and hcam.get("found") and head_ref is not None and \
+                np.linalg.norm(np.array(hcam["T_cam_board"])[:3, 3] - head_ref) * 1000 < a.head_tol_mm:
+            raw = cv2.imread(str(D / name / "zed_raw.png"), cv2.IMREAD_GRAYSCALE)
+            p, corners = hc.detect(raw[:, : raw.shape[1] // 2])
+            obs.append(("head", None, corners, name))
+    print("observations", {k: sum(o[0] == k for o in obs) for k in ("right", "left", "head")})
+
+    he = R["handeye"]
+    XR = np.array(he["A1"]["methods"][he["A1"]["best"]]["T_link_cam"])
+    XL = np.array(he["A2"]["methods"][he["A2"]["best"]]["T_link_cam"])
+    TB = hc.mean_T([np.array(he["A1"]["methods"][he["A1"]["best"]]["T_base_board"]),
+                    np.array(he["A2"]["methods"][he["A2"]["best"]]["T_base_board"])])
+    hs_T = [np.array(c["cams"]["front_raw_left"]["T_cam_board"]) for n, c in caps.items()
+            if c["cams"].get("front_raw_left", {}).get("found") and
+            np.linalg.norm(np.array(c["cams"]["front_raw_left"]["T_cam_board"])[:3, 3] - head_ref) * 1000 < a.head_tol_mm]
+    TH = TB @ hc.inv(hc.mean_T(hs_T))
+    x0 = np.concatenate([to_vec(XR), to_vec(XL), to_vec(TH), to_vec(TB)])
+
+    def residuals(x, per=False):
+        XR, XL, TH, TB = (to_T(x[i * 6:(i + 1) * 6]) for i in range(4))
+        out, per_kind, seq = [], {"right": [], "left": [], "head": []}, []
+        for kind, Tl, corners, _ in obs:
+            if kind == "head":
+                T_cam_base = hc.inv(TH)
+                Kk, dk = K["head"]
+            else:
+                X = XR if kind == "right" else XL
+                T_cam_base = hc.inv(Tl @ X)
+                Kk, dk = K[kind]
+            T = T_cam_base @ TB
+            pts = (T[:3, :3] @ obj.T).T + T[:3, 3]
+            uv, _ = cv2.projectPoints(pts, np.zeros(3), np.zeros(3), Kk, dk)
+            r = (uv.reshape(-1, 2) - corners).ravel()
+            out.append(r)
+            e = float(np.sqrt(np.mean(r.reshape(-1, 2) ** 2, axis=0).sum()))
+            per_kind[kind].append(e)
+            seq.append(e)
+        return (per_kind, seq) if per else np.concatenate(out)
+
+    before, _ = residuals(x0, per=True)
+    sol = least_squares(residuals, x0, loss="huber", f_scale=2.0)
+    after, after_seq = residuals(sol.x, per=True)
+    XR2, XL2, TH2, TB2 = (to_T(sol.x[i * 6:(i + 1) * 6]) for i in range(4))
+    summ = lambda d: {k: {"n": len(v), "rms_px_median": float(np.median(v)) if v else None,
+                          "rms_px_max": float(np.max(v)) if v else None} for k, v in d.items()}
+    res = {"before": summ(before), "after": summ(after),
+           "T_link_right_arm_6_cam": XR2.tolist(), "T_link_left_arm_6_cam": XL2.tolist(),
+           "T_base_headcam": TH2.tolist(), "T_base_board": TB2.tolist(),
+           "change_from_separate_mm": {"X_R": float(np.linalg.norm(XR2[:3, 3] - XR[:3, 3]) * 1000),
+                                       "X_L": float(np.linalg.norm(XL2[:3, 3] - XL[:3, 3]) * 1000),
+                                       "T_base_head": float(np.linalg.norm(TH2[:3, 3] - TH[:3, 3]) * 1000)},
+           "per_capture_after": [{"kind": o[0], "name": o[3], "rms_px": r} for o, r in zip(obs, after_seq)]}
+    (O / "joint_refine.json").write_text(json.dumps(res, indent=1))
+    print("before", json.dumps(res["before"]))
+    print("after ", json.dumps(res["after"]))
+    print("change from separate (mm)", res["change_from_separate_mm"])
+    print("T_base_headcam pos", np.round(TH2[:3, 3], 4).tolist())
+
+
+if __name__ == "__main__":
+    main()

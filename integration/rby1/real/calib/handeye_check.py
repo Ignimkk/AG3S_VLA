@@ -170,7 +170,8 @@ def main():
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    infos = sorted(D.glob("info_*"))
+    infos = sorted(i for i in D.glob("info_*")
+                   if (i / "camera_info.json").exists() and (i / "board.json").exists() and (i / "SN23282.conf").exists())
     ci = json.load(open(infos[-1] / "camera_info.json"))
     boards = {i.name: json.load(open(i / "board.json")) for i in infos}
     square_m = {b["square_mm"] for b in boards.values()}
