@@ -150,3 +150,55 @@ A1 과 같은 방법으로 왼팔.
    - 손마다 손목을 돌려 가며 6–8 장 (위 · 옆 · 아래가 head 에 보이도록), 그리퍼 열림 · 닫힘 둘 다.
    - calibration 촬영처럼 A4 형식 (zed_raw · 관절 24). 2–3 분이면 된다.
    - 이유: calibration 촬영에서는 손이 늘 보드 위에 있어 head depth 에서 손과 테이블 · 물체를 가를 수 없었다 (hand_capsules_v0 기각).
+
+---
+
+## D. 수집 형식 결정 (2026-11-14 19:1x, UPC 질문 6 개에 대한 답)
+
+| # | 질문 | 결정 | 이유 |
+|---|---|---|---|
+| 1 | head depth | **ZED 좌 · 우 흑백 (Y 채널) 무손실 저장 → SDM 에서 stereo 계산**. ZED SDK 는 지금 쓰지 않는다 | SDM 에서 공장 calibration + SGBM 으로 척도 0.7 % 까지 확인했다. 원본이 남으면 나중에 더 좋은 stereo (GPU) 로 다시 계산할 수 있다. SDK 는 카메라를 SDK 로 열어야 해서 정책 입력 (UVC raw crop) 경로가 바뀐다 |
+| 2 | 손목 depth | **color 에 align 한 depth 만**, 640×480, **16-bit PNG**, 단위는 raw + `depth_scale` 기록 | AG3S 와 calibration 이 aligned 를 쓴다. raw 는 aligned 에서 다시 만들 필요가 없다 |
+| 1·2 | 주기 | **5 fps (frame_index % 3 == 0)** — head 좌 · 우와 손목 depth 모두 같은 frame. 정책 color 는 지금처럼 15 fps AV1 | AG3S 요청은 1–2 Hz 라 15 fps 가 필요 없다. 저장량을 1/3 로 |
+| 3 | 저장 위치 | LeRobot 데이터셋 옆 sidecar 좋다 (아래 구조) | |
+| 4 | episode 메타 | 아래 필드 | AG3S 평가의 "대상 vs 장애물" 정답, attention 선택 |
+| 5 | 노출 · WB | **고정** (세 카메라 모두 auto 끔, 값 기록). 시험 때도 같은 값 | 날마다 · 장면마다 영상 분포가 달라지지 않게 |
+| 6 | 무손실 흑백 제안 | 받아들임. **YUYV 의 Y 채널을 그대로** (색 변환 없이) 저장 | Y 채널이 곧 무손실 흑백이다 |
+
+**저장량 (추정):** head 좌 · 우 PNG 약 0.6–1 MB × 2 × 5 fps ≈ 6–10 MB/s, 손목 depth 약 0.3 MB × 2 × 5 fps ≈ 3 MB/s → 합 약 10 MB/s.
+13 s episode 약 130 MB, 250 episode 약 33 GB → 외장 SSD 필요 (UPC 여유 3 GB).
+
+**sidecar 구조:**
+
+```
+<dataset_root>/sidecar/<원본 episode 이름>/
+  head_left/<frame_index:06d>.png     # uint8 1280×720, YUYV Y 채널
+  head_right/<frame_index:06d>.png
+  left_depth/<frame_index:06d>.png    # uint16 640×480, color-aligned
+  right_depth/<frame_index:06d>.png
+  frames.csv      # frame_index, t_robot, t_head, t_left, t_right (단조시계 s), 저장 여부
+  joints24.npy    # (N, 24) 모든 frame (15 fps), rad, SDK 이름 순서
+  gripper_raw.npy # (N, 2)
+  meta.json       # 아래 필드 + calibration 세션 이름 + 노출 · WB 값 + depth_scale
+```
+- frame_index 는 **자르기 전 원본 recording 의 번호**. LeRobot 변환에서 앞뒤를 자르면 그 offset 을 conversion manifest 에 남긴다.
+
+**episode 메타 필드 (`meta.json`):**
+
+| 필드 | 예 |
+|---|---|
+| `task` | `"put the left glue stick in the trash bin"` |
+| `hand` | `"right"` / `"left"` |
+| `target_object` | `glue_stick_1`, `glue_stick_2`, `wood_glue`, `cup_1`, `cup_2`, `cup_3` |
+| `target_desc` | `"left glue stick"` (문장에 쓴 구분 말) |
+| `destination` | `trash_bin`, `slot_left`, `slot_middle`, `slot_right` |
+| `layout_id` | 배치 번호 (같은 배치를 여러 episode 에서 쓰면 같은 값) |
+| `start_pose` | `"ready"` |
+| `success` | `true` / `false` |
+| `contact_note` | 다른 물체를 건드렸으면 무엇을 (없으면 `""`) |
+| `calib_session` | `board1_1114` 등 |
+
+- **과제 문장:** 같은 물체가 여럿이면 **로봇 시점의 좌 · 중 · 우** 로 구분한다 (episode 시작 때 기준).
+  - 오른손: `put the {left|right} glue stick in the trash bin`, `put the wood glue in the trash bin`
+  - 왼손: `place the {left|middle|right} cup in the {left|middle|right} slot`
+- **안 쓰는 팔:** 준비 자세 그대로, 그리퍼 열림, 그 팔의 leader arm 은 쓰지 않는다.
