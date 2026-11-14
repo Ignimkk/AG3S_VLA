@@ -193,6 +193,8 @@ UPC client 가 수집 때와 **같은 방식으로** 관측을 만들어야 하�
 | 04:05:29 | 학습 20k step 시작 (`EST_GIB=48`) | 1.4 s/it → 끝 ~11:55 KST [E] |
 | 04:07 | serve 첫 시도 실패 | tmux 가 tmux server 환경을 물려받아 benchmark checkout 의 openpi 를 import (config 없음). serve 를 스크립트 경유 (`_serve_fg`, env.sh source) 로 고침 |
 | 04:13–04:15 | smoke checkpoint 서빙 · `probe` · `ws_check` · fake client | 경로 정상. 왕복 200 ms, 첫 call 34 s. 왼쪽 idx 0–7 변화 ≤ 0.0024. smoke (30 step) 라 오른팔 MAE 0.18 rad (최종 checkpoint 와 비교용). fake loop: 10 추론 · 100 step, step 제한 동작, jump 문턱 정지 동작 |
+| 11:49:01 | 학습 끝 | rc 0, 최종 loss 0.0014 (step 0: 0.207), grad_norm 0.024, NaN 없음, checkpoint 2500 … 17500 · 19999 (8.9 GB 씩). 평균 1.39 s/it |
+| 11:50–11:51 | 최종 checkpoint `19999` 서빙 (tmux `rby1_real_serve`, port 8100) · `probe` | 첫 call 2.6 s (JIT cache), 왕복 중앙값 **96 ms** (p90 101). 오른팔 MAE **0.0074 rad** (max 0.082), 오른 그리퍼 MAE **0.0063**, 왼쪽 idx 0–7 변화 ≤ 0.0024. 그림: `outputs/2026-11-14_rby1_real_red_block/training_and_probe.png` |
 
 ## 8. 놓치기 쉬운 것 (13:00 전에 확인)
 
