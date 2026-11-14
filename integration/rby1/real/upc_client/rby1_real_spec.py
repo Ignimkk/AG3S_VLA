@@ -26,6 +26,9 @@ LEFT_GRIPPER_FLIPPED = True
 # 왼팔은 policy 가 움직이지 않도록 학습됐다. 실물에서도 왼팔에는 명령을 보내지 않고 이 자세에 둔다.
 LEFT_ARM_HOLD_RAD = np.array([-0.1745, 0.3491, 0.0873, -2.2689, 0.0, 1.3090, -1.3963])
 LEFT_GRIPPER_POLICY_VALUE = 0.998   # 뒤집은 뒤 값 (policy 입력에 넣는 값)
+# 실물 명령용 왼 그리퍼 원시값 (vendor 하드웨어 규약 0 = 열림, 1 = 닫힘). 학습 데이터 원시값 ~0.002 (열림).
+# use_left_arm=True 에서 이 key 를 빼면 vendor rby1.py 가 1.0 (끝까지 닫힘) 을 보낸다 (UPC Claude 확인 11-14).
+LEFT_GRIPPER_RAW_OPEN = 1.0 - LEFT_GRIPPER_POLICY_VALUE
 
 # ---- episode 시작 자세 (64 episode 첫 frame 의 **평균**, 오른팔 std 0.10-0.20 rad) --------------------
 # 데이터는 움직임 시작 지점 (1 deg 문턱 + 5 frame) 에서 잘렸고, 각 session 의 ep000 (준비 자세 시작) 은 뺐다.

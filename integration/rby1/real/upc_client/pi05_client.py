@@ -99,7 +99,7 @@ def run(args: argparse.Namespace) -> int:
         import robot_io_rby1
         robot = robot_io_rby1.Rby1Lerobot(
             address=args.address, dry_run=args.dry_run,
-            zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial)
+            zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial, slow=args.slow)
         cams = robot
     else:                                # rby1_sdk 직접 (그리퍼 driver 미완)
         import robot_io_rby1

@@ -127,7 +127,7 @@ class Rby1Lerobot:
 
     def __init__(self, address: str, dry_run: bool, zed: str = DEFAULT_ZED,
                  left_serial: str = DEFAULT_LEFT_SERIAL, right_serial: str = DEFAULT_RIGHT_SERIAL,
-                 fps: int = int(spec.FPS)) -> None:
+                 fps: int = int(spec.FPS), slow: float = 1.0) -> None:
         import dataclasses
         import os
 
@@ -147,6 +147,10 @@ class Rby1Lerobot:
         want = dict(address=address, action_mode="joint", use_impedance=False, move_to_ready_on_connect=True,
                     use_right_arm=True, use_left_arm=True, use_gripper=True, use_torso=False,
                     use_mobile_base=False, cameras=cams)
+        if slow != 1.0:
+            # command() 는 dt 를 쓰지 않고 plugin 의 normal_min_time (수집 0.07 s) 으로 보낸다. --slow 면 주기가 길어져
+            # 빨리 가서 멈추기를 반복하므로 (UPC Claude 지적) min_time 을 실행 주기에 맞춘다.
+            want["normal_min_time"] = slow / spec.FPS
         names = {f.name for f in dataclasses.fields(Rby1Config)}
         kw = {k: v for k, v in want.items() if k in names}
         skipped = sorted(set(want) - set(kw))
@@ -157,7 +161,7 @@ class Rby1Lerobot:
         feats = list(self.robot.action_features)
         self.sfx = ".pos" if "right_arm_0.pos" in feats else ""
         need = [f"right_arm_{i}{self.sfx}" for i in range(7)] + [f"left_arm_{i}{self.sfx}" for i in range(7)] \
-            + [f"right_gripper_0{self.sfx}"]
+            + [f"right_gripper_0{self.sfx}", f"left_gripper_0{self.sfx}"]
         missing = [k for k in need if k not in feats]
         if missing:
             raise SystemExit(f"action_features 에 없는 key: {missing} (있는 것: {feats})")
@@ -199,6 +203,7 @@ class Rby1Lerobot:
         act = {self._k(f"right_arm_{i}"): float(q7[i]) for i in range(7)}
         act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
         act[self._k("right_gripper_0")] = float(gripper01)
+        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_OPEN)   # 빼면 vendor 가 1.0 (닫힘) 을 보냄
         self.robot.send_action(act)
 
     def move_to_start(self, seconds: float = 8.0) -> None:
@@ -210,6 +215,7 @@ class Rby1Lerobot:
         act = {self._k(f"right_arm_{i}"): float(spec.RIGHT_ARM_START_RAD[i]) for i in range(7)}
         act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
         act[self._k("right_gripper_0")] = float(spec.RIGHT_GRIPPER_START)
+        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_OPEN)   # 빼면 vendor 가 1.0 (닫힘) 을 보냄
         t0 = time.monotonic()
         while time.monotonic() - t0 < seconds:
             self.robot.send_action(act)
@@ -229,6 +235,9 @@ class Rby1Lerobot:
         self.command(q, g, 1.0 / spec.FPS)
 
     def close(self) -> None:
+        # vendor disconnect(): stream cancel, control manager disable, tool flange 12V OFF -> 그리퍼 힘이 빠진다
+        # (블록을 쥔 채 끝나면 떨어진다). 자세는 그대로 둔다.
+        log.warning("disconnect: 그리퍼 전원이 꺼진다 (쥔 물체가 떨어질 수 있음)")
         self.robot.disconnect()
 
     # cameras interface
