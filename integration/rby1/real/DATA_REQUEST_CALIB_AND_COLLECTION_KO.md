@@ -1,0 +1,111 @@
+# 실물 RB-Y1 — calibration 촬영 · 데이터 수집 요청 사양
+
+> 작성: sdm-rby1real, 2026-11-14 14:4x KST. 대상: UPC 에서 촬영 · 수집을 맡는 사람과 UPC Claude.
+> 목적: (1) 세 카메라의 intrinsics · extrinsics (hand-eye) 를 구해 depth 를 로봇 base frame 에 정확히 올린다.
+> (2) 다음 과제 (테이블 위 풀 2 · 목공본드 1 → 쓰레기통 [오른손], 컵 3 → 3구 거치대 [왼손]) 의 정책 학습과 AG3S 검증 · 개발에 쓸 데이터를 한 번에 모은다.
+
+---
+
+## A. calibration 촬영
+
+### A0. 준비
+
+1. **체커보드 정보를 적어 보낸다.**
+   - 안쪽 corner 수 (예: 9×6). 칸 수가 아니라 corner 수다.
+   - 한 칸 크기 (mm, 자로 재서 0.1 mm 까지).
+   - 판이 평평하고 단단한지 (휘면 안 된다).
+2. 보드를 **테이블 위 작업 영역 가운데에 고정**한다 (테이프 · 클램프). A1–A3 동안 **절대 움직이지 않는다**. 실수로 움직였으면 그 뒤 촬영은 새 세션으로 따로 표시한다.
+3. 조명 · 카메라 노출은 데이터 수집 때와 같게 둔다 (자동 노출이면 그대로, 바꿨으면 값을 적는다).
+
+### A0'. 한 번만 기록할 카메라 정보 (`camera_info.json`)
+
+| 카메라 | 기록할 것 |
+|---|---|
+| D435i ×2 (serial 215222079577 = left, 045322074647 = right) | firmware, **color** stream 해상도 · fps · intrinsics (fx, fy, ppx, ppy, distortion model · coeffs), **depth** stream 해상도 · fps · intrinsics, `depth_scale`, depth→color extrinsics. `pyrealsense2` 의 `profile.get_stream(...).as_video_stream_profile().get_intrinsics()` 등 |
+| ZED (SN 23282) | 공장 calibration 파일 `SN23282.conf` (ZED SDK 가 있으면 `/usr/local/zed/settings/`, 없으면 Stereolabs calibration 서버에서 받음). 사용하는 raw 모드 (2560×720 side-by-side @15), 그리고 수집 코드의 crop · resize 방식 (`zed_camera.py:36-47` 의 그 줄들을 그대로 복사) |
+| 로봇 | `get_robot_info()` 의 version · model, joint 이름 24 개 순서 (`robot.model().robot_joint_names`) |
+
+### A1. 오른손 손목 카메라 hand-eye (약 20 자세)
+
+- torso · head 는 수집 준비 자세 (`collect/env.sh`) 그대로 둔다.
+- 오른팔을 leader arm 으로 움직여, **오른 손목 카메라에 보드 전체가 보이는** 자세를 20 개 정도 만든다.
+  - 거리 25–60 cm 를 고르게.
+  - 기울기: 보드에 대해 앞뒤 · 좌우로 ±30° 까지 여러 방향.
+  - 카메라 축 회전 ±45° 를 섞는다.
+  - **비슷한 자세만 반복하면 계산이 안 된다.** 회전이 다양해야 한다.
+- 자세마다: **팔이 완전히 멈추고 1 초 뒤** 촬영 (아래 A4 형식). 촬영 직전 · 직후 관절값을 둘 다 남긴다 (움직였는지 확인용).
+- 그 순간 head ZED · 왼 손목에도 보드가 보이면 같이 찍는다 (덤).
+
+### A2. 왼손 손목 카메라 hand-eye (약 20 자세)
+
+A1 과 같은 방법으로 왼팔.
+
+### A3. head 카메라 (ZED) (약 10 자세)
+
+- 양팔은 보드를 가리지 않게 옆으로 둔다.
+- head 를 준비 자세 (pitch −40°) 와, pitch −50 ~ −25°, yaw ±20° 사이 여러 값으로 8–10 자세. 가능하면 torso 를 2–3 자세 더.
+- 자세마다 ZED **raw side-by-side 2560×720 원본** (lossless PNG) 과 정책이 보는 crop 640×480 을 둘 다 저장. ZED SDK 가 있으면 SDK depth 도.
+
+### A4. 촬영 한 장의 형식
+
+폴더 `calib_<세션>/<A1|A2|A3>_<번호 3자리>/`:
+
+| 파일 | 내용 |
+|---|---|
+| `meta.json` | 촬영 시각 (단조 · 벽시계), `joint_names` (24), `q_before` · `q_after` (24, rad, `get_state().position`), 그리퍼 원시값, 카메라별 frame timestamp |
+| `<cam>_color.png` | RGB, lossless. D435i 640×480, ZED crop 640×480 |
+| `<cam>_depth.png` | **uint16, depth_scale 그대로의 raw 값** (D435i), color 에 align 한 것과 안 한 것 둘 다 (`_depth_aligned.png`, `_depth_raw.png`) |
+| `zed_raw.png` | ZED raw 2560×720 (A3 와, 보드가 보이는 다른 촬영) |
+
+- 로봇 상태는 `rby1_sdk` 의 두 번째 연결로 **읽기만** 해도 된다 (teleop 프로세스가 로봇을 움직이는 동안).
+- 카메라는 촬영 스크립트가 연다 (teleop 은 카메라 없이 돌린다 — 같은 카메라를 두 프로세스가 열 수 없다).
+
+### A5. 함께 찍어 주면 좋은 것
+
+1. **depth 정확도 확인:** 보드를 그대로 둔 채, 준비 자세에서 세 카메라로 5 장 (보드 평면과 depth 평면을 비교).
+2. **로봇 자기 몸:** 테이블에 아무것도 없이, 양팔을 3–4 가지 자세로 두고 세 카메라 color + depth. depth 에서 로봇 점을 지우는 self-filter 가 실물 로봇과 맞는지 본다.
+3. **실제 과제 장면 정지 촬영:** 풀 2 · 본드 1 · 컵 3 · 쓰레기통 · 3구 거치대를 5 가지 배치로 놓고, 준비 자세에서 세 카메라 color + depth + 관절. AG3S 를 로봇 없이 먼저 돌려 보는 데 쓴다 (계획 P2 · P4).
+
+---
+
+## B. head depth
+
+- 정책 입력은 ZED 왼쪽 눈 crop 이다. head depth 도 **같은 왼쪽 눈 시점**이어야 attention (2D) 을 3D 로 올릴 때 화소가 맞는다.
+- 방법 두 가지 (UPC 확인 뒤 정한다):
+  1. **ZED SDK 를 UPC (Jetson, L4T R36.3 = JetPack 6.0) 에 설치** → 왼쪽 눈 기준 depth 를 바로 얻고, 정책과 같은 crop · resize 를 depth 에도 적용 (nearest). 공용 UPC 라 설치 전에 다른 팀과 맞춘다.
+  2. **raw stereo 를 SDM 으로 보내 GPU 에서 stereo matching** → UPC 변경이 없지만 전송량이 크고, 압축하면 depth 품질이 떨어진다.
+- 어느 쪽이든 calibration (A0' 의 `SN23282.conf`, A3 의 raw 2560×720) 은 필요하다. 그래서 A 는 B 결정과 상관없이 먼저 해도 된다.
+
+---
+
+## C. 데이터 수집 때 같이 남길 것 (정책 학습 + AG3S)
+
+### C1. 지금 수집 파이프라인에 더할 것
+
+| # | 항목 | 이유 |
+|---|---|---|
+| 1 | **세 카메라 depth** (head = B 의 방법, 손목 = color 에 align), 15 fps, **lossless** (16-bit PNG 또는 FFV1 등. LeRobot 의 AV1 영상은 lossy 라 depth 에 쓰지 않는다) | AG3S 는 depth 로 장면을 만든다. 데모에서 집은 순간의 3D 위치를 구해 attention head 를 라벨 있이 · 없이 고를 수 있다 |
+| 2 | **관절 24 개 전부** (torso · head 포함) + 그리퍼 원시값, frame 마다 | `T_base_cam` 을 FK 로 다시 만들 수 있게. 지금은 양팔 · 그리퍼 16 개만 남는다 |
+| 3 | **카메라별 촬영 timestamp 와 로봇 상태 timestamp** | 비동기 카메라를 같은 순간으로 맞춘다 |
+| 4 | 그날의 `camera_info.json` 과 **calibration 세션 이름** (A 를 한 날 · 카메라를 만진 뒤 다시) | extrinsics 를 데이터와 짝짓는다 |
+| 5 | 카메라 노출 · white balance 고정값 | 날마다 영상 분포가 달라지지 않게 |
+
+### C2. episode 설계 (정책 학습)
+
+1. **한 episode = 물체 하나를 옮기는 일 하나 (atomic)** 를 권한다. 예:
+   - 오른손: "put the left glue stick in the trash bin", "put the wood glue in the trash bin"
+   - 왼손: "place the red cup in the left slot"
+   - 문장에 **물체 이름 (명사)** 을 꼭 넣는다. RB-Y1 AG3S 의 attention cell 은 prompt 의 명사 token 을 읽는다 (`noun_target`).
+   - 같은 물체가 둘 (풀 2, 컵 3) 이면 구분하는 말 (left / right, 색) 을 정해 일관되게 쓴다.
+2. **episode 마다 대상 물체 id 와 손 (left / right)** 을 metadata 로 남긴다 (prompt 와 별도 필드). AG3S 평가에서 "대상 vs 장애물" 정답이 된다.
+3. **시작 자세:** red_block 데이터는 움직임 시작에서 잘리고 ep000 (준비 자세 시작) 을 빼서, 실물 시험 때 시작 자세를 따로 맞춰야 했다. 이번에는 **모든 episode 를 준비 자세에서 시작**하고 자르지 않거나 (가장 간단), 자른다면 시작 frame 을 metadata 에 남긴다.
+4. **양팔:** 이번 과제는 양팔을 쓴다. 한 episode 에서 쓰지 않는 팔은 준비 자세에 두는지, 다른 일을 하는지 정해서 일관되게.
+5. **장면 다양성:** 물체 배치를 episode 마다 바꾸고, 일부는 **다른 물체가 경로 가까이 있는 배치** (예: 컵 옆 5–10 cm 에 풀) 를 넣는다. AG3S 가 피해야 할 장애물이 있는 상황이 학습 데이터에도 있어야 한다.
+6. 양: red_block 은 64 episode 로 잘 됐다. 일 종류 (물체 × 목적지) 마다 50 episode 이상을 권한다 [E].
+7. **실수 · 접촉 기록:** 수집 중 다른 물체를 건드리거나 넘어뜨린 episode 는 버리지 말고 표시만 한다 (`contact_note`). 안전 평가 · 실패 분석에 쓴다.
+
+### C3. AG3S 검증 전용으로 따로 (짧게)
+
+1. 과제 장면 정지 촬영 (A5-3) — 배치를 바꿔 10 장 정도.
+2. 각 물체 하나만 테이블에 두고 세 카메라 depth 촬영 (물체별 1–2 장). 물체 크기 · 모양 확인용 (예: `--graspable-hand-sized-mm` 같은 크기 규칙).
+3. 쓰레기통 · 3구 거치대의 위치를 바꾼 장면 (목적지 인식).
