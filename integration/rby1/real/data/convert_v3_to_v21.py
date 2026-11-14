@@ -6,7 +6,9 @@
 - 앞뒤 정지 구간 자르기: 팔 관절 (state 또는 action) 이 첫 frame 에서 move_threshold_deg 넘게 벗어나는 처음 frame - pad,
   마지막 frame 에서 벗어나는 마지막 frame + pad. 그리퍼 명령 변화 (> 0.02) 도 움직임으로 본다.
 다른 점 (11-15 확인):
-- 왼 그리퍼는 **뒤집지 않는다**. 이번 수집 데이터는 이미 왼쪽도 1 = 열림 (0.999). 어제 원본은 0.002 (열림) 라 1 - x 로 뒤집었다.
+- 왼 그리퍼: 수집 코드 (vendor rby1.py) 는 왼쪽을 뒤집지 않고 하드웨어 규약 (0 = 열림, 1 = 닫힘) 그대로 저장한다.
+  정책 규약 (1 = 열림, red_block 과 같음) 에 맞추려면 1 - x 로 뒤집는다 (기본 --flip-left).
+  basket 데이터의 0.999 는 "닫힘" 이다 — sidecar gripper_calib 왼쪽 close_rad 0.588 ≈ 수집 중 encoder 0.598 (11-15 확인).
 - 준비 자세에서 시작한 ep000 도 빼지 않는다.
 sidecar 는 복사하지 않고 manifest 에 원본 경로와 자른 offset 을 남긴다 (frame_index 원본 = 자른 frame_index + start).
 """
@@ -81,6 +83,7 @@ def main():
     ap.add_argument("--move-threshold-deg", type=float, default=1.0)
     ap.add_argument("--pad", type=int, default=5)
     ap.add_argument("--exclude", nargs="*", default=[])
+    ap.add_argument("--no-flip-left", dest="flip_left", action="store_false", help="왼 그리퍼를 뒤집지 않는다 (기본: 뒤집음)")
     ap.add_argument("--template-info", required=True, help="어제 red_block 의 meta/info.json (feature 형식 기준)")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
@@ -103,7 +106,10 @@ def main():
         task = str(tk.index[0]) if tk.index.dtype == object else str(tk.iloc[0, 0])
         tasks.setdefault(task, len(tasks))
         s, e = trim_range(S, A, a.move_threshold_deg, a.pad)
-        Ss, As = S[s:e][:, REAL_TO_SIM], A[s:e][:, REAL_TO_SIM]
+        Ss, As = S[s:e][:, REAL_TO_SIM].copy(), A[s:e][:, REAL_TO_SIM].copy()
+        if a.flip_left:
+            Ss[:, 7] = 1.0 - Ss[:, 7]
+            As[:, 7] = 1.0 - As[:, 7]
         n = e - s
         df = pd.DataFrame({"observation.state": list(Ss), "action": list(As),
                            "timestamp": (np.arange(n) / FPS).astype(np.float32), "frame_index": np.arange(n, dtype=np.int64),
@@ -151,8 +157,8 @@ def main():
         for r in ep_stats:
             f.write(json.dumps(r) + "\n")
     json.dump({"repo_id": a.repo_id, "source": str(pathlib.Path(a.src).resolve()), "converter": "integration/rby1/real/data/convert_v3_to_v21.py",
-               "pad_frames": a.pad, "move_threshold_deg": a.move_threshold_deg, "left_gripper_flipped": False,
-               "left_gripper_note": "수집 원본이 이미 왼쪽도 1 = 열림 (0.999). 11-14 red_block 원본은 0.002 라 뒤집었다.",
+               "pad_frames": a.pad, "move_threshold_deg": a.move_threshold_deg, "left_gripper_flipped": bool(a.flip_left),
+               "left_gripper_note": "수집 원본 왼쪽은 하드웨어 규약 (0 = 열림, 1 = 닫힘). basket 은 수집 내내 왼 그리퍼가 닫혀 있었다 (원본 0.999, encoder 0.598 rad ≈ close 0.588 rad). 뒤집은 정책 값 0.001 = 닫힘.",
                "excluded": a.exclude, "real_to_sim": REAL_TO_SIM, "sim_names": SIM_NAMES, "cameras": CAMS,
                "video": "AV1 libsvtav1 crf 30 g 2 yuv420p (원본 AV1 를 decode 해 자른 뒤 다시 인코딩)", "episodes": man_eps},
               open(tmp / "conversion_manifest.json", "w"), indent=1, ensure_ascii=False)
