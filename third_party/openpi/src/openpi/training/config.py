@@ -1246,6 +1246,69 @@ _CONFIGS = [
         keep_period=2_500,
         wandb_enabled=False,
     ),
+    TrainConfig(
+        # Real RB-Y1 (Model A v1.2) master-arm teleop, 2026-11-14: right hand picks the right cup and places it in the
+        # basket (12 episodes, one layout). Converted by integration/rby1/real/data/convert_v3_to_v21.py (LeRobot v3 ->
+        # v2.1, same 16-D order as above, idle head/tail trimmed with 1 deg + 5 frames; the left gripper is NOT flipped -
+        # the source already stores 1 = open). Episode 11 is held out for an overfitting check (probe), 0..10 train.
+        # Small data (2,309 train frames, 73 steps/epoch at batch 32): 2,500 steps ~ 34 epochs, saved every 500.
+        name="pi05_rby1_real_basket_16d_lora",
+        model=pi0_config.Pi0Config(
+            pi05=True,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ),
+        data=LeRobotAlohaDataConfig(
+            repo_id="local/rby1_basket_cup_16d_v1",
+            adapt_to_pi=False,
+            arm_joint_dim=7,
+            use_delta_joint_actions=True,
+            repack_transforms=_transforms.Group(
+                inputs=[
+                    _transforms.RepackTransform(
+                        {
+                            "images": {
+                                "cam_high": "observation.images.cam_high",
+                                "cam_left_wrist": "observation.images.cam_left_wrist",
+                                "cam_right_wrist": "observation.images.cam_right_wrist",
+                            },
+                            "state": "observation.state",
+                            "actions": "action",
+                            "prompt": "prompt",
+                        }
+                    )
+                ]
+            ),
+            base_config=DataConfig(
+                prompt_from_task=True,
+                # Episode 11 (last) is held out: lerobot 0.1.0 indexes episode_data_index by episode id, so a gap in
+                # the list breaks loading (IndexError seen 11-15 with episode 6 held out). Train on the contiguous 0..10.
+                episodes=tuple(range(11)),
+            ),
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader(
+            "gs://openpi-assets/checkpoints/pi05_base/params"
+        ),
+        freeze_filter=pi0_config.Pi0Config(
+            pi05=True,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ).get_freeze_filter(),
+        ema_decay=None,
+        lr_schedule=_optimizer.CosineDecaySchedule(
+            warmup_steps=150,
+            peak_lr=5e-5,
+            decay_steps=2_500,
+            decay_lr=5e-6,
+        ),
+        num_train_steps=2_500,
+        batch_size=32,
+        log_interval=100,
+        save_interval=500,
+        # keep every 500-step checkpoint (~9 GB each, 5 kept).
+        keep_period=500,
+        wandb_enabled=False,
+    ),
     # RoboArena & PolaRiS configs.
     *roboarena_config.get_roboarena_configs(),
     *polaris_config.get_polaris_configs(),

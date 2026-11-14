@@ -59,7 +59,7 @@ def main() -> None:
             obs = {
                 "images": {c: to_client_image(item[f"observation.images.{c}"]) for c in CAMS},
                 "state": np.asarray(item["observation.state"], dtype=np.float32),
-                "prompt": PROMPT,
+                "prompt": str(item.get("task", PROMPT)),
             }
             t0 = time.perf_counter()
             out = client.infer(obs)

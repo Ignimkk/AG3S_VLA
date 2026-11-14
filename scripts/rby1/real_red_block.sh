@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 실물 RB-Y1 red_block 16D pi0.5 LoRA 학습 (config pi05_rby1_real_red_block_16d_lora), SDM 용.
+# 실물 RB-Y1 16D pi0.5 LoRA 학습 · 서빙, SDM 용. RBY1_PROFILE=red_block (기본) | basket 로 데이터셋 · config 를 고른다.
 #
 # 이 branch(rby1-real/red-block)는 benchmark checkout(/mnt/dev/AG3S_VLA)의 HEAD를 바꾸지 않도록
 # git worktree(/mnt/dev/AG3S_VLA-rby1real)로 받아서 쓴다. Python은 benchmark checkout의
@@ -25,10 +25,19 @@
 # (closed-loop) 요청은 기다린다 — 긴 학습을 시작하기 전에 같은 pod 의 다른 세션과 일정을 맞춘다.
 set -euo pipefail
 
-CONFIG=pi05_rby1_real_red_block_16d_lora
-REPO_ID=local/rby1_red_block_16d_v1
-TMUX_SESSION=rby1_real_red_block
-EXP="${EXP:-red_block_v1}"
+# 데이터셋 profile: RBY1_PROFILE=red_block (기본, 11-14) | basket (11-15, 컵 → 바구니 12 ep)
+PROFILE="${RBY1_PROFILE:-red_block}"
+case "$PROFILE" in
+  red_block)
+    CONFIG=pi05_rby1_real_red_block_16d_lora; REPO_ID=local/rby1_red_block_16d_v1; TMUX_SESSION=rby1_real_red_block
+    EXP="${EXP:-red_block_v1}"; RUN_SUFFIX=rby1real-red-block-v1-sdm; EXPECT="64 13135 15"
+    PROMPT_DEFAULT="Pick up the red block and place it in the basket" ;;
+  basket)
+    CONFIG=pi05_rby1_real_basket_16d_lora; REPO_ID=local/rby1_basket_cup_16d_v1; TMUX_SESSION=rby1_real_basket
+    EXP="${EXP:-basket_v1}"; RUN_SUFFIX=rby1real-basket-v1-sdm; EXPECT="12 2490 15"
+    PROMPT_DEFAULT="Pick up the right cup and place it in the basket" ;;
+  *) echo "모르는 RBY1_PROFILE: $PROFILE" >&2; exit 2 ;;
+esac
 EST_GIB="${EST_GIB:-60}"
 NUM_WORKERS="${NUM_WORKERS:-2}"
 MAIN_CHECKOUT="${RBY1_MAIN_CHECKOUT:-/mnt/dev/AG3S_VLA}"
@@ -43,7 +52,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 WANDB_MODE=dis
 PY="$AG3S_OPENPI_PYTHON"
 [ -x "$PY" ] || { echo "OpenPI python 없음: $PY" >&2; exit 1; }
 
-STATE_DIR="$ROOT/.runtime/rby1_real_red_block"
+STATE_DIR="$ROOT/.runtime/rby1_real_${PROFILE}"
 STATE_FILE="$STATE_DIR/run_dir"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -68,7 +77,7 @@ cmd_init() {
   local kst commit name run
   kst="$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)+0900"
   commit="$(git -C "$ROOT" rev-parse --short=12 HEAD)"
-  name="${kst}_${commit}_rby1real-red-block-v1-sdm"
+  name="${kst}_${commit}_${RUN_SUFFIX}"
   run="$(env -u AG3S_RUN_DIR "$PY" -m common.run_output --run-dir "$name" | tail -1)"
   echo "$run" > "$STATE_FILE"
   echo "run dir: $run"
@@ -79,7 +88,7 @@ cmd_check() {
   df -h /mnt/dev | tail -1
   echo "HF_LEROBOT_HOME=$HF_LEROBOT_HOME"
   echo "OPENPI_DATA_HOME=$OPENPI_DATA_HOME"
-  JAX_PLATFORMS=cpu RBY1_CONFIG="$CONFIG" RBY1_REPO_ID="$REPO_ID" "$PY" - <<'EOF'
+  JAX_PLATFORMS=cpu RBY1_CONFIG="$CONFIG" RBY1_REPO_ID="$REPO_ID" RBY1_EXPECT="$EXPECT" "$PY" - <<'EOF'
 import os, pathlib
 root = pathlib.Path(os.environ["AG3S_PROJECT_ROOT"]).resolve()
 import openpi
@@ -90,7 +99,7 @@ print("openpi:", src)
 from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
 ds = LeRobotDataset(os.environ["RBY1_REPO_ID"])
 print("episodes", ds.num_episodes, "frames", ds.num_frames, "tasks", ds.meta.tasks, "fps", ds.fps)
-assert (ds.num_episodes, ds.num_frames, ds.fps) == (64, 13135, 15)
+assert (ds.num_episodes, ds.num_frames, ds.fps) == tuple(int(x) for x in os.environ["RBY1_EXPECT"].split())
 item = ds[ds.num_frames // 2]  # AV1 decode 확인
 for k in ("observation.state", "action", "observation.images.cam_high",
           "observation.images.cam_left_wrist", "observation.images.cam_right_wrist"):
@@ -179,7 +188,7 @@ start_tmux() {
   tmux has-session -t "$TMUX_SESSION" 2>/dev/null && die "tmux session 이 이미 있음: $TMUX_SESSION"
   local log="$AG3S_RUN_DIR/logs/train_${EXP}.console.log"
   tmux new-session -d -s "$TMUX_SESSION" \
-    "cd '$ROOT' && EXP='$EXP' EST_GIB='$EST_GIB' NUM_WORKERS='$NUM_WORKERS' bash scripts/rby1/real_red_block.sh _train_fg $extra 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
+    "cd '$ROOT' && RBY1_PROFILE='$PROFILE' EXP='$EXP' EST_GIB='$EST_GIB' NUM_WORKERS='$NUM_WORKERS' bash scripts/rby1/real_red_block.sh _train_fg $extra 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
   echo "started tmux '$TMUX_SESSION' (보기: tmux attach -t $TMUX_SESSION, 빠지기: Ctrl-b d)"
   echo "log: $log"
   echo "checkpoints: $AG3S_RUN_DIR/checkpoints/$CONFIG/$EXP/"
@@ -246,7 +255,7 @@ cmd_serve() {
   # tmux 세션은 tmux server 의 환경을 물려받는다 (env.sh 의 PYTHONPATH 가 없음 -> venv editable install 인 benchmark
   # checkout 의 openpi 를 import). 그래서 train 처럼 이 스크립트를 다시 불러 env.sh 를 source 한다 (11-14 04:07 실패 재현).
   tmux new-session -d -s "$SERVE_TMUX" \
-    "cd '$ROOT' && SERVE_PORT='$SERVE_PORT' SERVE_GIB='${SERVE_GIB:-16}' SERVE_CONFIG='${SERVE_CONFIG:-$CONFIG}' bash scripts/rby1/real_red_block.sh _serve_fg '$ck' 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
+    "cd '$ROOT' && RBY1_PROFILE='$PROFILE' SERVE_PORT='$SERVE_PORT' SERVE_GIB='${SERVE_GIB:-16}' SERVE_CONFIG='${SERVE_CONFIG:-$CONFIG}' bash scripts/rby1/real_red_block.sh _serve_fg '$ck' 2>&1 | tee -a '$log'; echo '[끝남] Enter 로 닫기'; read"
   echo "serving $ck (config ${SERVE_CONFIG:-$CONFIG}) on 0.0.0.0:$SERVE_PORT (tmux $SERVE_TMUX, log $log)"
   echo "점검: bash scripts/rby1/real_red_block.sh probe   |   끄기: tmux kill-session -t $SERVE_TMUX"
 }
@@ -257,14 +266,14 @@ cmd__serve_fg() {
   env -u AG3S_RUN_DIR "$PY" -c 'import openpi, sys; print("openpi:", openpi.__file__)'
   env -u AG3S_RUN_DIR "$PY" scripts/setup/gpu_lock.py shared --est-gib "${SERVE_GIB:-16}" --tag rby1-real-serve -- \
     env -u AG3S_RUN_DIR "$PY" third_party/openpi/scripts/serve_policy.py --port "$SERVE_PORT" --record \
-      --default-prompt "Pick up the red block and place it in the basket" \
+      --default-prompt "$PROMPT_DEFAULT" \
       policy:checkpoint --policy.config "${SERVE_CONFIG:-$CONFIG}" --policy.dir "$ck"
 }
 
 cmd_probe() {
   load_run
   local out="$AG3S_RUN_DIR/logs/probe_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S).json"
-  JAX_PLATFORMS=cpu "$PY" scripts/rby1/real_red_block_probe.py --host 127.0.0.1 --port "$SERVE_PORT" --json-out "$out" "$@"
+  JAX_PLATFORMS=cpu "$PY" scripts/rby1/real_red_block_probe.py --host 127.0.0.1 --port "$SERVE_PORT" --repo-id "$REPO_ID" --json-out "$out" "$@"
   echo "probe json: $out"
 }
 
