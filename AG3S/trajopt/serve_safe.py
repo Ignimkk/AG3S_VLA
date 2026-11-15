@@ -3300,6 +3300,10 @@ def build_parser() -> argparse.ArgumentParser:
                          # --- T90 — end
                          )
     # --- RBY1-REAL (2026-11-15) — begin: noun_target 의 명사 규칙. 기본 fruit = T57-A 그대로
+    ap.add_argument("--latch-revoke-chunks", type=int, default=None, metavar="N",
+                    help="RBY1-REAL (기본 off = LatchConfig 기본 4): attach 뒤 '정말 쥐고 있나' (observed_elsewhere · "
+                         "not_following · opening) 를 보는 실행 청크 수. 0 = attach 뒤 관측으로 떼지 않는다 (놓기는 개도로). "
+                         "실물 head stereo 가 블록 자리의 잡음을 '아직 테이블에 있다' 로 봐 attach 가 풀렸다 (11-15 재생). --robot rby1 만")
     ap.add_argument("--constraint-sphere-trim", nargs="+", default=None, metavar="LINK=Z",
                     help="RBY1-REAL (기본 off): 제약 모델에서 LINK 의 구 중 link frame 아래면 (z_c - r) 이 Z (m) 보다 낮은 것을 뺀다. "
                          "실물 오른손가락이 MJCF 보다 약 21 mm 짧다: ee_finger_r1=-0.0402 ee_finger_r2=-0.0402. --robot rby1 만")
@@ -4306,7 +4310,8 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
     given = [f for f, on_ in (("--self-filter-hand-capsules", getattr(args, "self_filter_hand_capsules", None) is not None),
                               ("--self-filter-hand-fingers", getattr(args, "self_filter_hand_fingers", "both") != "both"),
                               ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit"),
-                              ("--constraint-sphere-trim", bool(getattr(args, "constraint_sphere_trim", None)))) if on_]
+                              ("--constraint-sphere-trim", bool(getattr(args, "constraint_sphere_trim", None))),
+                              ("--latch-revoke-chunks", getattr(args, "latch_revoke_chunks", None) is not None)) if on_]
     if not given:
         return
     if getattr(args, "robot", "rby1") != "rby1":
@@ -6144,6 +6149,10 @@ def main() -> None:
             # T82 — 켰을 때만 (기본 off = 인자 없음).
             **({"hsr5": hsr5_config_from_args(args)} if hsr5_config_from_args(args) is not None else {}),
             **subtask_from_latch_kwargs(args),   # T92 — only when on (default off = no kwarg)
+            # RBY1-REAL — only when --latch-revoke-chunks is given (default: no kwarg = LatchConfig() as before)
+            **({"latch": __import__("AG3S.trajopt.grasp_latch", fromlist=["LatchConfig"]).LatchConfig(
+                revoke_chunks=int(args.latch_revoke_chunks))}
+               if getattr(args, "latch_revoke_chunks", None) is not None else {}),
             **subtask_from_phase_machine_kwargs(args),   # T91c — only when on (default off = no kwarg)
             **fm_guide_build(args, served_policy, _config.get_config(args.config).model),   # T93 — only when on (default off = no kwarg)
         )

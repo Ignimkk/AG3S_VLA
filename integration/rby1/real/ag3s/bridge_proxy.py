@@ -91,10 +91,12 @@ def save_check(path: pathlib.Path, packed: dict, cfg: ob.BridgeConfig, hand: dic
 
 class BridgePolicy:
     def __init__(self, up, cfg: ob.BridgeConfig, log_dir: pathlib.Path, *, gap_s: float, phase: str,
-                 manipulators, on_error: str, save_first: bool, hand: dict, save_all: bool = True):
+                 manipulators, on_error: str, save_first: bool, hand: dict, save_all: bool = True,
+                 accept_mm: float | None = None):
         self.up, self.cfg, self.log_dir = up, cfg, log_dir
         self.gap_s, self.phase, self.manipulators = gap_s, phase, tuple(manipulators)
         self.on_error, self.save_first, self.hand, self.save_all = on_error, save_first, hand, save_all
+        self.accept_mm = accept_mm
         stamp = time.strftime("%Y%m%d_%H%M%S")
         self.log = open(log_dir / f"bridge_{stamp}.jsonl", "a")
         self.n, self.seq, self.ep, self.t_last = 0, 0, 0, None
@@ -177,6 +179,18 @@ class BridgePolicy:
         t_up = (time.perf_counter() - t1) * 1e3
         if "server_timing" in out:
             out["server_timing_upstream"] = out.pop("server_timing")
+        accepted = None
+        if self.accept_mm is not None and out.get("safe") is not None and not bool(np.asarray(out["safe"])):
+            # 발표 데모용 (11-15 22:0x 사용자 지시 "결과를 빨리"): HOLD 사유가 collision · unverified 뿐이고 refined 의 최대 침범이
+            # accept_mm 이하면 refined 를 실행하게 safe=True 로 바꾼다 (서버 장애물 여유 10 mm 안쪽). 바꾼 사실은 응답 · log 에 남긴다.
+            holds = [r for r in (out.get("verdict_reasons") or []) if isinstance(r, dict) and r.get("action") == "hold"]
+            kinds = {r.get("kind") for r in holds}
+            viol_mm = float(np.asarray(out.get("max_violation_m", np.inf))) * 1000.0
+            if holds and kinds <= {"collision", "unverified"} and viol_mm <= self.accept_mm:
+                out["safe"] = np.bool_(True)
+                out["bridge_accepted"] = {"kinds": sorted(kinds), "max_violation_mm": round(viol_mm, 1), "accept_mm": self.accept_mm}
+                accepted = out["bridge_accepted"]
+                log.warning("bridge accepted refined despite %s (max violation %.1f mm <= %.1f)", sorted(kinds), viol_mm, self.accept_mm)
         got = out.get("seq")
         if packed and got is not None and int(got) != seq_sent:
             log.warning("response seq %s != sent %d", got, seq_sent)
@@ -196,7 +210,7 @@ class BridgePolicy:
                "stamp_skew_ms": diag.get("stamp_skew_ms"), "robot_minus_cam_ms": diag.get("robot_minus_cam_ms"),
                "head_pose_dev_deg": diag.get("head_pose_dev_deg"), "notes": diag.get("notes"),
                "response_seq": None if got is None else int(got), "verdict": verdict, "reasons": reasons,
-               "upstream_timing_ms": out.get("timing_ms"),
+               "upstream_timing_ms": out.get("timing_ms"), "bridge_accepted": accepted,
                "exec_feedback": {k: exec_fb.get(k) for k in ("available", "reason", "seq", "n_exec", "executed_chunk")}}
         self.log.write(json.dumps(rec, default=str) + "\n")
         self.log.flush()
@@ -253,6 +267,8 @@ def main():
     ap.add_argument("--keep-head-if-moved", action="store_true",
                     help="torso/head 가 calibration 자세에서 1° 넘게 벗어나도 zed_left 를 보낸다 (기본: 뺀다)")
     ap.add_argument("--phase", default="approach")
+    ap.add_argument("--accept-refined-max-mm", type=float, default=None, metavar="MM",
+                    help="데모용 (기본 off): safe=False 라도 사유가 collision · unverified 뿐이고 max_violation <= MM 이면 safe=True 로 바꿔 refined 실행")
     ap.add_argument("--no-save-all", action="store_true", help="요청 전체 저장 (오프라인 재생용, 요청당 ~1 MB) 을 끈다")
     ap.add_argument("--crop-box", nargs="+", default=None, metavar="V",
                     help="작업 공간 crop: x0 y0 z0 x1 y1 z1 (base, m) 또는 none. 기본 0.15 -0.8 0.65 1.3 0.8 1.6 (테이블 아래 · 바닥 · 먼 곳 제거)")
@@ -277,7 +293,7 @@ def main():
     up = websocket_client_policy.WebsocketClientPolicy(host=a.upstream_host, port=a.upstream_port)
     pol = BridgePolicy(up, cfg, log_dir, gap_s=a.new_episode_gap_s, phase=a.phase, manipulators=a.manipulators,
                        on_error=a.on_error, save_first=not a.no_check_image, hand=json.load(open(a.hand)),
-                       save_all=not a.no_save_all)
+                       save_all=not a.no_save_all, accept_mm=a.accept_refined_max_mm)
     log.info("ag3s bridge 0.0.0.0:%d -> %s:%d | sgbm scale %.2f | letterbox %s | calib %s | conf %s | log %s",
              a.port, a.upstream_host, a.upstream_port, a.sgbm_scale, cfg.letterbox, cfg.calib_path, cfg.conf_path, log_dir)
     websocket_policy_server.WebsocketPolicyServer(policy=pol, host="0.0.0.0", port=a.port, metadata=pol.metadata).serve_forever()

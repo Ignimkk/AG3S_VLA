@@ -87,6 +87,11 @@ ARGS=(
   --self-filter-hand-capsules "$HAND_JSON"   # 실물 손 (bracket · 손목 카메라 · 왼손 긴 손가락) capsule 을 self-filter 에만 더함
   --self-filter-hand-fingers "${RBY1_AG3S_HAND_FINGERS:-both}"   # 실물 손가락 원기둥 (r 60 mm). 11-15 shadow 1: left 만 두면 실물 오른 그리퍼 손가락이 점군에 남아 target 으로 잡혔다 -> both (쥔 블록은 keep-last 가 유지)
   --constraint-sphere-trim ee_finger_r1=-0.0402 ee_finger_r2=-0.0402   # 제약 모델 오른손가락 끝을 실물 길이로 (MJCF 손끝 -289 -> 실물 -268 mm, link6). 11-15 shadow 2 재생: 잡을 때 모델 손끝이 테이블을 뚫어 collision HOLD
+  # 11-15 22:0x 사용자 지시 (시간 없음): 집기 전 잘 보일 때 블록 대상을 고정, 집은 뒤 바구니 (destination noun) 를 고정
+  --latched-identity-hold            # latch (LATCHED · CLOSING) 동안 대상 정체를 '안 보임' 만으로 바꾸지 않는다
+  --destination-after-held --destination-held-leader   # 쥔 동안만 목적지 등록, 손 밖 destination attention 1 위 cluster
+  --latch-reach-hand-relative --latch-carry-from-closing --latch-reach-kept-unseen   # 쥔 물체를 손과 함께 옮김 (attach_revoked observed_elsewhere 방지)
+  --latch-revoke-chunks 0            # attach 뒤 관측으로 떼지 않는다 (집은 뒤 고정; 놓기는 개도)
   # --- ATS: target 찾기 · 범위 (P0m) -------------------------------------------------------------------------------
   --attention-source "$ATTN"         # P0m 셀 L10H7 (옛 16D ckpt 에서 고름) — 새 ckpt 에서 검증 안 됨 (P5)
   --noun-rule libero                 # 'red block' 의 head word 'block' 을 명사로 (기본 fruit 규칙은 못 찾아 attention 이 빔)
