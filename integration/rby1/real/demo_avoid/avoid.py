@@ -61,6 +61,11 @@ class AvoidConfig:
     descend_rate_m: float = 0.01    # climb 방식: step 당 내림 상한
     xy_rate_m: float = 0.02         # climb 방식: step 당 수평 이동 상한 (정책 보통 속도 < 1 cm/step 이라 평소엔 걸리지 않는다)
     rot_rate_deg: float = 3.0       # climb 방식: step 당 손 방향 변화 상한 (올리는 동안 방향을 고정했다가 천천히 따라간다)
+    # arc 방식 (11-15 사용자: "컵에 접근하다가 컵 위로 올라갔다가 다시 조금 내려오는 궤적, 마지막에 놓기")
+    arc_margin_m: float = 0.04      # 컵 윗면과 쥔 블록 아래 끝 사이 여유
+    arc_slope: float = 1.0          # 컵 테두리 (+ 블록 반 폭) 밖 수평 거리 1 m 당 요구 높이 감소 (1.0 = 45 도 언덕)
+    arc_block_below_tip_m: float = 0.03   # 쥔 블록 아래 끝 = 손가락 끝 - 이 값
+    arc_block_half_m: float = 0.035       # 쥔 블록 수평 반 폭
     ik_iters: int = 30
     ik_damping: float = 1e-3
     ik_rot_weight: float = 0.3      # 회전행렬 성분 가중 (m 단위 위치와 비슷하게)
@@ -289,3 +294,74 @@ def modify_chunk_climb(chunk: np.ndarray, state: np.ndarray, kin: RightArmKinema
     info["ik_rot_err_max"] = float(max(rerrs)) if rerrs else 0.0
     info["lift_m"] = np.round(lifts, 4).tolist()
     return out, info
+
+
+def arc_required_tip_z(xy, box: Box, cfg: AvoidConfig) -> float:
+    """손가락 끝이 xy 에 있을 때 필요한 최소 높이 (언덕). 컵 (box 수평 원 근사) 위 = 윗면 + 여유 + 블록 아래 길이,
+    테두리 (+ 블록 반 폭) 밖으로 수평 거리 d 만큼 떨어지면 arc_slope * d 만큼 낮아진다."""
+    c = (box.lo[:2] + box.hi[:2]) / 2
+    r_cup = float(np.min(box.hi[:2] - box.lo[:2])) / 2
+    d = max(0.0, float(np.linalg.norm(np.asarray(xy)[:2] - c)) - r_cup - cfg.arc_block_half_m)
+    return float(box.hi[2] + cfg.arc_margin_m + cfg.arc_block_below_tip_m - cfg.arc_slope * d)
+
+
+def modify_chunk_arc(chunk: np.ndarray, state: np.ndarray, kin: RightArmKinematics, box: Box, cfg: AvoidConfig, active: bool):
+    """쥔 뒤 운반을 컵 위로 넘어가는 호로 (발표 데모용). 손가락 끝을 state 에서 step 마다 굴린다.
+
+    step k: 방향은 정책 쪽으로 rot_rate_deg/step. 정책 손가락 끝 쪽으로 수평 이동한 후보 (xy_rate) 에서 언덕 높이
+    (arc_required_tip_z) 가 지금 + climb_rate 안이면 그 xy 로 가고 높이 = max(정책, 언덕) (내림 descend_rate),
+    아니면 xy 를 두고 climb_rate 만큼 올린다 (언덕이 완만하면 거의 걸리지 않는다). 지나간 뒤에는 언덕이 낮아져
+    정책 높이로 내려온다. 그리퍼는 정책 그대로 (바구니 위에서 놓기). IK 는 손가락 끝 점 + active set."""
+    from scipy.spatial.transform import Rotation as Rot
+    H = min(len(chunk), cfg.modify_steps)
+    info = {"hit_steps": 0, "max_lift_m": 0.0, "ik_pos_err_max_m": 0.0, "ik_rot_err_max": 0.0, "active": bool(active), "held_xy_steps": 0}
+    if not active:
+        return chunk, info
+    ql = np.asarray(state[L_ARM], float)
+    f = kin.fingertip_local
+    T_now = kin.pose(np.asarray(state[R_ARM], float), ql)
+    Rp = T_now[:3, :3].copy()
+    p = Rp @ f + T_now[:3, 3]
+    max_rot = np.radians(cfg.rot_rate_deg)
+    out = chunk.copy()
+    q_prev = None
+    errs, rerrs, lifts = [], [], []
+    for k in range(H):
+        Tk = kin.pose(chunk[k, R_ARM], ql)
+        Rk = Tk[:3, :3]
+        d = Rk @ f + Tk[:3, 3]
+        rv = Rot.from_matrix(Rp.T @ Rk).as_rotvec()
+        ang = np.linalg.norm(rv)
+        R = Rk if ang <= max_rot else Rp @ Rot.from_rotvec(rv * max_rot / ang).as_matrix()
+        dxy = d[:2] - p[:2]
+        n = np.linalg.norm(dxy)
+        cand = p[:2] + (dxy if n <= cfg.xy_rate_m else dxy * cfg.xy_rate_m / n)
+        zr = arc_required_tip_z(cand, box, cfg)
+        if zr <= p[2] + cfg.climb_rate_m:
+            z = float(np.clip(max(d[2], zr), p[2] - cfg.descend_rate_m, p[2] + cfg.climb_rate_m))
+            new = np.r_[cand, max(z, min(zr, p[2] + cfg.climb_rate_m))]
+        else:
+            new = np.r_[p[:2], p[2] + cfg.climb_rate_m]
+            info["held_xy_steps"] += 1
+        p, Rp = new, R
+        lifts.append(float(new[2] - d[2]))
+        rot_dev = np.degrees(np.linalg.norm(Rot.from_matrix(R.T @ Rk).as_rotvec()))
+        if np.linalg.norm(new - d) < 1e-4 and rot_dev < 0.1:
+            q_prev = None
+            continue
+        info["hit_steps"] += 1
+        Tt = np.eye(4)
+        Tt[:3, :3] = R
+        Tt[:3, 3] = new - R @ f
+        q0 = chunk[k, R_ARM] if q_prev is None else q_prev + (chunk[k, R_ARM] - chunk[k - 1, R_ARM])
+        q, err = kin.ik(Tt, np.asarray(q0, float), ql, cfg, q_ref=chunk[k, R_ARM], point=f)
+        out[k, R_ARM] = q
+        q_prev = q
+        errs.append(err)
+        rerrs.append(kin.last_rot_err)
+    info["max_lift_m"] = float(max(lifts)) if lifts else 0.0
+    info["ik_pos_err_max_m"] = float(max(errs)) if errs else 0.0
+    info["ik_rot_err_max"] = float(max(rerrs)) if rerrs else 0.0
+    info["lift_m"] = np.round(lifts, 4).tolist()
+    return out, info
+

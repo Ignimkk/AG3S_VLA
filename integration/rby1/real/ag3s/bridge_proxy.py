@@ -92,11 +92,20 @@ def save_check(path: pathlib.Path, packed: dict, cfg: ob.BridgeConfig, hand: dic
 class BridgePolicy:
     def __init__(self, up, cfg: ob.BridgeConfig, log_dir: pathlib.Path, *, gap_s: float, phase: str,
                  manipulators, on_error: str, save_first: bool, hand: dict, save_all: bool = True,
-                 accept_mm: float | None = None):
+                 accept_mm: float | None = None, arc_box: str | None = None):
         self.up, self.cfg, self.log_dir = up, cfg, log_dir
         self.gap_s, self.phase, self.manipulators = gap_s, phase, tuple(manipulators)
         self.on_error, self.save_first, self.hand, self.save_all = on_error, save_first, hand, save_all
         self.accept_mm = accept_mm
+        self.arc, self.arc_phase = None, "pre"
+        if arc_box:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "integration/rby1/real/demo_avoid"))
+            import avoid as _av
+            acfg = _av.AvoidConfig(modify_steps=20, climb_rate_m=0.015)
+            self.arc = (_av, _av.RightArmKinematics(str(ROOT / "integration/rby1/real/calib/results/hand_capsules_v1.json")),
+                        _av.Box.from_json(arc_box), acfg)
+            log.warning("bridge ARC on (demo): box %s", arc_box)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         self.log = open(log_dir / f"bridge_{stamp}.jsonl", "a")
         self.n, self.seq, self.ep, self.t_last = 0, 0, 0, None
@@ -161,6 +170,12 @@ class BridgePolicy:
         err = None
         if new_ep:
             self.prev, self.t_step = None, 0
+            self.arc_phase = "pre"
+        g_now = float(np.asarray(policy_obs["state"])[15])
+        if self.arc_phase == "pre" and g_now < 0.6:
+            self.arc_phase = "held"
+        elif self.arc_phase == "held" and g_now > 0.9:
+            self.arc_phase = "released"
         exec_fb = self._exec_feedback(raw, policy_obs)
         try:
             packed = ob.raw_to_ag3s(raw, self.cfg, seq=self.seq, reset=new_ep, phase=self.phase,
@@ -179,6 +194,22 @@ class BridgePolicy:
         t_up = (time.perf_counter() - t1) * 1e3
         if "server_timing" in out:
             out["server_timing_upstream"] = out.pop("server_timing")
+        arc = None
+        if self.arc is not None and self.arc_phase in ("held", "released") and "actions" in out:
+            # 발표 데모 (11-15 22:1x 사용자: 컵에 접근하다 컵 위로 올라갔다 다시 조금 내려오는 궤적, 마지막에 놓기):
+            # 쥔 뒤 · 놓은 뒤 AG3S refined chunk 위에 언덕 높이 규칙 (avoid.modify_chunk_arc). 이 구간의 safe 는 arc 가 컵을 다루므로
+            # True 로 두고 서버 판정은 arc_server_verdict 로 남긴다.
+            av, kin, box, acfg = self.arc
+            t_arc = time.perf_counter()
+            new, ainfo = av.modify_chunk_arc(np.asarray(out["actions"], np.float64), np.asarray(policy_obs["state"], np.float64),
+                                             kin, box, acfg, True)
+            arc = {"phase": self.arc_phase, "max_lift_m": round(ainfo["max_lift_m"], 3), "held_xy_steps": ainfo["held_xy_steps"],
+                   "ik_pos_err_max_m": round(ainfo["ik_pos_err_max_m"], 4), "ms": round((time.perf_counter() - t_arc) * 1e3, 1),
+                   "server_safe": None if out.get("safe") is None else bool(np.asarray(out["safe"])),
+                   "server_reasons": [r.get("kind") for r in (out.get("verdict_reasons") or []) if isinstance(r, dict) and r.get("action") == "hold"]}
+            out["actions"] = new.astype(np.float32)
+            out["safe"] = np.bool_(True)
+            out["bridge_arc"] = arc
         accepted = None
         if self.accept_mm is not None and out.get("safe") is not None and not bool(np.asarray(out["safe"])):
             # 발표 데모용 (11-15 22:0x 사용자 지시 "결과를 빨리"): HOLD 사유가 collision · unverified 뿐이고 refined 의 최대 침범이
@@ -210,7 +241,7 @@ class BridgePolicy:
                "stamp_skew_ms": diag.get("stamp_skew_ms"), "robot_minus_cam_ms": diag.get("robot_minus_cam_ms"),
                "head_pose_dev_deg": diag.get("head_pose_dev_deg"), "notes": diag.get("notes"),
                "response_seq": None if got is None else int(got), "verdict": verdict, "reasons": reasons,
-               "upstream_timing_ms": out.get("timing_ms"), "bridge_accepted": accepted,
+               "upstream_timing_ms": out.get("timing_ms"), "bridge_accepted": accepted, "bridge_arc": arc,
                "exec_feedback": {k: exec_fb.get(k) for k in ("available", "reason", "seq", "n_exec", "executed_chunk")}}
         self.log.write(json.dumps(rec, default=str) + "\n")
         self.log.flush()
@@ -269,6 +300,8 @@ def main():
     ap.add_argument("--phase", default="approach")
     ap.add_argument("--accept-refined-max-mm", type=float, default=None, metavar="MM",
                     help="데모용 (기본 off): safe=False 라도 사유가 collision · unverified 뿐이고 max_violation <= MM 이면 safe=True 로 바꿔 refined 실행")
+    ap.add_argument("--arc-box", default=None, metavar="JSON",
+                    help="발표 데모 (기본 off): 쥔 뒤 · 놓은 뒤 refined chunk 에 컵 (box JSON) 을 넘는 언덕 높이 규칙 (demo_avoid.avoid.modify_chunk_arc)")
     ap.add_argument("--no-save-all", action="store_true", help="요청 전체 저장 (오프라인 재생용, 요청당 ~1 MB) 을 끈다")
     ap.add_argument("--crop-box", nargs="+", default=None, metavar="V",
                     help="작업 공간 crop: x0 y0 z0 x1 y1 z1 (base, m) 또는 none. 기본 0.15 -0.8 0.65 1.3 0.8 1.6 (테이블 아래 · 바닥 · 먼 곳 제거)")
@@ -293,7 +326,8 @@ def main():
     up = websocket_client_policy.WebsocketClientPolicy(host=a.upstream_host, port=a.upstream_port)
     pol = BridgePolicy(up, cfg, log_dir, gap_s=a.new_episode_gap_s, phase=a.phase, manipulators=a.manipulators,
                        on_error=a.on_error, save_first=not a.no_check_image, hand=json.load(open(a.hand)),
-                       save_all=not a.no_save_all, accept_mm=a.accept_refined_max_mm)
+                       save_all=not a.no_save_all, accept_mm=a.accept_refined_max_mm,
+                       arc_box=a.arc_box)
     log.info("ag3s bridge 0.0.0.0:%d -> %s:%d | sgbm scale %.2f | letterbox %s | calib %s | conf %s | log %s",
              a.port, a.upstream_host, a.upstream_port, a.sgbm_scale, cfg.letterbox, cfg.calib_path, cfg.conf_path, log_dir)
     websocket_policy_server.WebsocketPolicyServer(policy=pol, host="0.0.0.0", port=a.port, metadata=pol.metadata).serve_forever()

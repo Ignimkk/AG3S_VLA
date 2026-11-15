@@ -1,0 +1,16 @@
+{
+ "min": [
+  0.5717,
+  -0.1612,
+  0.7385
+ ],
+ "max": [
+  0.6617,
+  -0.0712,
+  0.9085
+ ],
+ "method": "head stereo (bridge saved request) cup front-surface points z in table+[7,17] cm: median xy + 2 cm back (+x) = axis; radius 4.5 cm; height 17 cm (measured by user)",
+ "source": "outputs/2026-11-15_rby1_real_ag3s/bridge_logs/ep002_requests/req00002.npz",
+ "table_z": 0.7385,
+ "note": "발표 데모용 (AG3S + arc 운반), 11-15 22:1x 오늘 배치"
+}
