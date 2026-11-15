@@ -182,7 +182,8 @@ def run(args: argparse.Namespace) -> int:
         import robot_io_rby1
         robot = robot_io_rby1.Rby1Lerobot(
             address=args.address, dry_run=args.dry_run,
-            zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial, slow=args.slow)
+            zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial, slow=args.slow,
+            ag3s_raw=(args.ag3s != "off"))   # UPC: --ag3s 일 때만 depth · raw hook (off 면 지금과 같음)
         cams = robot                     # 같은 객체: close 는 한 번만
         if args.ag3s != "off" and not hasattr(robot, "grab_ag3s_raw"):
             raise SystemExit("--ag3s 에는 robot.grab_ag3s_raw() 가 필요하다 (robot_io_rby1.Rby1Lerobot)")

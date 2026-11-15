@@ -119,6 +119,32 @@ DEFAULT_LEFT_SERIAL = "215222079577"
 DEFAULT_RIGHT_SERIAL = "045322074647"
 
 
+def _install_ag3s_hooks():
+    """collect/sidecar.py (11-14 sidecar 수집) 의 카메라 · 로봇 메모리 패치를 건다. 설치된 lerobot · vendor 파일은 그대로."""
+    import os
+    import sys
+    cdir = os.environ.get("COLLECT_DIR") or os.path.expanduser("~/mk_dev/rby1/collect")
+    if cdir not in sys.path:
+        sys.path.insert(0, cdir)
+    os.environ["SIDECAR"] = "1"
+    import sidecar
+    sc = sidecar.get()
+    sc.enabled = True
+    sc.install()
+    log.info("AG3S 원본: sidecar hook 설치 (depth align · ZED raw · joints24 · gripper_raw), 노출 고정 %s", sc.fix_exposure)
+    return sc
+
+
+def _encode_png():
+    """pi05_client.encode_png (실행 중인 것이 있으면 그것)."""
+    import sys
+    fn = getattr(sys.modules.get("__main__"), "encode_png", None)
+    if fn is None:
+        import pi05_client
+        fn = pi05_client.encode_png
+    return fn
+
+
 class Rby1Lerobot:
     """robot interface + cameras interface 를 한 객체로 제공한다 (get_observation 이 둘을 같이 준다)."""
 
@@ -127,13 +153,17 @@ class Rby1Lerobot:
 
     def __init__(self, address: str, dry_run: bool, zed: str = DEFAULT_ZED,
                  left_serial: str = DEFAULT_LEFT_SERIAL, right_serial: str = DEFAULT_RIGHT_SERIAL,
-                 fps: int = int(spec.FPS), slow: float = 1.0) -> None:
+                 fps: int = int(spec.FPS), slow: float = 1.0, ag3s_raw: bool = False) -> None:
         import dataclasses
         import os
 
         if not any(k.startswith("RBY1_READY") for k in os.environ):
             raise SystemExit("RBY1_READY_* 환경변수가 없다: 먼저 `source ~/mk_dev/rby1/collect/env.sh` "
                              "(준비 자세 · torso · head 값이 수집과 달라진다)")
+        # AG3S 원본 (--ag3s): 11-14 수집 sidecar 의 메모리 패치를 connect 전에 건다 (UPC 2026-11-15).
+        #   D435i 에 depth 스트림 + rs.align(color), ZED crop 전 raw frame 참조, get_state 전체(24) · 그리퍼 엔코더 · 시각.
+        #   정책 영상(ZED crop · D435i color)은 그대로 (sidecar 시험: crop bit 일치, color 15 fps). FIX_EXPOSURE=1 이면 수집 고정값.
+        self._sc = _install_ag3s_hooks() if ag3s_raw else None
         from lerobot_robot_rby1 import Rby1, Rby1Config
         from lerobot_robot_rby1.zed_camera import ZedLeftCameraConfig
         from lerobot.cameras.realsense.configuration_realsense import RealSenseCameraConfig
@@ -287,7 +317,46 @@ class Rby1Lerobot:
           - 시각: time.monotonic() — 각 카메라 frame 을 받은 시각, 관절을 읽은 시각.
           - PNG 는 pi05_client.encode_png(img, level=1) 로 (Jetson CPU 부담을 줄이려고 압축 1).
         """
-        raise NotImplementedError("grab_ag3s_raw: UPC 의 sidecar 수집 코드로 채울 것 (docstring 참고)")
+        import cv2
+        if self._sc is None:
+            raise RuntimeError("grab_ag3s_raw: Rby1Lerobot(ag3s_raw=True) 로 만들어야 한다 (connect 전에 depth · raw hook)")
+        o = self._obs
+        if o is None:
+            raise RuntimeError("grab_ag3s_raw: 먼저 grab() 을 부를 것")
+        cams = self.robot.cameras
+
+        def same_frame(name):
+            # grab() 이 받은 배열과 같은 객체(identity)인 기록 = 같은 frame
+            hist = cams[name].__dict__.get("_mk_hist") or []
+            h = next((x for x in reversed(hist) if x[0] is o[name]), None)
+            if h is None:
+                raise RuntimeError(f"grab_ag3s_raw: {name} 의 같은 frame 원본을 못 찾음")
+            return h
+        zf, lf, rf = same_frame("front"), same_frame("left"), same_frame("right")
+        raw_bgr, t_head = zf[1], zf[2]                       # ZED 2560x720 BGR (OpenCV 가 준 그대로, crop 전)
+        (dl, t_left, _), (dr, t_right, _) = lf[1], rf[1]     # color 에 align 한 depth uint16, frameset 받은 시각
+        if dl is None or dr is None:
+            raise RuntimeError("grab_ag3s_raw: D435i depth 가 없음 (depth 스트림 · align 실패)")
+        w = raw_bgr.shape[1] // 2
+        enc = _encode_png()
+        info = self._sc.cam_info
+        g = getattr(self.robot, "_gripper", None)
+        grip = getattr(g, "_mk_raw", None) if g is not None else None
+        imgs = {"raw/head_left": cv2.cvtColor(raw_bgr[:, :w], cv2.COLOR_BGR2GRAY),    # = RGB2GRAY of RGB
+                "raw/head_right": cv2.cvtColor(raw_bgr[:, w:], cv2.COLOR_BGR2GRAY),
+                "raw/left_depth": np.ascontiguousarray(dl), "raw/right_depth": np.ascontiguousarray(dr)}
+        if getattr(self, "_png_pool", None) is None:   # PNG 4장을 동시에 (cv2 는 GIL 을 놓는다)
+            from concurrent.futures import ThreadPoolExecutor
+            self._png_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="ag3s_png")
+        futs = {k: self._png_pool.submit(enc, v, level=1) for k, v in imgs.items()}
+        return {
+            **{k: f.result() for k, f in futs.items()},
+            "raw/depth_scale": np.array([info.get("left", {}).get("depth_scale_m_per_unit", np.nan),
+                                         info.get("right", {}).get("depth_scale_m_per_unit", np.nan)], dtype=np.float64),
+            "raw/joints24": np.asarray(self.robot._mk_q24, dtype=np.float64),        # get_state().position (grab 과 같은 호출)
+            "raw/gripper_raw": (np.asarray(grip, dtype=np.float64) if grip is not None else np.full(2, np.nan)),
+            "raw/stamps": np.array([self.robot._mk_t_robot, t_head, t_left, t_right], dtype=np.float64),
+        }
 
     # cameras interface
     def grab(self) -> dict[str, np.ndarray]:
