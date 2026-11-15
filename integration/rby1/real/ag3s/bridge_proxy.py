@@ -9,7 +9,7 @@ UPC client 는 정책 키 (`images` · `state` · `prompt`) 에 `raw/*` (ZED 좌
 - `ag3s/seq`: proxy 가 1 부터 센다 (proxy 수명 동안 단조). 응답의 `seq` 가 다르면 경고를 남긴다.
 - `ag3s/reset`: 요청 간격이 `--new-episode-gap-s` 보다 길면 새 episode 로 보고 그 첫 요청에 True.
 - `ag3s/exec_feedback`: UPC 가 실행 기록을 보내지 않으므로 `available=False` (+ 이유). 서버는 이를 "사실 없음" 으로 읽는다.
-- `ag3s/phase` = `approach`, `ag3s/active_manipulators` = () — 시뮬레이션 client (`pi05_infer.py --safe-phase`) 기본값과 같다.
+- `ag3s/phase` = `approach`, `ag3s/active_manipulators` = ("right",) — 실물 red_block 은 오른손이 대상을 잡는다 (빈 목록이면 대상이 장애물이 된다; 시뮬레이션 client 기본은 ()).
 - 응답: 그대로. 단 openpi `WebsocketPolicyServer` 가 `server_timing` 을 자기 값으로 덮으므로 upstream 의 값은
   `server_timing_upstream` 으로 옮겨 둔다 (키 하나 추가).
 - 변환이 실패하면 예외를 그대로 올린다 (기본, fail closed: 서버가 연결을 닫고 client 가 멈춘다).
@@ -201,7 +201,8 @@ def main():
     ap.add_argument("--keep-head-if-moved", action="store_true",
                     help="torso/head 가 calibration 자세에서 1° 넘게 벗어나도 zed_left 를 보낸다 (기본: 뺀다)")
     ap.add_argument("--phase", default="approach")
-    ap.add_argument("--manipulators", nargs="*", default=())
+    ap.add_argument("--manipulators", nargs="*", default=["right"],
+                    help="대상에 닿아도 되는 손 (ag3s/active_manipulators). 빈 목록이면 대상 블록이 장애물이 되어 잡기 chunk 가 HOLD 된다 (pipeline.py:5085-5096)")
     ap.add_argument("--new-episode-gap-s", type=float, default=4.0)
     ap.add_argument("--on-error", choices=("raise", "forward"), default="raise")
     ap.add_argument("--no-check-image", action="store_true")

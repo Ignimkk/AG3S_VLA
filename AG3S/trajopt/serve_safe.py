@@ -1430,7 +1430,10 @@ def ag3s_from_args(args, *, plan_horizon_steps, rows_per_step):
                       hand_voxel_carve=hand_voxel_carve_section(args) or None,
                       # SL-GTTO17 (B) -- off by default (key only when on).
                       **({} if getattr(args, "held_point_model_mm", None) is None
-                         else {"held_point_model": float(args.held_point_model_mm) / 1000.0}))
+                         else {"held_point_model": float(args.held_point_model_mm) / 1000.0}),
+                      # RBY1-REAL -- off by default (key only when --self-filter-hand-capsules is given).
+                      **({"self_filter_extra_capsules": self_filter_hand_capsules(args)}
+                         if getattr(args, "self_filter_hand_capsules", None) is not None else {}))
 
 
 #: SL16 HVC -- the `current` mode's default growth (mm): the fixed rule's cap (p90 of the hand-voxel distance 23.6 mm, capped at 20).
@@ -1474,7 +1477,8 @@ def build_ag3s(model_xml: str, *, voxel: float, range_max: float, links: str,
                held_point_model: float | None = None,
                target_exclusion: dict | None = None,
                contact: dict | None = None,
-               confidence_gate=None):
+               confidence_gate=None,
+               self_filter_extra_capsules: Sequence = ()):
     """서버가 쓸 AG3S. 자기 필터는 전신, 제약은 `links` (T27 부터 기본 `gripper` — 손바닥 + 손가락).
 
     **두 모델은 일부러 다르다.** 자기 필터는 바퀴·베이스까지 있어야 한다 — 머리 카메라가 자기
@@ -1517,7 +1521,14 @@ def build_ag3s(model_xml: str, *, voxel: float, range_max: float, links: str,
 
     mj_model = mujoco.MjModel.from_xml_path(str(pathlib.Path(model_xml).resolve()))
     scene = TransportScene.attach(mj_model, mujoco.MjData(mj_model))
-    filter_robot = build_robot_model(scene)
+    # RBY1-REAL — `self_filter_extra_capsules` (`--self-filter-hand-capsules`) only when given: the call is as before.
+    filter_robot = (build_robot_model(scene, extra_capsules=self_filter_extra_capsules)
+                    if self_filter_extra_capsules else build_robot_model(scene))
+    if self_filter_extra_capsules:
+        from collections import Counter
+        logging.warning("!!! RBY1-REAL self-filter: + %d measured real-hand capsules (%s) — self-filter only, the "
+                        "constraint model / TrajOpt keep the MJCF hand !!!", len(self_filter_extra_capsules),
+                        ", ".join(f"{k} {v}" for k, v in sorted(Counter(c.link for c in self_filter_extra_capsules).items())))
     spheres = dict(constraint_sphere_options or {})
     # T43 R — 덮개는 준 것만 (`None` 이면 인자를 안 넘긴다 = 예전 호출 그대로).
     cover = {"gripper_cover": gripper_cover} if gripper_cover else {}
@@ -3175,6 +3186,19 @@ def build_parser() -> argparse.ArgumentParser:
                     help="직전 프레임에 확정한 target centroid 반경 R (미터) 안에서는 자기 필터가 "
                          "inflation 0 (구 실제 반지름) 으로만 지운다 — 예외가 아니다, 로봇 구 "
                          "내부 점은 여전히 지운다 (T19). 안 주면 코드 기본값 (0 = 끔)")
+    # --- RBY1-REAL (2026-11-15) — begin: 실물 RB-Y1 손 (gripper · bracket · 손목 카메라) 을 자기 필터에. 기본 off
+    ap.add_argument("--self-filter-hand-capsules", default=None, metavar="JSON",
+                    help="RBY1-REAL — 실물 손 근사 capsule JSON (integration/rby1/real/calib/results/hand_capsules_v1.json "
+                         "형식: sides.<left|right>.capsules[{a, b, radius, role?}], link_<side>_arm_6 frame, m) 의 "
+                         "capsule 을 **자기 필터 모델에만** 더한다 (MJCF 손 덮개는 그대로 두고 합집합 — 지우는 점만 "
+                         "늘어난다). 제약 모델 · TrajOpt 는 바뀌지 않는다. 실물 손이 MuJoCo 손과 달라 (custom bracket · "
+                         "손목 카메라 위치 · 왼손 손가락 ~11 cm 김) 손목 카메라가 보는 자기 손이 장애물로 새는 것을 막는다. "
+                         "--robot rby1 만. 기본 (안 줌) = 지금과 같다")
+    ap.add_argument("--self-filter-hand-fingers", default="both", choices=("both", "left", "right", "none"),
+                    help="RBY1-REAL — --self-filter-hand-capsules 의 role 'fingers' capsule (손가락 구간을 덮는 굵은 "
+                         "원기둥, 점으로 맞춘 것이 아님) 을 어느 손에 넣을지. 쥐는 손에 넣으면 손가락 사이의 target 점도 "
+                         "지운다 — 그 손은 MJCF 손가락 덮개에 맡기고 빼는 것이 맞다. 기본 both (JSON 그대로)")
+    # --- RBY1-REAL — end
     ap.add_argument("--held-body-cover", action="store_true",
                     help="T43 R2 — 쥔 과일의 질의 구가 몸통 전체 (바닥 반구 포함) 를 덮는다: 맞춘 구 + "
                          "받침면까지 내린 바닥 구 + 미끄럼 5 mm. J1 lift 는 몸통이 받침면 + 띠 + "
@@ -3269,6 +3293,14 @@ def build_parser() -> argparse.ArgumentParser:
                          "target 이 있는지만 정한다). 기록 attention_source: spec · layers · asset_md5 · ms · max_score"
                          # --- T90 — end
                          )
+    # --- RBY1-REAL (2026-11-15) — begin: noun_target 의 명사 규칙. 기본 fruit = T57-A 그대로
+    ap.add_argument("--noun-rule", default="fruit", choices=("fruit", "libero"),
+                    help="RBY1-REAL — noun_target attention (· task probe) 의 target 명사를 prompt 에서 찾는 규칙. "
+                         "fruit (기본) = T57-A: 과일 이름 하나 + 'basket' (그 밖의 prompt 는 명사를 못 찾아 attention 이 "
+                         "빈다). libero = SL6 B1 규칙 먼저 ('pick up the <target> ... and place it <prep> the <dest>' 의 "
+                         "head word, 예: 'Pick up the red block and place it in the basket' → block), 안 맞으면 fruit 규칙. "
+                         "--robot rby1 만 (Panda 서버는 자기 규칙을 쓴다)")
+    # --- RBY1-REAL — end
     gate = ap.add_mutually_exclusive_group()
     gate.add_argument("--task-gate", action="store_true",
                       help="T57 단계 2 — HELD 중 task-aware 실행 gate: grasp latch 가 HELD 인데 명사 token probe "
@@ -4223,6 +4255,90 @@ def reject_panda_only_flags(ap: argparse.ArgumentParser, args) -> None:
     if getattr(args, "observe_only", False):   # SL11
         ap.error("--observe-only 는 Panda 서버가 client 에 정책 action 을 그대로 보내는 진단 flag 입니다 (--robot panda 만). "
                  "RB-Y1 서버는 거절합니다")
+
+
+def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
+    """RBY1-REAL (2026-11-15) — the real-RB-Y1 flags are RB-Y1-server only (default off: nothing happens)."""
+    given = [f for f, on_ in (("--self-filter-hand-capsules", getattr(args, "self_filter_hand_capsules", None) is not None),
+                              ("--self-filter-hand-fingers", getattr(args, "self_filter_hand_fingers", "both") != "both"),
+                              ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit")) if on_]
+    if not given:
+        return
+    if getattr(args, "robot", "rby1") != "rby1":
+        ap.error(f"{' · '.join(given)} 는 실물 RB-Y1 서버 flag 입니다 (--robot rby1 만)")
+    if (getattr(args, "self_filter_hand_fingers", "both") != "both"
+            and getattr(args, "self_filter_hand_capsules", None) is None):
+        ap.error("--self-filter-hand-fingers 는 --self-filter-hand-capsules 와 함께만 줄 수 있습니다")
+    if getattr(args, "self_filter_hand_capsules", None) is not None:
+        try:
+            self_filter_hand_capsules(args)   # 파일 · 형식 오류는 policy 를 올리기 전에
+        except (OSError, ValueError, KeyError) as exc:
+            ap.error(f"--self-filter-hand-capsules: {exc}")
+
+
+def rby1_real_record_meta(args) -> dict:
+    """RBY1-REAL — constraint-record meta keys, only for the flags that are on (default: `{}`, the meta as before)."""
+    out: dict = {}
+    if getattr(args, "self_filter_hand_capsules", None) is not None:
+        out["self_filter_hand_capsules"] = {"path": str(args.self_filter_hand_capsules),
+                                            "fingers": getattr(args, "self_filter_hand_fingers", "both")}
+    if getattr(args, "noun_rule", "fruit") != "fruit":
+        out["noun_rule"] = args.noun_rule
+    return out
+
+
+#: RBY1-REAL — `--self-filter-hand-capsules` JSON 의 손 이름 → capsule 이 붙을 URDF link.
+REAL_HAND_LINKS = {"left": "link_left_arm_6", "right": "link_right_arm_6"}
+
+
+def self_filter_hand_capsules(args) -> list:
+    """RBY1-REAL — `--self-filter-hand-capsules JSON` → `UrdfCapsule` list (role `self_filter_cover`) for the
+    **self-filter** model, or `[]` when the flag is absent (then `build_ag3s` gets no key = the model as before).
+
+    Each JSON capsule is a segment ``a → b`` (m, `link_<side>_arm_6` frame) with `radius` (m). The capsule frame's
+    +z runs along ``b − a`` and its origin is the midpoint (`UrdfCapsule` convention). `--self-filter-hand-fingers`
+    picks which sides keep their ``role == "fingers"`` capsule."""
+    import json
+
+    import numpy as np
+
+    from AG3S.ag3s.robot_models.urdf_sphere_chain import COVER_ROLE, UrdfCapsule
+
+    path = getattr(args, "self_filter_hand_capsules", None)
+    if path is None:
+        return []
+    data = json.loads(pathlib.Path(path).read_text())
+    frame = str(data.get("frame", ""))
+    if not frame.startswith("link_<side>_arm_6"):
+        raise ValueError(f"{path}: frame {frame!r} 는 link_<side>_arm_6 이어야 합니다")
+    fingers = getattr(args, "self_filter_hand_fingers", "both")
+    keep_fingers = {"both": {"left", "right"}, "left": {"left"}, "right": {"right"}, "none": set()}[fingers]
+    out = []
+    for side, entry in sorted(dict(data["sides"]).items()):
+        if side not in REAL_HAND_LINKS:
+            raise ValueError(f"{path}: 모르는 손 {side!r} (left · right)")
+        for cap in entry["capsules"]:
+            role = str(cap.get("role", ""))
+            if role.startswith("fingers") and side not in keep_fingers:
+                continue
+            a, b, r = np.asarray(cap["a"], float), np.asarray(cap["b"], float), float(cap["radius"])
+            if a.shape != (3,) or b.shape != (3,) or not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))) \
+                    or not (np.isfinite(r) and r > 0.0):
+                raise ValueError(f"{path}: {side} capsule 형식 오류 (a, b = 3 실수, radius > 0): {cap}")
+            axis = b - a
+            length = float(np.linalg.norm(axis))
+            z = axis / length if length > 1e-9 else np.array([0.0, 0.0, 1.0])
+            helper = np.array([1.0, 0.0, 0.0]) if abs(z[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+            x = np.cross(helper, z)
+            x /= np.linalg.norm(x)
+            origin = np.eye(4)
+            origin[:3, :3] = np.stack([x, np.cross(z, x), z], axis=1)
+            origin[:3, 3] = 0.5 * (a + b)
+            out.append(UrdfCapsule(link=REAL_HAND_LINKS[side], origin=origin, radius=r, length=length,
+                                   role=COVER_ROLE))
+    if not out:
+        raise ValueError(f"{path}: capsule 이 하나도 없습니다")
+    return out
 
 
 def reject_bad_flag_combinations(ap: argparse.ArgumentParser, args, *, seed_map_labels=None) -> None:
@@ -5642,6 +5758,7 @@ def main() -> None:
     args = ap.parse_args()
     reject_bad_flag_combinations(ap, args)
     reject_panda_only_flags(ap, args)   # SL10 §2.2
+    reject_rby1_real_flags(ap, args)    # RBY1-REAL (default off: no-op)
 
     logging.basicConfig(level=logging.INFO, force=True)
     if args.blas_threads < 0:
@@ -5713,7 +5830,13 @@ def main() -> None:
                 t57a = {"attention_source": source, "task_probe": task_probe,
                         "default_prompt": args.default_prompt}
                 if task_probe is not None or (source is not None and source.is_noun):
-                    t57a["noun_tokens"] = NounTokens.from_config(args.config)
+                    # RBY1-REAL — `--noun-rule libero` only; the default call is the T57-A one unchanged.
+                    t57a["noun_tokens"] = (NounTokens.from_config(args.config)
+                                           if getattr(args, "noun_rule", "fruit") == "fruit"
+                                           else NounTokens.from_config(args.config, rule=args.noun_rule))
+                    if getattr(args, "noun_rule", "fruit") != "fruit":
+                        logging.warning("RBY1-REAL noun rule: %s (target noun = head word of 'pick up the <target> "
+                                        "... and place it <prep> the <dest>', else the fruit rule)", args.noun_rule)
                 log_source(source, task_probe)
                 if getattr(args, "confidence_gate", "off") == "on":
                     # IFG-S2SERVE — the prefix layer-8 image residual rides on the result (never on the wire).
@@ -5821,7 +5944,8 @@ def main() -> None:
                       # AG3S-CORE-EVAL-HSR6 — 켰을 때만 키가 생긴다.
                       **hsr6_record_meta(args),
                       # T82 — 켰을 때만 키가 생긴다.
-                      **hsr5_record_meta(args)})
+                      **hsr5_record_meta(args),
+                      **rby1_real_record_meta(args)})   # RBY1-REAL (only when on)
             # **시작할 때 거절한다.** 기록기가 이 backend 의 거리장을 실을 수 없으면 청크마다
             # 예외가 나고, 예전에는 그것이 `print` 한 줄이라 75 chunk 를 돌리고도 빈 디렉토리가
             # 남았다 (2026-09-28). 여기서 죽으면 체크포인트를 올리기 전이다.

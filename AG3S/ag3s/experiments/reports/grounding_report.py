@@ -68,7 +68,7 @@ from AG3S.ag3s.stages.target_grounding import ground_target
 from AG3S.ag3s.types import GroundingStatus
 
 
-def build_robot_model(scene):
+def build_robot_model(scene, *, extra_capsules=()):
     """파이프라인이 자기 필터에 쓰는 것과 같은 모델. **전신**이다.
 
     자기 필터는 바퀴와 베이스를 반드시 포함해야 한다. 머리 카메라가 자기 몸을 내려다보므로,
@@ -99,7 +99,9 @@ def build_robot_model(scene):
     # 덮개는 **이미 있는 구가 못 덮은 표면에만** — 그래서 덮개 없는 모델을 먼저 짓고 그것에 묻는다.
     bare = UrdfSphereChain(urdf, extra_capsules=gap, fixed_joint_values=head)
     cover = self_filter_covering_capsules(scene.model, urdf.links, existing=bare)
-    return UrdfSphereChain(urdf, extra_capsules=gap + list(cover), fixed_joint_values=head)
+    # RBY1-REAL (2026-11-15): `extra_capsules` (default empty = the model as before) are appended last — measured
+    # real-robot hand capsules (`serve_safe --self-filter-hand-capsules`). They do not change the MJCF covers above.
+    return UrdfSphereChain(urdf, extra_capsules=gap + list(cover) + list(extra_capsules), fixed_joint_values=head)
 
 
 #: 손바닥 둘. **URDF 에 collision capsule 이 없다** — geometry 는 MJCF mesh 실측에서 온다
