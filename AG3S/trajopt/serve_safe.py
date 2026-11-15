@@ -1433,7 +1433,10 @@ def ag3s_from_args(args, *, plan_horizon_steps, rows_per_step):
                          else {"held_point_model": float(args.held_point_model_mm) / 1000.0}),
                       # RBY1-REAL -- off by default (key only when --self-filter-hand-capsules is given).
                       **({"self_filter_extra_capsules": self_filter_hand_capsules(args)}
-                         if getattr(args, "self_filter_hand_capsules", None) is not None else {}))
+                         if getattr(args, "self_filter_hand_capsules", None) is not None else {}),
+                      # RBY1-REAL -- off by default (key only when --constraint-sphere-trim is given).
+                      **({"constraint_sphere_trim": parse_constraint_sphere_trim(args.constraint_sphere_trim)}
+                         if getattr(args, "constraint_sphere_trim", None) else {}))
 
 
 #: SL16 HVC -- the `current` mode's default growth (mm): the fixed rule's cap (p90 of the hand-voxel distance 23.6 mm, capped at 20).
@@ -1478,7 +1481,8 @@ def build_ag3s(model_xml: str, *, voxel: float, range_max: float, links: str,
                target_exclusion: dict | None = None,
                contact: dict | None = None,
                confidence_gate=None,
-               self_filter_extra_capsules: Sequence = ()):
+               self_filter_extra_capsules: Sequence = (),
+               constraint_sphere_trim: dict | None = None):
     """서버가 쓸 AG3S. 자기 필터는 전신, 제약은 `links` (T27 부터 기본 `gripper` — 손바닥 + 손가락).
 
     **두 모델은 일부러 다르다.** 자기 필터는 바퀴·베이스까지 있어야 한다 — 머리 카메라가 자기
@@ -1585,6 +1589,8 @@ def build_ag3s(model_xml: str, *, voxel: float, range_max: float, links: str,
             "않는다** — 이 link 가 무엇에 부딪혀도 이제 아무도 막지 않는다. 진단용 flag 다",
             ", ".join(excluded), before, constraint_robot.n_spheres,
             before - constraint_robot.n_spheres, filter_robot.n_spheres)
+    if constraint_sphere_trim:
+        trim_constraint_spheres(constraint_robot, constraint_sphere_trim)
     constraint_section: dict = {}
     if not self_collision:
         constraint_section["self_collision"] = False
@@ -3294,6 +3300,9 @@ def build_parser() -> argparse.ArgumentParser:
                          # --- T90 — end
                          )
     # --- RBY1-REAL (2026-11-15) — begin: noun_target 의 명사 규칙. 기본 fruit = T57-A 그대로
+    ap.add_argument("--constraint-sphere-trim", nargs="+", default=None, metavar="LINK=Z",
+                    help="RBY1-REAL (기본 off): 제약 모델에서 LINK 의 구 중 link frame 아래면 (z_c - r) 이 Z (m) 보다 낮은 것을 뺀다. "
+                         "실물 오른손가락이 MJCF 보다 약 21 mm 짧다: ee_finger_r1=-0.0402 ee_finger_r2=-0.0402. --robot rby1 만")
     ap.add_argument("--noun-rule", default="fruit", choices=("fruit", "libero"),
                     help="RBY1-REAL — noun_target attention (· task probe) 의 target 명사를 prompt 에서 찾는 규칙. "
                          "fruit (기본) = T57-A: 과일 이름 하나 + 'basket' (그 밖의 prompt 는 명사를 못 찾아 attention 이 "
@@ -4257,11 +4266,47 @@ def reject_panda_only_flags(ap: argparse.ArgumentParser, args) -> None:
                  "RB-Y1 서버는 거절합니다")
 
 
+def parse_constraint_sphere_trim(items) -> dict:
+    """RBY1-REAL — `LINK=Z` 목록 -> {link: z} (그 link frame 에서 구 아래면 z_c - r 의 하한, 미터)."""
+    out = {}
+    for text in items or ():
+        link, sep, z = str(text).partition("=")
+        if not sep or not link:
+            raise ValueError(f"--constraint-sphere-trim {text!r}: LINK=Z (미터) 형식")
+        zf = float(z)
+        if abs(zf) > 0.5:
+            raise ValueError(f"--constraint-sphere-trim {text!r}: |z| > 0.5 m (단위는 미터)")
+        out[link] = zf
+    return out
+
+
+def trim_constraint_spheres(robot, trim: dict) -> None:
+    """RBY1-REAL — 제약 모델에서 `link` 의 구 중 link frame 아래면 (z_c - r) 이 trim[link] 보다 낮은 것을 뺀다.
+
+    MJCF 오른손 손가락은 실물보다 약 21 mm 길다 (손끝 link6 z -289 vs 실물 -268 mm; finger link z 축 = link6 z 축,
+    원점 -227.8 mm). 그 끝이 실물에 없는 기하로 테이블 · 블록을 '뚫어' 잡는 chunk 가 collision HOLD 된다
+    (11-15 shadow 2 회차 재생 7-9). 자기 필터 모델은 건드리지 않는다. 구는 `_local_spheres` 를 매번 순회하므로
+    (urdf_sphere_chain) 만든 직후 같은 순서로 두 목록을 함께 거르면 FK · 이름 · 역할이 맞는다.
+    """
+    unknown = sorted(set(trim) - set(robot.sphere_link_names))
+    if unknown:
+        raise ValueError(f"--constraint-sphere-trim: 제약 모델에 없는 link {unknown}")
+    keep = [not (link in trim and float(c[2]) - float(r) < trim[link])
+            for link, c, r in robot._local_spheres]
+    before = len(keep)
+    robot._local_spheres = [x for x, k in zip(robot._local_spheres, keep) if k]
+    robot._sphere_roles = [x for x, k in zip(robot._sphere_roles, keep) if k]
+    logging.warning("!!! RBY1-REAL constraint sphere trim %s: 구 %d -> %d (%d 개 뺌, 자기 필터는 그대로) !!!",
+                    ", ".join(f"{k}<{v:+.4f}" for k, v in sorted(trim.items())), before, len(robot._local_spheres),
+                    before - len(robot._local_spheres))
+
+
 def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
     """RBY1-REAL (2026-11-15) — the real-RB-Y1 flags are RB-Y1-server only (default off: nothing happens)."""
     given = [f for f, on_ in (("--self-filter-hand-capsules", getattr(args, "self_filter_hand_capsules", None) is not None),
                               ("--self-filter-hand-fingers", getattr(args, "self_filter_hand_fingers", "both") != "both"),
-                              ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit")) if on_]
+                              ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit"),
+                              ("--constraint-sphere-trim", bool(getattr(args, "constraint_sphere_trim", None)))) if on_]
     if not given:
         return
     if getattr(args, "robot", "rby1") != "rby1":
@@ -4269,6 +4314,11 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
     if (getattr(args, "self_filter_hand_fingers", "both") != "both"
             and getattr(args, "self_filter_hand_capsules", None) is None):
         ap.error("--self-filter-hand-fingers 는 --self-filter-hand-capsules 와 함께만 줄 수 있습니다")
+    if getattr(args, "constraint_sphere_trim", None):
+        try:
+            parse_constraint_sphere_trim(args.constraint_sphere_trim)
+        except ValueError as exc:
+            ap.error(str(exc))
     if getattr(args, "self_filter_hand_capsules", None) is not None:
         try:
             self_filter_hand_capsules(args)   # 파일 · 형식 오류는 policy 를 올리기 전에

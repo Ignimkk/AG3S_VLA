@@ -98,6 +98,8 @@ class BridgePolicy:
         stamp = time.strftime("%Y%m%d_%H%M%S")
         self.log = open(log_dir / f"bridge_{stamp}.jsonl", "a")
         self.n, self.seq, self.ep, self.t_last = 0, 0, 0, None
+        self.prev = None          # 직전 요청: {seq, t_step_start, actions, actions_reference} (exec_feedback 용)
+        self.t_step = 0
         self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 
     @property
@@ -131,7 +133,12 @@ class BridgePolicy:
             self.log.flush()
             return out
         now = time.monotonic()
-        new_ep = self.t_last is None or now - self.t_last > self.gap_s
+        if "raw/reset" in obs:
+            # client 가 episode 첫 요청에 raw/reset=True 를 보낸다. 시간 간격으로 가르면 요청 간격 (서버 + 전송 + 8 step 실행)
+            # 이 gap 을 넘을 때 매 요청이 새 episode 가 되어 서버가 매번 reset 된다 (11-15 shadow 2 회차: 15 요청 = 14 episode).
+            new_ep = bool(np.asarray(obs["raw/reset"])) or self.t_last is None
+        else:
+            new_ep = self.t_last is None or now - self.t_last > self.gap_s
         self.t_last = now
         if new_ep:
             self.ep += 1
@@ -150,9 +157,12 @@ class BridgePolicy:
         given = {k: v for k, v in policy_obs.items() if k.startswith("ag3s/")}
         diag: dict = {}
         err = None
+        if new_ep:
+            self.prev, self.t_step = None, 0
+        exec_fb = self._exec_feedback(raw, policy_obs)
         try:
             packed = ob.raw_to_ag3s(raw, self.cfg, seq=self.seq, reset=new_ep, phase=self.phase,
-                                    active_manipulators=self.manipulators, diag=diag)
+                                    active_manipulators=self.manipulators, diag=diag, exec_feedback=exec_fb)
         except Exception as e:  # noqa: BLE001
             if self.on_error == "raise":
                 log.exception("raw_to_ag3s failed (fail closed)")
@@ -172,6 +182,10 @@ class BridgePolicy:
             log.warning("response seq %s != sent %d", got, seq_sent)
         if new_ep and packed:
             self._first_of_episode(raw, packed)
+        if "actions" in out:
+            self.prev = {"seq": seq_sent, "t_step_start": self.t_step,
+                         "actions": np.asarray(out["actions"], np.float64),
+                         "actions_reference": np.asarray(out.get("actions_reference", out["actions"]), np.float64)}
         verdict = {k: (out[k] if not isinstance(out.get(k), np.generic) else out[k].item()) for k in VERDICT_KEYS if k in out}
         reasons = [r.get("kind") for r in (out.get("verdict_reasons") or []) if isinstance(r, dict)]
         rec = {"n": self.n, "t": time.time(), "raw": True, "ep": self.ep, "seq": seq_sent, "reset": bool(req.get("ag3s/reset")),
@@ -182,7 +196,8 @@ class BridgePolicy:
                "stamp_skew_ms": diag.get("stamp_skew_ms"), "robot_minus_cam_ms": diag.get("robot_minus_cam_ms"),
                "head_pose_dev_deg": diag.get("head_pose_dev_deg"), "notes": diag.get("notes"),
                "response_seq": None if got is None else int(got), "verdict": verdict, "reasons": reasons,
-               "upstream_timing_ms": out.get("timing_ms")}
+               "upstream_timing_ms": out.get("timing_ms"),
+               "exec_feedback": {k: exec_fb.get(k) for k in ("available", "reason", "seq", "n_exec", "executed_chunk")}}
         self.log.write(json.dumps(rec, default=str) + "\n")
         self.log.flush()
         tm = diag.get("timing_ms") or {}
@@ -190,6 +205,34 @@ class BridgePolicy:
                  self.n, self.ep, seq_sent, " RESET" if rec["reset"] else "", t_bridge, tm.get("decode_ms", -1),
                  tm.get("sgbm_ms", -1), tm.get("reproject_ms", -1), t_up, verdict, reasons, diag.get("notes") or "")
         return out
+
+    def _exec_feedback(self, raw: dict, policy_obs: dict) -> dict:
+        """client 의 raw/exec_prev = [직전 chunk 에서 실행한 step 수, 0 정책 원본 · 1 AG3S · 2 hold] 와 직전 응답으로
+        wire.make_exec_feedback 을 만든다 (서버 grasp latch 가 "닫혔고 멈췄다" 를 보고 쥔 물체를 attach 하려면 필요 —
+        11-15 shadow 2 재생: 피드백 없음 -> latch 가 latched 에 머물고 들어 올린 블록 근처가 collision).
+        측정 개도 = 이번 요청 state (왼 [7], 오른 [15], 1 = 열림). applied = 계획 행 (client 는 step 0.05 rad 로 자르지만
+        gripper 는 자르지 않는다)."""
+        from AG3S.trajopt import wire
+        ep = raw.get("raw/exec_prev")
+        if self.prev is None or ep is None:
+            return wire.no_exec_feedback("real RB-Y1: first chunk of the episode (no previous chunk)")
+        n_done, mode = int(np.asarray(ep).reshape(-1)[0]), int(np.asarray(ep).reshape(-1)[1])
+        n_steps = max(n_done, 8) if mode == 2 else max(n_done, 1)
+        chunk = self.prev["actions_reference"] if mode == 0 else self.prev["actions"]
+        executed = [mode != 2 and k < n_done for k in range(n_steps)]
+        rows = chunk[:n_steps]
+        planned = np.stack([rows[:, 7], rows[:, 15]], 1).clip(0, 1)
+        state = np.asarray(policy_obs["state"], np.float64)
+        hold_g = np.array([state[7], state[15]])
+        applied = np.where(np.asarray(executed)[:, None], planned, hold_g[None, :])
+        arm = np.concatenate([rows[:, 0:7], rows[:, 8:15]], 1)
+        fb = wire.make_exec_feedback(
+            seq=self.prev["seq"], t_step_start=self.prev["t_step_start"], executed=executed,
+            executed_chunk={0: "reference", 1: "refined", 2: "none"}[mode], ipc="ok" if mode != 2 else "unsafe",
+            hold_kind=None if mode != 2 else "unsafe", hold_reason=None if mode != 2 else "server safe=False",
+            planned_gripper=planned, applied_gripper=applied, applied_arm=arm, measured_gripper=hold_g)
+        self.t_step = self.prev["t_step_start"] + n_steps
+        return fb
 
     def reset(self):
         pass

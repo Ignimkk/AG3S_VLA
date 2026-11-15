@@ -86,6 +86,7 @@ ARGS=(
   # --- 실물 RB-Y1 (RBY1-REAL, 2026-11-15 추가 flag, 기본 off) ---------------------------------------------------------
   --self-filter-hand-capsules "$HAND_JSON"   # 실물 손 (bracket · 손목 카메라 · 왼손 긴 손가락) capsule 을 self-filter 에만 더함
   --self-filter-hand-fingers "${RBY1_AG3S_HAND_FINGERS:-both}"   # 실물 손가락 원기둥 (r 60 mm). 11-15 shadow 1: left 만 두면 실물 오른 그리퍼 손가락이 점군에 남아 target 으로 잡혔다 -> both (쥔 블록은 keep-last 가 유지)
+  --constraint-sphere-trim ee_finger_r1=-0.0402 ee_finger_r2=-0.0402   # 제약 모델 오른손가락 끝을 실물 길이로 (MJCF 손끝 -289 -> 실물 -268 mm, link6). 11-15 shadow 2 재생: 잡을 때 모델 손끝이 테이블을 뚫어 collision HOLD
   # --- ATS: target 찾기 · 범위 (P0m) -------------------------------------------------------------------------------
   --attention-source "$ATTN"         # P0m 셀 L10H7 (옛 16D ckpt 에서 고름) — 새 ckpt 에서 검증 안 됨 (P5)
   --noun-rule libero                 # 'red block' 의 head word 'block' 을 명사로 (기본 fruit 규칙은 못 찾아 attention 이 빔)
