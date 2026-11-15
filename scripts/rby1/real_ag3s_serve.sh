@@ -85,7 +85,7 @@ ARGS=(
   --roi-carve --roi-carve-footprint --roi-carve-footprint-pad-px 0 --roi-carve-footprint-robot ignore --roi-carve-device cuda
   # --- 실물 RB-Y1 (RBY1-REAL, 2026-11-15 추가 flag, 기본 off) ---------------------------------------------------------
   --self-filter-hand-capsules "$HAND_JSON"   # 실물 손 (bracket · 손목 카메라 · 왼손 긴 손가락) capsule 을 self-filter 에만 더함
-  --self-filter-hand-fingers left            # 'fingers' 원기둥은 왼손 (고정) 만. 오른손 (쥐는 손) 은 MJCF 손가락 덮개 — target 을 안 지우게
+  --self-filter-hand-fingers "${RBY1_AG3S_HAND_FINGERS:-both}"   # 실물 손가락 원기둥 (r 60 mm). 11-15 shadow 1: left 만 두면 실물 오른 그리퍼 손가락이 점군에 남아 target 으로 잡혔다 -> both (쥔 블록은 keep-last 가 유지)
   # --- ATS: target 찾기 · 범위 (P0m) -------------------------------------------------------------------------------
   --attention-source "$ATTN"         # P0m 셀 L10H7 (옛 16D ckpt 에서 고름) — 새 ckpt 에서 검증 안 됨 (P5)
   --noun-rule libero                 # 'red block' 의 head word 'block' 을 명사로 (기본 fruit 규칙은 못 찾아 attention 이 빔)

@@ -134,6 +134,29 @@ class BridgeConfig:
     z_range: tuple[float, float] = (0.2, 2.5)
     head_pose_tol_deg: float = 1.0
     drop_head_if_moved: bool = True
+    # 작업 공간 crop (base 기준 lo, hi; None = 끔). 실물 head 는 테이블 너머 바닥까지 본다 -> 서버 지지면 검출이 바닥을 잡고
+    # 블록이 테이블과 한 덩어리가 되어 대상 선택이 바닥 덩어리로 간다 (11-15 shadow 1 회차, chunk 8-32). 테이블 아래 · 먼 곳을 지운다.
+    crop_box: Optional[tuple] = ((0.15, -0.8, 0.65), (1.3, 0.8, 1.6))
+
+
+def crop_depth(z: np.ndarray, K: np.ndarray, T_base_cam: np.ndarray, box) -> tuple[np.ndarray, float]:
+    """depth (m, pinhole K, OpenCV 축) 화소를 base 로 올려 box 밖이면 0. (새 depth, 지운 비율)."""
+    if box is None:
+        return z, 0.0
+    h, w = z.shape
+    ok = z > 0
+    if not ok.any():
+        return z, 0.0
+    v, u = np.nonzero(ok)
+    zz = z[v, u]
+    x = (u - K[0, 2]) / K[0, 0] * zz
+    y = (v - K[1, 2]) / K[1, 1] * zz
+    P = (T_base_cam[:3, :3] @ np.stack([x, y, zz])).T + T_base_cam[:3, 3]
+    lo, hi = np.asarray(box[0]), np.asarray(box[1])
+    out = ~np.all((P >= lo) & (P <= hi), axis=1)
+    z = z.copy()
+    z[v[out], u[out]] = 0.0
+    return z, float(out.mean())
 
 
 def _sgbm(scale: float):
@@ -190,7 +213,7 @@ def find_conf(conf: Optional[str] = None) -> str:
 
 def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optional[str] = None, *,
                 letterbox: bool = True, sgbm_scale: float = 1.0, urdf: str | pathlib.Path = DEFAULT_URDF,
-                drop_head_if_moved: bool = True) -> BridgeConfig:
+                drop_head_if_moved: bool = True, crop_box="default") -> BridgeConfig:
     import handeye_check as hc
     from AG3S.ag3s.robot_models.urdf_sphere_chain import DEFAULT_RBY1_JOINTS, load_rby1
 
@@ -215,7 +238,8 @@ def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optio
         T_link_cam={s: np.array(C[f"T_link_{s}_arm_6_cam"], np.float64) for s in ("left", "right")},
         wrist_depth_corr={s: float(C["wrist_depth_scale"][s]) for s in ("left", "right")},
         table_z=float(C["table_z_m"]), letterbox=letterbox, head=head, chain=chain,
-        drop_head_if_moved=drop_head_if_moved)
+        drop_head_if_moved=drop_head_if_moved,
+        **({} if isinstance(crop_box, str) and crop_box == "default" else {"crop_box": crop_box}))
 
 
 # ---------------------------------------------------------------------------------------------- pieces
@@ -344,6 +368,11 @@ def raw_to_ag3s(raw: dict, cfg: BridgeConfig, *, seq: int = 0, reset: bool = Fal
         K[cam] = cfg.K_wrist[side]
         T[cam] = cfg.chain.link_pose(q20, f"link_{side}_arm_6") @ cfg.T_link_cam[side]
     tm["wrist_fk_ms"] = (time.perf_counter() - t) * 1e3
+    t = time.perf_counter()
+    crop_frac = {}
+    for cam in list(depth):
+        depth[cam], crop_frac[cam] = crop_depth(depth[cam], K[cam], T[cam], cfg.crop_box)
+    tm["crop_ms"] = (time.perf_counter() - t) * 1e3
     st = {CAM_HEAD: stamps4[1], CAM_LEFT: stamps4[2], CAM_RIGHT: stamps4[3]}
     t = time.perf_counter()
     packed = wire.pack_request(
@@ -361,6 +390,7 @@ def raw_to_ag3s(raw: dict, cfg: BridgeConfig, *, seq: int = 0, reset: bool = Fal
                     stamp_skew_ms=float((max(st[c] for c in cams) - min(st[c] for c in cams)) * 1e3),
                     robot_minus_cam_ms={c: float((stamps4[0] - st[c]) * 1e3) for c in cams},
                     valid_frac={c: float((depth[c] > 0).mean()) for c in cams},
+                    crop_removed_frac={c: round(crop_frac.get(c, 0.0), 3) for c in cams},
                     depth_m=depth, head_left=L, q20=q20)
     return packed
 

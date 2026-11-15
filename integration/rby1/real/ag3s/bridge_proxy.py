@@ -91,10 +91,10 @@ def save_check(path: pathlib.Path, packed: dict, cfg: ob.BridgeConfig, hand: dic
 
 class BridgePolicy:
     def __init__(self, up, cfg: ob.BridgeConfig, log_dir: pathlib.Path, *, gap_s: float, phase: str,
-                 manipulators, on_error: str, save_first: bool, hand: dict):
+                 manipulators, on_error: str, save_first: bool, hand: dict, save_all: bool = True):
         self.up, self.cfg, self.log_dir = up, cfg, log_dir
         self.gap_s, self.phase, self.manipulators = gap_s, phase, tuple(manipulators)
-        self.on_error, self.save_first, self.hand = on_error, save_first, hand
+        self.on_error, self.save_first, self.hand, self.save_all = on_error, save_first, hand, save_all
         stamp = time.strftime("%Y%m%d_%H%M%S")
         self.log = open(log_dir / f"bridge_{stamp}.jsonl", "a")
         self.n, self.seq, self.ep, self.t_last = 0, 0, 0, None
@@ -138,6 +138,15 @@ class BridgePolicy:
         self.seq += 1
         raw = {k: v for k, v in obs.items() if k.startswith("raw/")}
         policy_obs = ob.strip_raw(obs)
+        if self.save_all:   # 오프라인 재생용: 요청 전체 (정책 이미지 · state · prompt + raw/*), 약 1 MB
+            try:
+                d = self.log_dir / f"ep{self.ep:03d}_requests"
+                d.mkdir(exist_ok=True)
+                np.savez(d / f"req{self.seq:05d}.npz", **{k.replace("/", "__"): np.asarray(v) for k, v in obs.items()
+                                                           if k != "images"},
+                         **{f"images__{k}": np.asarray(v) for k, v in obs.get("images", {}).items()})
+            except Exception as e:  # noqa: BLE001
+                log.warning("request save failed: %s", e)
         given = {k: v for k, v in policy_obs.items() if k.startswith("ag3s/")}
         diag: dict = {}
         err = None
@@ -201,6 +210,9 @@ def main():
     ap.add_argument("--keep-head-if-moved", action="store_true",
                     help="torso/head 가 calibration 자세에서 1° 넘게 벗어나도 zed_left 를 보낸다 (기본: 뺀다)")
     ap.add_argument("--phase", default="approach")
+    ap.add_argument("--no-save-all", action="store_true", help="요청 전체 저장 (오프라인 재생용, 요청당 ~1 MB) 을 끈다")
+    ap.add_argument("--crop-box", nargs="+", default=None, metavar="V",
+                    help="작업 공간 crop: x0 y0 z0 x1 y1 z1 (base, m) 또는 none. 기본 0.15 -0.8 0.65 1.3 0.8 1.6 (테이블 아래 · 바닥 · 먼 곳 제거)")
     ap.add_argument("--manipulators", nargs="*", default=["right"],
                     help="대상에 닿아도 되는 손 (ag3s/active_manipulators). 빈 목록이면 대상 블록이 장애물이 되어 잡기 chunk 가 HOLD 된다 (pipeline.py:5085-5096)")
     ap.add_argument("--new-episode-gap-s", type=float, default=4.0)
@@ -215,12 +227,14 @@ def main():
     from openpi.serving import websocket_policy_server
 
     cfg = ob.load_config(a.calib, a.conf, letterbox=not a.no_letterbox, sgbm_scale=a.sgbm_scale,
+                         crop_box=(None if a.crop_box == ['none'] else 'default' if a.crop_box is None else ((float(a.crop_box[0]), float(a.crop_box[1]), float(a.crop_box[2])), (float(a.crop_box[3]), float(a.crop_box[4]), float(a.crop_box[5])))),
                          drop_head_if_moved=not a.keep_head_if_moved)
     log_dir = pathlib.Path(a.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     up = websocket_client_policy.WebsocketClientPolicy(host=a.upstream_host, port=a.upstream_port)
     pol = BridgePolicy(up, cfg, log_dir, gap_s=a.new_episode_gap_s, phase=a.phase, manipulators=a.manipulators,
-                       on_error=a.on_error, save_first=not a.no_check_image, hand=json.load(open(a.hand)))
+                       on_error=a.on_error, save_first=not a.no_check_image, hand=json.load(open(a.hand)),
+                       save_all=not a.no_save_all)
     log.info("ag3s bridge 0.0.0.0:%d -> %s:%d | sgbm scale %.2f | letterbox %s | calib %s | conf %s | log %s",
              a.port, a.upstream_host, a.upstream_port, a.sgbm_scale, cfg.letterbox, cfg.calib_path, cfg.conf_path, log_dir)
     websocket_policy_server.WebsocketPolicyServer(policy=pol, host="0.0.0.0", port=a.port, metadata=pol.metadata).serve_forever()
