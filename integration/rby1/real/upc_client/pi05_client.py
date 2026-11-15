@@ -21,6 +21,13 @@ usage (UPC):
   source ~/mk_dev/rby1/collect/env.sh && conda activate rby1_client   # 준비 자세 RBY1_* · vendor rby1-lerobot
   python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --dry-run --max-seconds 20
   python pi05_client.py --host <노트북 IP> --port 8100 --robot rby1-lerobot --exec-steps 10 --max-seconds 60
+
+AG3S 모드 (--ag3s shadow|on, 2026-11-15 추가). SDM 의 AG3S bridge (port 8201 -> serve_safe 8200) 에 붙는다:
+  매 요청에 원본 관측 raw/* 를 더 보낸다 (robot.grab_ag3s_raw(), RAW_KEYS_DOC 참고). 기하 (head stereo depth, K, T_base_cam) 는
+  SDM bridge 가 calibration v4 로 계산한다. 응답: actions (AG3S 가 고친 것), actions_reference (정책 원본), safe, verdict_reasons.
+  shadow: 정책 원본 (actions_reference) 을 실행하고 AG3S 결과 · 판정은 기록만 한다 (로봇 동작은 --ag3s off 와 같다).
+  on:     AG3S 의 actions 를 실행한다. safe == False 면 그 chunk 를 실행하지 않고 (자세 유지) 다시 요청한다.
+          --ag3s-max-holds 번 연속 hold 면 정지 (rc 4).
 """
 from __future__ import annotations
 
@@ -64,6 +71,18 @@ class FakeRobot:
 
     def close(self) -> None:
         pass
+
+    def grab_ag3s_raw(self) -> dict:
+        """시험용 가짜 원본 (규약 RAW_KEYS_DOC 와 같은 key · 형태)."""
+        rng = np.random.default_rng(len(self._pending))
+        head = rng.integers(0, 256, size=(720, 1280), dtype=np.uint8)
+        dep = np.full((480, 640), 600, dtype=np.uint16)
+        j24 = np.zeros(24)
+        t = time.monotonic()
+        return {"raw/head_left": encode_png(head), "raw/head_right": encode_png(head),
+                "raw/left_depth": encode_png(dep), "raw/right_depth": encode_png(dep),
+                "raw/depth_scale": np.array([0.001, 0.001]), "raw/joints24": j24,
+                "raw/gripper_raw": np.zeros(2), "raw/stamps": np.array([t, t, t, t])}
 
 
 class FakeCameras:
@@ -120,6 +139,25 @@ class VideoRecorder:
             w.release()
 
 
+RAW_KEYS_DOC = """raw/* (모두 numpy, msgpack_numpy 로 간다). 정책 이미지와 **같은 순간 · 같은 frame** 에서 만든다.
+  raw/head_left, raw/head_right : PNG bytes (1-D uint8), ZED 왼 · 오른 눈 흑백 uint8 1280x720 (정책 front 를 자르기 전 raw frame)
+  raw/left_depth, raw/right_depth: PNG bytes (1-D uint8), D435i depth uint16 640x480, color 에 align, raw 단위
+  raw/depth_scale               : float64 (2,) [left, right] m / 단위
+  raw/joints24                  : float64 (24,) rad, rby1 SDK 순서 (sidecar joints24.npy 와 같은 순서)
+  raw/gripper_raw               : float64 (2,) (sidecar gripper_raw.npy 와 같은 의미)
+  raw/stamps                    : float64 (4,) [t_robot, t_head, t_left, t_right] time.monotonic() 초
+client 가 더하는 것: raw/seq int64 (), raw/reset bool (), raw/exec_prev int64 (2,) = [직전 chunk 에서 실행한 step 수, 무엇을 실행했나 0 정책 원본 · 1 AG3S · 2 hold]
+"""
+
+
+def encode_png(img: np.ndarray, level: int = 1) -> np.ndarray:
+    import cv2
+    ok, buf = cv2.imencode(".png", img, [cv2.IMWRITE_PNG_COMPRESSION, level])
+    if not ok:
+        raise RuntimeError("png encode 실패")
+    return np.frombuffer(buf.tobytes(), dtype=np.uint8)
+
+
 def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float,
              state16: np.ndarray | None = None) -> dict:
     h, w = spec.MODEL_IMAGE_HW
@@ -146,6 +184,8 @@ def run(args: argparse.Namespace) -> int:
             address=args.address, dry_run=args.dry_run,
             zed=args.zed, left_serial=args.left_serial, right_serial=args.right_serial, slow=args.slow)
         cams = robot                     # 같은 객체: close 는 한 번만
+        if args.ag3s != "off" and not hasattr(robot, "grab_ag3s_raw"):
+            raise SystemExit("--ag3s 에는 robot.grab_ag3s_raw() 가 필요하다 (robot_io_rby1.Rby1Lerobot)")
     else:                                # rby1_sdk 직접 (그리퍼 driver 미완)
         import robot_io_rby1
         robot = robot_io_rby1.Rby1RightArm(address=args.address, dry_run=args.dry_run)
@@ -159,6 +199,11 @@ def run(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     rec = {"t": [], "q": [], "g": [], "cmd_q": [], "cmd_g": [], "clipped": [], "infer_ms": [], "chunk_first": [],
            "meas_q_right": [], "meas_q_left": [], "meas_grip_raw": []}
+    ag3s_rec = {"chunks_ag3s": [], "chunks_ref": [], "safe": [], "exec_mode": [], "raw_bytes": [], "raw_ms": [],
+                "reasons": [], "server_timing": []}
+    exec_prev = np.array([0, 0], dtype=np.int64)
+    n_holds = 0
+    n_req = 0
     chunks, obs_imgs, obs_state, obs_t = [], [], [], []
     frames_dir = out_dir / "frames_full"
     if args.save_full_images:
@@ -189,9 +234,53 @@ def run(args: argparse.Namespace) -> int:
             else:
                 q, g = robot.read()
             obs = make_obs(images, q, g, state16)
+            if args.ag3s != "off":
+                t_raw = time.perf_counter()
+                raw = robot.grab_ag3s_raw()          # grab() 과 같은 관측 순간 (UPC 구현 규약)
+                obs.update(raw)
+                obs["raw/seq"] = np.int64(n_req)
+                obs["raw/reset"] = np.bool_(n_req == 0)
+                obs["raw/exec_prev"] = exec_prev.copy()
+                ag3s_rec["raw_ms"].append((time.perf_counter() - t_raw) * 1000)
+                ag3s_rec["raw_bytes"].append(int(sum(np.asarray(v).nbytes for k, v in raw.items())))
             t0 = time.perf_counter()
-            chunk = np.asarray(client.infer(obs)["actions"])
+            resp = client.infer(obs)
+            n_req += 1
             infer_ms = (time.perf_counter() - t0) * 1000
+            chunk = np.asarray(resp["actions"])
+            exec_mode = 0
+            if args.ag3s != "off":
+                ref = np.asarray(resp.get("actions_reference", resp["actions"]))
+                safe = resp.get("safe", None)
+                safe_b = None if safe is None else bool(np.asarray(safe))
+                reasons = resp.get("verdict_reasons", [])
+                ag3s_rec["chunks_ag3s"].append(np.asarray(resp["actions"], dtype=np.float32))
+                ag3s_rec["chunks_ref"].append(ref.astype(np.float32))
+                ag3s_rec["safe"].append(np.nan if safe_b is None else float(safe_b))
+                ag3s_rec["reasons"].append(json.dumps(reasons, default=str, ensure_ascii=False))
+                ag3s_rec["server_timing"].append(json.dumps(resp.get("server_timing", {}), default=str))
+                dev = float(np.abs(np.asarray(resp["actions"])[:args.exec_steps, spec.RIGHT_ARM]
+                                   - ref[:args.exec_steps, spec.RIGHT_ARM]).max())
+                log.info("AG3S safe=%s | ag3s vs policy (exec steps) max %.3f rad | reasons %s | raw %.0f ms %.1f MB",
+                         safe_b, dev, reasons, ag3s_rec["raw_ms"][-1], ag3s_rec["raw_bytes"][-1] / 1e6)
+                if args.ag3s == "shadow":
+                    chunk, exec_mode = ref, 0
+                elif safe_b is False:
+                    n_holds += 1
+                    ag3s_rec["exec_mode"].append(2)
+                    exec_prev = np.array([0, 2], dtype=np.int64)
+                    log.warning("AG3S safe=False -> hold (%d 연속)", n_holds)
+                    if n_holds >= args.ag3s_max_holds:
+                        log.error("hold %d 번 연속 -> 정지", n_holds)
+                        rc, stop_reason = 4, "ag3s_hold"
+                        break
+                    robot.hold()
+                    time.sleep(args.ag3s_hold_wait_s)
+                    continue
+                else:
+                    chunk, exec_mode = np.asarray(resp["actions"]), 1
+                n_holds = 0
+                ag3s_rec["exec_mode"].append(exec_mode)
             if chunk.shape != (spec.ACTION_HORIZON, 16) or not np.isfinite(chunk).all():
                 log.error("bad chunk shape=%s finite=%s -> stop", chunk.shape, np.isfinite(chunk).all())
                 rc = 2
@@ -251,6 +340,7 @@ def run(args: argparse.Namespace) -> int:
                     t_reopened = now
                     log.info("그리퍼 다시 엶 (닫음 %.1f s -> 엶 %.1f s)", t_closed, t_reopened)
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
+            exec_prev = np.array([min(args.exec_steps, spec.ACTION_HORIZON), exec_mode], dtype=np.int64)
             if args.stop_after_release_s > 0 and t_reopened is not None and \
                     time.monotonic() - t_start - t_reopened >= args.stop_after_release_s:
                 stop_reason = "released"
@@ -275,6 +365,8 @@ def run(args: argparse.Namespace) -> int:
                 video.close()
         np.savez_compressed(out_dir / "rollout.npz", **{k: np.asarray(v) for k, v in rec.items()},
                             chunks=np.asarray(chunks), obs_state=np.asarray(obs_state), obs_t=np.asarray(obs_t))
+        if args.ag3s != "off":
+            np.savez_compressed(out_dir / "ag3s.npz", **{k: np.asarray(v) for k, v in ag3s_rec.items()})
         np.savez_compressed(out_dir / "obs_images_224.npz",
                             **{f"{i:04d}_{k}": v for i, d in enumerate(obs_imgs) for k, v in d.items()})
         summary = {"rc": rc, "stop_reason": stop_reason, "t_gripper_closed": t_closed, "t_gripper_reopened": t_reopened,
@@ -282,7 +374,14 @@ def run(args: argparse.Namespace) -> int:
                    "q_is_command_not_measured": bool(getattr(robot, "skip_step_read", False)),
                    "seconds": time.monotonic() - t_start, "n_infer": len(chunks),
                    "n_steps": len(rec["t"]), "n_clipped": int(n_clipped), "args": vars(args),
-                   "infer_ms_median": float(np.nanmedian(rec["infer_ms"])) if rec["infer_ms"] else None}
+                   "infer_ms_median": float(np.nanmedian(rec["infer_ms"])) if rec["infer_ms"] else None,
+                   "ag3s": None if args.ag3s == "off" else {
+                       "mode": args.ag3s, "n_resp": len(ag3s_rec["safe"]),
+                       "n_unsafe": int(np.sum(np.asarray(ag3s_rec["safe"]) == 0)) if ag3s_rec["safe"] else 0,
+                       "n_exec_ag3s": int(np.sum(np.asarray(ag3s_rec["exec_mode"]) == 1)) if ag3s_rec["exec_mode"] else 0,
+                       "n_hold": int(np.sum(np.asarray(ag3s_rec["exec_mode"]) == 2)) if ag3s_rec["exec_mode"] else 0,
+                       "raw_ms_median": float(np.median(ag3s_rec["raw_ms"])) if ag3s_rec["raw_ms"] else None,
+                       "raw_mb_median": float(np.median(ag3s_rec["raw_bytes"])) / 1e6 if ag3s_rec["raw_bytes"] else None}}
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
         log.info("saved %s : %s", out_dir, summary)
     return rc
@@ -314,6 +413,10 @@ def main() -> None:
     ap.add_argument("--left-serial", default="215222079577", help="rby1-lerobot: left 손목 D435i")
     ap.add_argument("--right-serial", default="045322074647", help="rby1-lerobot: right 손목 D435i")
     ap.add_argument("--record-dir", default="rollouts")
+    ap.add_argument("--ag3s", choices=("off", "shadow", "on"), default="off",
+                    help="off: 지금과 같음 / shadow: 원본 관측을 보내 AG3S 판정만 기록, 정책 원본 실행 / on: AG3S action 실행")
+    ap.add_argument("--ag3s-max-holds", type=int, default=5, help="on: safe=False 연속 이 횟수면 정지")
+    ap.add_argument("--ag3s-hold-wait-s", type=float, default=0.3, help="on: hold 뒤 다시 요청하기 전 대기")
     # 카메라 인자는 robot_io_rby1.Cameras.add_args 가 더한다 (실물 모드에서만 의미 있음)
     try:
         import robot_io_rby1

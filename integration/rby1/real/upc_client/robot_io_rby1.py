@@ -273,6 +273,22 @@ class Rby1Lerobot:
                 self._frames_warned = True
             return None
 
+    # ---- AG3S 원본 관측 (2026-11-15, --ag3s shadow|on) ----------------------------------------------------
+    def grab_ag3s_raw(self) -> dict:
+        """직전 grab() 과 **같은 관측 순간** 의 원본을 pi05_client.RAW_KEYS_DOC 규약으로 돌려준다.
+
+        TODO(UPC): sidecar 수집 코드 (collect/record.sh 패치: head 좌 · 우 흑백, D435i aligned depth, joints24, gripper_raw,
+        frames.csv 의 t_robot/t_head/t_left/t_right) 를 그대로 쓴다. 요점:
+          - ZED: 정책 front 를 자르기 전 raw frame (2560x720 side-by-side) 의 왼쪽 · 오른쪽 절반을 흑백 (cv2.COLOR_RGB2GRAY) 으로.
+            정책 front 이미지와 같은 frame 이어야 한다 (sidecar 6번 결정과 같음).
+          - D435i: depth 를 color 에 align (rs.align(rs.stream.color)), uint16 640x480, depth_scale 은 sensor 값.
+            수집 때와 같은 노출 · WB 고정값.
+          - joints24: rby1_sdk state.position 전체 (sidecar joints24.npy 와 같은 순서), gripper_raw: sidecar 와 같은 의미.
+          - 시각: time.monotonic() — 각 카메라 frame 을 받은 시각, 관절을 읽은 시각.
+          - PNG 는 pi05_client.encode_png(img, level=1) 로 (Jetson CPU 부담을 줄이려고 압축 1).
+        """
+        raise NotImplementedError("grab_ag3s_raw: UPC 의 sidecar 수집 코드로 채울 것 (docstring 참고)")
+
     # cameras interface
     def grab(self) -> dict[str, np.ndarray]:
         o = self._observe()
