@@ -89,7 +89,9 @@ def main(out):
     rows = [
         ("1 pi05 alone", "tab1sdm-pi05", "Tab. 1 pi05 run"),
         ("2 + dense geometry, one rule (no attachment)", "tab1sdm-ablm2", "-gh156a-fwd-m2-tro"),
-        ("3 + target surface freed for all (no attachment)", "tab1sdm-ablm3", "-gh156a-fwd-m3-tro"),
+        # row 3 dropped (user 2026-11-16 14:4x): on the Panda the TO constraint links = the contact links, so
+        # exclude-all == exclude-authorized and row 3 == row 4; its finished cells are not scored.
+        ("3 + target surface freed for all (dropped: = row 4 on the Panda)", "tab1sdm-ablm3-DROPPED", "-gh156a-fwd-m3-tro"),
         ("4 + stage/link rule (no attachment)", "tab1sdm-ablab7", "-gh156a-fwd-ab7-tro"),
         ("5 + attachment = AG3S full", "tab1sdm-ag3s", "Tab. 1 AG3S run (-gh156a-fwd-tro)"),
         ("6 AG3S with external segmenter (Grounded-SAM-2)", "tab1sdm-ablm6", "-gh156a-fwd-m6-tro"),
