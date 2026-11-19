@@ -57,6 +57,24 @@ python pi05_client.py --host <노트북 IP> --robot rby1-lerobot --dry-run --max
     --cam-front <front serial> --cam-left <left serial> --cam-right <right serial>
 ```
 
+### 왼손 basket (`--profile basket_left`, 11-19 수집)
+
+- SDM 서버: `RBY1_PROFILE=basket_left bash scripts/rby1/real_red_block.sh serve <STEP>`
+- UPC: **수집 때와 같은 mirror 준비 자세** 로 env 를 연다 (`RBY1_POSE_PROFILE=mirror` 로 수집했다).
+  - 그 뒤 `--profile basket_left` 로 실행한다.
+  - 처음에는 `--dry-run` 으로 돌려, 로그의 `first-target jump` · `idle (반대쪽) drift` 가 작은지 본다.
+- 동작:
+  - 왼팔 · 왼 그리퍼를 움직인다.
+  - 오른팔은 준비 자세에 두고, 오른 그리퍼는 열림 (1.0) 으로 둔다.
+  - 시작 자세는 데이터 60 ep 첫 frame 평균이다 (준비 자세와 최대 8.6° 차이 → `move_to_start` 가 옮긴다).
+- 왼 그리퍼 값은 수집 원본과 같은 규약이다 (1 = 열림). 그래서 뒤집지 않고 보낸다.
+- 아직 안 되는 것: `--ag3s` (SDM bridge · 손 모델이 오른손 기준), `--robot rby1`.
+
+```bash
+python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --robot rby1-lerobot --dry-run --max-seconds 20
+python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --robot rby1-lerobot --slow 2 --exec-steps 10 --max-seconds 60
+```
+
 ## 4. 파일
 
 | 파일 | 내용 |
@@ -64,4 +82,4 @@ python pi05_client.py --host <노트북 IP> --robot rby1-lerobot --dry-run --max
 | `rby1_real_spec.py` | 16-D 순서 · 상수 · 시작 자세 · prompt (데이터에서 확인한 값) |
 | `ws_check.py` | 서버 연결 · latency 점검 (로봇 없음) |
 | `pi05_client.py` | 관측 → 추론 → chunk 실행 loop, 안전 검사, 기록 (`--robot fake` / `rby1`) |
-| `robot_io_rby1.py` | `Rby1Lerobot` (권장: rby1-lerobot Rby1 class, 오른팔 · 그리퍼 · RealSense 3대) · `Rby1RightArm` (rby1_sdk 직접, 그리퍼 미완) |
+| `robot_io_rby1.py` | `Rby1Lerobot` (권장: rby1-lerobot Rby1 class, profile 의 움직이는 팔 (오른팔 또는 basket_left 의 왼팔) · 그리퍼 · RealSense 3대) · `Rby1RightArm` (rby1_sdk 직접, 그리퍼 미완) |
