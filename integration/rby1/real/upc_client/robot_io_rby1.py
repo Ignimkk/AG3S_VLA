@@ -215,9 +215,12 @@ class Rby1Lerobot:
 
     # robot interface
     def read(self) -> tuple[np.ndarray, float]:
+        """움직이는 팔 (spec.ACTIVE) 의 관절 · 그리퍼. 그리퍼는 정책 규약 (1 = 열림): right 는 vendor 가 뒤집어 주고,
+        left 는 ACTIVE == "left" profile 에서만 쓰며 그 데이터는 원본이 이미 정책 규약 (spec.LEFT_GRIPPER_FLIPPED=False)."""
         o = self._cached_or_new()
-        q = np.array([o[self._k(f"right_arm_{i}")] for i in range(7)], dtype=np.float64)
-        return q, float(o[self._k("right_gripper_0")])
+        side = spec.ACTIVE
+        q = np.array([o[self._k(f"{side}_arm_{i}")] for i in range(7)], dtype=np.float64)
+        return q, float(o[self._k(f"{side}_gripper_0")])
 
     def policy_state16(self) -> np.ndarray:
         """수집 순서 16D (측정값) -> policy state. read() 와 같은 관측을 쓴다 (grab -> policy_state16 순서)."""
@@ -230,30 +233,37 @@ class Rby1Lerobot:
     def command(self, q7: np.ndarray, gripper01: float, dt: float) -> None:
         if self.dry_run:
             return
-        act = {self._k(f"right_arm_{i}"): float(q7[i]) for i in range(7)}
-        act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
-        act[self._k("right_gripper_0")] = float(gripper01)
-        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_HOLD)   # profile 의 수집 상태 (red_block 열림 0.002, basket 닫힘 0.999)
-        self.robot.send_action(act)
+        self.robot.send_action(self._action(q7, gripper01))
+
+    def _action(self, q7: np.ndarray, gripper01: float) -> dict:
+        """움직이는 팔 = q7 · gripper01, 반대쪽 = profile 의 수집 상태 (명령 dict 는 수집 때 send_action 에 간 값과 같은 규약)."""
+        if spec.ACTIVE == "right":
+            act = {self._k(f"right_arm_{i}"): float(q7[i]) for i in range(7)}
+            act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
+            act[self._k("right_gripper_0")] = float(gripper01)
+            act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_HOLD)   # profile 의 수집 원본값 (red_block 0.002, basket 0.999)
+        else:   # basket_left: 왼팔 · 왼 그리퍼 (정책값 = 명령값), 오른팔 준비 자세 · 오른 그리퍼 열림 1.0
+            act = {self._k(f"left_arm_{i}"): float(q7[i]) for i in range(7)}
+            act.update({self._k(f"right_arm_{i}"): float(spec.RIGHT_ARM_HOLD_RAD[i]) for i in range(7)})
+            act[self._k("left_gripper_0")] = float(gripper01)
+            act[self._k("right_gripper_0")] = float(spec.RIGHT_GRIPPER_HOLD)
+        return act
 
     def move_to_start(self, seconds: float = 8.0) -> None:
         """준비 자세 (= 뺀 ep000 시작 자세) -> 시작 자세 (데이터 첫 frame 평균). policy 명령이 아닌 준비 동작이라
         --dry-run 에서도 한다 (dry-run 관측도 학습 분포 안에서 보려고). 첫 send_action 부터 startup ramp
         (minimum_time 5.0 -> 0.07 s, 5 s) 가 걸려 천천히 간다."""
         q0, _ = self.read()
-        log.info("시작 자세로 이동: 현재 오른팔과 차이 max %.3f rad", float(np.abs(q0 - spec.RIGHT_ARM_START_RAD).max()))
-        act = {self._k(f"right_arm_{i}"): float(spec.RIGHT_ARM_START_RAD[i]) for i in range(7)}
-        act.update({self._k(f"left_arm_{i}"): float(spec.LEFT_ARM_HOLD_RAD[i]) for i in range(7)})
-        act[self._k("right_gripper_0")] = float(spec.RIGHT_GRIPPER_START)
-        act[self._k("left_gripper_0")] = float(spec.LEFT_GRIPPER_RAW_HOLD)   # profile 의 수집 상태 (red_block 열림 0.002, basket 닫힘 0.999)
+        log.info("시작 자세로 이동 (%s 팔): 현재와 차이 max %.3f rad", spec.ACTIVE, float(np.abs(q0 - spec.ACTIVE_START_RAD).max()))
+        act = self._action(spec.ACTIVE_START_RAD, spec.ACTIVE_GRIPPER_START)
         t0 = time.monotonic()
         while time.monotonic() - t0 < seconds:
             self.robot.send_action(act)
             time.sleep(1.0 / spec.FPS)
         self._fresh = False
         q1, g1 = self.read()
-        err = float(np.abs(q1 - spec.RIGHT_ARM_START_RAD).max())
-        log.info("시작 자세 도달: 오른팔 차이 max %.3f rad, 그리퍼 %.3f", err, g1)
+        err = float(np.abs(q1 - spec.ACTIVE_START_RAD).max())
+        log.info("시작 자세 도달 (%s 팔): 차이 max %.3f rad, 그리퍼 %.3f", spec.ACTIVE, err, g1)
         if err > 0.05:
             raise RuntimeError(f"시작 자세에 도달하지 못함 (max {err:.3f} rad) — 로봇 상태 확인")
 

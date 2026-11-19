@@ -66,22 +66,27 @@ def real_to_policy_state(real16: np.ndarray) -> np.ndarray:
     return s
 
 
-def policy_state(right_arm_rad: np.ndarray, right_gripper01: float,
+def policy_state(active_arm_rad: np.ndarray, active_gripper01: float,
                  left_arm_rad: np.ndarray | None = None, left_gripper_policy: float | None = None) -> np.ndarray:
-    """측정값에서 바로 policy state 를 만든다. 왼쪽은 측정값이 없으면 학습 상수를 쓴다."""
+    """움직이는 팔 측정값에서 바로 policy state 를 만든다 (fake · rby1_sdk 직접 경로). 반대쪽은 학습 상수.
+    (ACTIVE == "right" 일 때 예전 인자 이름 그대로: 왼쪽 측정값이 있으면 그것을 쓴다.)"""
     s = np.zeros(16, dtype=np.float32)
-    s[LEFT_ARM] = LEFT_ARM_HOLD_RAD if left_arm_rad is None else left_arm_rad
-    s[LEFT_GRIPPER] = LEFT_GRIPPER_POLICY_VALUE if left_gripper_policy is None else left_gripper_policy
-    s[RIGHT_ARM] = right_arm_rad
-    s[RIGHT_GRIPPER] = right_gripper01
+    if ACTIVE == "right":
+        s[LEFT_ARM] = LEFT_ARM_HOLD_RAD if left_arm_rad is None else left_arm_rad
+        s[LEFT_GRIPPER] = LEFT_GRIPPER_POLICY_VALUE if left_gripper_policy is None else left_gripper_policy
+    else:
+        s[RIGHT_ARM] = RIGHT_ARM_HOLD_RAD
+        s[RIGHT_GRIPPER] = RIGHT_GRIPPER_HOLD
+    s[ACTIVE_ARM] = active_arm_rad
+    s[ACTIVE_GRIPPER] = active_gripper01
     return s
 
 
 def split_action(a16: np.ndarray) -> tuple[np.ndarray, float]:
-    """policy action 한 step -> (오른팔 7 rad 절대 목표, 오른 그리퍼 0-1). 왼쪽은 쓰지 않는다."""
+    """policy action 한 step -> (움직이는 팔 7 rad 절대 목표, 그 그리퍼 0-1). 반대쪽은 쓰지 않는다 (profile 의 ACTIVE)."""
     a16 = np.asarray(a16)
     assert a16.shape == (16,), a16.shape
-    return a16[RIGHT_ARM].astype(np.float64), float(np.clip(a16[RIGHT_GRIPPER], 0.0, 1.0))
+    return a16[ACTIVE_ARM].astype(np.float64), float(np.clip(a16[ACTIVE_GRIPPER], 0.0, 1.0))
 
 
 # ---- 과제별 설정 (profile) ----------------------------------------------------------------------
@@ -89,6 +94,11 @@ def split_action(a16: np.ndarray) -> tuple[np.ndarray, float]:
 #   red_block (11-14): 위의 값 그대로.
 #   basket    (11-15): 오른손 · 오른쪽 컵 -> 바구니 (rby1_basket_cup_16d_v1). 수집 내내 왼 그리퍼 닫힘
 #             (sidecar gripper_calib: 왼쪽 close_rad 0.588 ≈ 수집 중 encoder 0.598), 왼팔은 ep3-11 자세.
+#             (11-19 정정: 왼 그리퍼 calib 이름이 뒤바뀌어 있다 — encoder 0.598 은 실제로 "열림". basket_left 의 왼 손목 영상에서
+#              0.598 일 때 손가락이 벌어져 있고 컵을 쥐면 8.7. 이 profile 은 수집 원본값을 그대로 보내므로 실물 동작은 수집과 같다.)
+#   basket_left (11-19): **왼손** · 왼쪽 컵 -> 바구니 (rby1_basket_left_cup_16d_v1, 60 ep). 오른팔은 준비 자세 고정 · 오른 그리퍼
+#             열림 1.0. 왼 그리퍼는 수집 원본이 이미 정책 규약 (1 = 열림) 이라 변환 때 뒤집지 않았다 -> LEFT_GRIPPER_FLIPPED=False,
+#             명령도 정책값 그대로 (데이터의 action = 수집 때 send_action 에 넘긴 값). 수집은 RBY1_POSE_PROFILE=mirror.
 PROFILES = {
     "red_block": dict(
         PROMPT="Pick up the red block and place it in the basket",
@@ -103,14 +113,52 @@ PROFILES = {
         RIGHT_ARM_START_RAD=[-0.5274999737739563, -0.8274999856948853, 0.10050000250339508, -1.784000039100647, -0.8331000208854675, 1.3488999605178833, 1.1615999937057495],  # ep 1-11 첫 frame 평균 (deg [-30.200000762939453, -47.400001525878906, 5.800000190734863, -102.19999694824219, -47.70000076293945, 77.30000305175781, 66.5999984741211]); ep 0 은 준비 자세 시작이라 뺌 (11-15 계산 · 권장, 시연에서 확인 필요)
     ),
 }
+PROFILES["basket_left"] = dict(
+    PROMPT="Pick up the left cup and place it in the basket",
+    ACTIVE="left",
+    LEFT_GRIPPER_FLIPPED=False,
+    # 60 ep 첫 frame (자른 뒤) 평균, std [0.085 0.054 0.064 0.093 0.066 0.112 0.098] rad, 중앙값과 차 <= 0.024 rad.
+    # deg [-23.76, 27.12, 3.99, -117.51, 21.52, 84.98, -75.82]. 준비 자세 (mirror) 와 최대 8.6 deg 차이 -> 이동 필요.
+    LEFT_ARM_START_RAD=[-0.4147, 0.4734, 0.0697, -2.0510, 0.3756, 1.4832, -1.3234],
+    LEFT_GRIPPER_START=1.0,                   # 열림 (정책값 = 명령값)
+    # 오른팔: 수집 내내 준비 자세 (action ptp 0). deg [-26.87, -23.23, -3.21, -119.10, -23.28, 93.59, 74.59] = RBY1_READY_RIGHT_DEG.
+    RIGHT_ARM_HOLD_RAD=[-0.4689, -0.4054, -0.0560, -2.0787, -0.4063, 1.6335, 1.3018],
+    RIGHT_GRIPPER_HOLD=1.0,                   # 열림 (데이터 action 1.0 고정, state 0.9994)
+    # 아래 셋은 오른손 경로 호환용 (쓰지 않음)
+    LEFT_ARM_HOLD_RAD=[-0.4147, 0.4734, 0.0697, -2.0510, 0.3756, 1.4832, -1.3234],
+    LEFT_GRIPPER_POLICY_VALUE=1.0,
+    RIGHT_ARM_START_RAD=[-0.4689, -0.4054, -0.0560, -2.0787, -0.4063, 1.6335, 1.3018],
+)
 PROFILE = "red_block"
+
+# 움직이는 팔 (profile 의 ACTIVE, 기본 right). pi05_client · robot_io_rby1 은 이 값들로 팔을 고른다.
+ACTIVE = "right"
+ACTIVE_ARM = RIGHT_ARM
+ACTIVE_GRIPPER = RIGHT_GRIPPER
+IDLE_DIMS = slice(0, 8)                    # 반대쪽 팔 + 그리퍼 (policy 가 움직이지 않도록 학습된 차원)
+ACTIVE_START_RAD = RIGHT_ARM_START_RAD
+ACTIVE_GRIPPER_START = RIGHT_GRIPPER_START
+RIGHT_ARM_HOLD_RAD = RIGHT_ARM_START_RAD   # ACTIVE == "left" 에서만 쓴다
+RIGHT_GRIPPER_HOLD = 1.0
 
 
 def use_profile(name: str) -> None:
     global PROMPT, LEFT_ARM_HOLD_RAD, LEFT_GRIPPER_POLICY_VALUE, LEFT_GRIPPER_RAW_OPEN, LEFT_GRIPPER_RAW_HOLD, RIGHT_ARM_START_RAD, PROFILE
+    global ACTIVE, ACTIVE_ARM, ACTIVE_GRIPPER, IDLE_DIMS, ACTIVE_START_RAD, ACTIVE_GRIPPER_START, LEFT_GRIPPER_FLIPPED
+    global RIGHT_ARM_HOLD_RAD, RIGHT_GRIPPER_HOLD
     pr = PROFILES[name]
     PROFILE = name
     PROMPT = pr["PROMPT"]
+    ACTIVE = pr.get("ACTIVE", "right")
+    LEFT_GRIPPER_FLIPPED = pr.get("LEFT_GRIPPER_FLIPPED", True)
+    if ACTIVE == "right":
+        ACTIVE_ARM, ACTIVE_GRIPPER, IDLE_DIMS = RIGHT_ARM, RIGHT_GRIPPER, slice(0, 8)
+        ACTIVE_START_RAD, ACTIVE_GRIPPER_START = np.array(pr["RIGHT_ARM_START_RAD"]), RIGHT_GRIPPER_START
+    else:
+        assert not LEFT_GRIPPER_FLIPPED, "왼손 profile 은 왼 그리퍼를 뒤집지 않은 데이터만 (명령값 = 정책값)"
+        ACTIVE_ARM, ACTIVE_GRIPPER, IDLE_DIMS = LEFT_ARM, LEFT_GRIPPER, slice(8, 16)
+        ACTIVE_START_RAD, ACTIVE_GRIPPER_START = np.array(pr["LEFT_ARM_START_RAD"]), float(pr["LEFT_GRIPPER_START"])
+        RIGHT_ARM_HOLD_RAD, RIGHT_GRIPPER_HOLD = np.array(pr["RIGHT_ARM_HOLD_RAD"]), float(pr["RIGHT_GRIPPER_HOLD"])
     LEFT_ARM_HOLD_RAD = np.array(pr["LEFT_ARM_HOLD_RAD"])
     LEFT_GRIPPER_POLICY_VALUE = pr["LEFT_GRIPPER_POLICY_VALUE"]
     # 실물 명령용 왼 그리퍼 원시값 (vendor 하드웨어 규약 0 = 열림, 1 = 닫힘) = 1 - 정책값. red_block 0.002 (열림), basket 0.999 (닫힘).

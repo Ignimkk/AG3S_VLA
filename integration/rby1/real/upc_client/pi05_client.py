@@ -53,8 +53,8 @@ class FakeRobot:
     joint_limits = None
 
     def __init__(self) -> None:
-        self.q = spec.RIGHT_ARM_START_RAD.copy()
-        self.g = spec.RIGHT_GRIPPER_START
+        self.q = spec.ACTIVE_START_RAD.copy()
+        self.g = spec.ACTIVE_GRIPPER_START
         self._pending: list[tuple[np.ndarray, float]] = []
 
     def read(self) -> tuple[np.ndarray, float]:
@@ -173,9 +173,18 @@ def make_obs(images_hwc: dict[str, np.ndarray], q7: np.ndarray, g01: float,
 
 def run(args: argparse.Namespace) -> int:
     spec.use_profile(args.profile)
-    log.info("profile %s | prompt %r | left arm hold %s | left gripper raw hold %.3f | start %s", spec.PROFILE, spec.PROMPT,
-             np.round(np.degrees(spec.LEFT_ARM_HOLD_RAD), 1).tolist(), spec.LEFT_GRIPPER_RAW_HOLD,
-             np.round(np.degrees(spec.RIGHT_ARM_START_RAD), 1).tolist())
+    if spec.ACTIVE == "right":
+        log.info("profile %s | prompt %r | 움직이는 팔 right | left arm hold %s | left gripper raw hold %.3f | start %s",
+                 spec.PROFILE, spec.PROMPT, np.round(np.degrees(spec.LEFT_ARM_HOLD_RAD), 1).tolist(), spec.LEFT_GRIPPER_RAW_HOLD,
+                 np.round(np.degrees(spec.ACTIVE_START_RAD), 1).tolist())
+    else:
+        log.info("profile %s | prompt %r | 움직이는 팔 left (그리퍼 뒤집지 않음) | right arm hold %s | right gripper hold %.3f | start %s",
+                 spec.PROFILE, spec.PROMPT, np.round(np.degrees(spec.RIGHT_ARM_HOLD_RAD), 1).tolist(), spec.RIGHT_GRIPPER_HOLD,
+                 np.round(np.degrees(spec.ACTIVE_START_RAD), 1).tolist())
+        if args.ag3s != "off":
+            raise SystemExit("왼손 profile 은 아직 --ag3s 를 지원하지 않는다 (SDM bridge · 손 모델이 오른손 기준)")
+        if args.robot == "rby1":
+            raise SystemExit("왼손 profile 은 --robot rby1-lerobot 또는 fake 만 (Rby1RightArm 은 오른팔 전용)")
     if args.robot == "fake":
         robot, cams = FakeRobot(), FakeCameras()
     elif args.robot == "rby1-lerobot":   # 권장: 수집과 같은 rby1-lerobot Rby1 class
@@ -193,7 +202,7 @@ def run(args: argparse.Namespace) -> int:
         cams = robot_io_rby1.Cameras.from_args(args)
 
     if hasattr(robot, "move_to_start") and not args.no_move_to_start:
-        log.info("시작 자세 (학습 데이터 첫 frame 평균) 로 이동: %s", np.round(spec.RIGHT_ARM_START_RAD, 3).tolist())
+        log.info("시작 자세 (학습 데이터 첫 frame 평균, %s 팔) 로 이동: %s", spec.ACTIVE, np.round(spec.ACTIVE_START_RAD, 3).tolist())
         robot.move_to_start()
 
     out_dir = pathlib.Path(args.record_dir) / time.strftime("%Y%m%d_%H%M%S")
@@ -231,7 +240,7 @@ def run(args: argparse.Namespace) -> int:
             images = cams.grab()
             state16 = robot.policy_state16() if hasattr(robot, "policy_state16") else None
             if state16 is not None:
-                q, g = state16[spec.RIGHT_ARM].astype(np.float64), float(state16[spec.RIGHT_GRIPPER])
+                q, g = state16[spec.ACTIVE_ARM].astype(np.float64), float(state16[spec.ACTIVE_GRIPPER])
             else:
                 q, g = robot.read()
             obs = make_obs(images, q, g, state16)
@@ -260,8 +269,8 @@ def run(args: argparse.Namespace) -> int:
                 ag3s_rec["safe"].append(np.nan if safe_b is None else float(safe_b))
                 ag3s_rec["reasons"].append(json.dumps(reasons, default=str, ensure_ascii=False))
                 ag3s_rec["server_timing"].append(json.dumps(resp.get("server_timing", {}), default=str))
-                dev = float(np.abs(np.asarray(resp["actions"])[:args.exec_steps, spec.RIGHT_ARM]
-                                   - ref[:args.exec_steps, spec.RIGHT_ARM]).max())
+                dev = float(np.abs(np.asarray(resp["actions"])[:args.exec_steps, spec.ACTIVE_ARM]
+                                   - ref[:args.exec_steps, spec.ACTIVE_ARM]).max())
                 log.info("AG3S safe=%s | ag3s vs policy (exec steps) max %.3f rad | reasons %s | raw %.0f ms %.1f MB",
                          safe_b, dev, reasons, ag3s_rec["raw_ms"][-1], ag3s_rec["raw_bytes"][-1] / 1e6)
                 if args.ag3s == "shadow":
@@ -294,12 +303,12 @@ def run(args: argparse.Namespace) -> int:
                 from PIL import Image
                 for name, img in images.items():
                     Image.fromarray(img).save(frames_dir / f"{len(chunks) - 1:04d}_{name}.jpg", quality=90)
-            jump = float(np.abs(chunk[0, spec.RIGHT_ARM] - q).max())
-            log.info("infer %.0f ms | first-target jump %.3f rad | left idx0-7 drift %.4f",
-                     infer_ms, jump, float(np.abs(chunk[:, :8] - obs["state"][:8]).max()))
+            jump = float(np.abs(chunk[0, spec.ACTIVE_ARM] - q).max())
+            log.info("infer %.0f ms | first-target jump %.3f rad | idle (반대쪽) drift %.4f",
+                     infer_ms, jump, float(np.abs(chunk[:, spec.IDLE_DIMS] - obs["state"][spec.IDLE_DIMS]).max()))
             if jump > args.jump_abort_rad and not args.dry_run:
                 log.error("first target %.3f rad from current pose (> %.3f) -> stop. 시작 자세를 확인할 것 "
-                          "(spec.RIGHT_ARM_START_RAD)", jump, args.jump_abort_rad)
+                          "(spec.ACTIVE_START_RAD)", jump, args.jump_abort_rad)
                 rc = 3
                 break
             if jump > args.jump_abort_rad:
@@ -392,8 +401,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8100)
-    ap.add_argument("--profile", choices=("red_block", "basket"), default="red_block",
-                    help="과제별 prompt · 왼팔 · 왼 그리퍼 · 시작 자세 (rby1_real_spec.PROFILES)")
+    ap.add_argument("--profile", choices=tuple(spec.PROFILES), default="red_block",
+                    help="과제별 prompt · 움직이는 팔 · 반대쪽 고정값 · 시작 자세 (rby1_real_spec.PROFILES). basket_left = 왼손")
     ap.add_argument("--robot", choices=("fake", "rby1-lerobot", "rby1"), default="fake",
                     help="rby1-lerobot (권장, 수집과 같은 Rby1 class) / rby1 (rby1_sdk 직접, 그리퍼 미완)")
     ap.add_argument("--no-move-to-start", action="store_true", help="시작 자세 이동을 건너뛴다")
