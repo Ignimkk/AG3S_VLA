@@ -53,14 +53,38 @@ PY="$AG3S_OPENPI_PYTHON"
 PORT="${AG3S_SERVE_PORT:-8200}"
 EST_GIB="${AG3S_EST_GIB:-30}"
 TMUX_SESSION=rby1_real_ag3s
-CONFIG=pi05_rby1_real_red_block_16d_lora
-CKPT="${RBY1_AG3S_CKPT:-$AG3S_STORAGE_ROOT/results/benchmark/20261114T034049+0900_11371da93b13_rby1real-red-block-v1-sdm/checkpoints/$CONFIG/red_block_v1/19999}"
-PROMPT="${RBY1_AG3S_PROMPT:-Pick up the red block and place it in the basket}"
+# 과제 profile (2026-11-18 추가): RBY1_PROFILE=red_block (기본, 11-14 학습) | basket (11-15 컵 → 바구니, real_red_block.sh 와 같은 이름)
+PROFILE="${RBY1_PROFILE:-red_block}"
+case "$PROFILE" in
+  red_block)
+    CONFIG=pi05_rby1_real_red_block_16d_lora
+    CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261114T034049+0900_11371da93b13_rby1real-red-block-v1-sdm/checkpoints/$CONFIG/red_block_v1/19999"
+    PROMPT_DEFAULT="Pick up the red block and place it in the basket" ;;
+  basket)
+    CONFIG=pi05_rby1_real_basket_16d_lora
+    CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261115T013849+0900_068baf6a448b_rby1real-basket-v1-sdm/checkpoints/$CONFIG/basket_v1/2499"
+    PROMPT_DEFAULT="Pick up the right cup and place it in the basket" ;;
+  *) echo "모르는 RBY1_PROFILE: $PROFILE (red_block | basket)" >&2; exit 2 ;;
+esac
+CKPT="${RBY1_AG3S_CKPT:-$CKPT_DEFAULT}"
+PROMPT="${RBY1_AG3S_PROMPT:-$PROMPT_DEFAULT}"
 ATTN="${RBY1_AG3S_ATTN:-noun_target:L10H7}"
 MODEL_XML="$ROOT/robots/rby1/description/models/rby1a/mujoco/model_transport.xml"
-HAND_JSON="$ROOT/integration/rby1/real/calib/results/hand_capsules_v1.json"
+# RBY1-REAL CALIB v6 (2026-11-19 사용자 결정): bridge (obs_bridge DEFAULT_CALIB) 와 **같은** calib JSON 이어야 한다.
+# JSON 에 joint_zero_offsets_rad 가 있으면 서버의 모든 RB-Y1 FK (제약 모델 · self-filter · TrajOpt) 에 관절 영점을 넣는다
+# (URDF 관절 원점 보정, 관절 공간은 측정값 그대로). v4 로 돌리려면 RBY1_AG3S_CALIB=…/calib_board1_1114_v4.json (bridge 도 --calib 같게).
+CALIB="${RBY1_AG3S_CALIB:-$ROOT/integration/rby1/real/calib/results/calib_wrist3_1119_v6.json}"
+[ -f "$CALIB" ] || { echo "calib JSON 없음: $CALIB" >&2; exit 1; }
+CALIB_ENV=()
+HAND_DEFAULT="$ROOT/integration/rby1/real/calib/results/hand_capsules_v1.json"
+if grep -q '"joint_zero_offsets_rad"' "$CALIB"; then
+  CALIB_ENV=(AG3S_RBY1_JOINT_ZERO_OFFSETS="$CALIB")
+  # 손 capsule 은 calib (head 위치 · FK) 로 head stereo 에서 맞춘 것이라 calib 와 짝이 맞아야 한다 (v1 은 v6 에서 10-18 mm 어긋남)
+  HAND_DEFAULT="$ROOT/integration/rby1/real/calib/results/hand_capsules_v6.json"
+fi
+HAND_JSON="${RBY1_AG3S_HAND:-$HAND_DEFAULT}"
 if [ -z "${RBY1_AG3S_RUN_NAME:-}" ]; then
-  RBY1_AG3S_RUN_NAME="$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)+0900_$(git -C "$ROOT" rev-parse --short=12 HEAD)_rby1real-ag3s-${MODE}-sdm"
+  RBY1_AG3S_RUN_NAME="$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)+0900_$(git -C "$ROOT" rev-parse --short=12 HEAD)_rby1real-ag3s-${PROFILE}-${MODE}-sdm"
 fi
 export RBY1_AG3S_RUN_NAME
 
@@ -112,11 +136,15 @@ ARGS=(
   --w-deflection-rate 20 --deflection-rate-after-grasp --continuity-after-grasp   # 쥔 뒤에만 꺾임 변화율 · 연속성
   --hold-follow-to 3                 # 충돌 사유 HOLD 대신 TrajOpt 결과 최대 3 chunk
 )
+# RBY1-REAL RHT (2026-11-18): 실물 손 · 쥔 물체의 TSDF 잔상 지우기 (지금 손 +10 mm, 직전 12 요청 손 +10 mm 중 이번 프레임 점이 15 mm 안에
+# 없는 voxel). 11-15 on 회차 기록: 쥔 구간 위반 voxel 의 현재 관측 지지 0 % (12 중 10), 손 지난 자리에서 6–15 cm.
+# 2026-11-19 사용자 결정: 촬영용 기본 켜짐 (끄려면 RBY1_AG3S_TRAIL_CARVE=0). Panda 에는 적용 안 함 (serve_safe 가 --robot rby1 외에는 거절).
+if [ "${RBY1_AG3S_TRAIL_CARVE:-1}" = 1 ]; then ARGS+=(--real-hand-trail-carve); fi
 if [ "$MODE" = shadow ]; then ARGS+=(--shadow); fi   # shadow: 응답 shadow=true, 서버 warm-start 기준 = reference
 
 LOCK=("$PY" scripts/setup/gpu_lock.py exclusive --est-gib "$EST_GIB" --tag "rby1-real-ag3s-$MODE"
       --wait-max-s "${AG3S_GPU_WAIT_MAX_S:-0}" --)
-SERVE=(env -u AG3S_RUN_DIR "$PY" -m AG3S.trajopt.serve_safe "${ARGS[@]}")
+SERVE=(env -u AG3S_RUN_DIR -u AG3S_RBY1_JOINT_ZERO_OFFSETS "${CALIB_ENV[@]}" "$PY" -m AG3S.trajopt.serve_safe "${ARGS[@]}")
 
 if [ "$PRINT" = "--print-args" ]; then
   printf '%s\n' "${ARGS[@]}"
@@ -132,7 +160,7 @@ fi
 [ -f "$MODEL_XML" ] && [ -f "$HAND_JSON" ] || { echo "model xml · hand json 없음" >&2; exit 1; }
 
 if [ "${1:-}" = "_fg" ] || [ "${2:-}" = "_fg" ]; then
-  echo "$(date -Is) serve_safe mode=$MODE port=$PORT ckpt=$CKPT run=$RBY1_AG3S_RUN_NAME est=${EST_GIB}GiB"
+  echo "$(date -Is) serve_safe mode=$MODE port=$PORT ckpt=$CKPT run=$RBY1_AG3S_RUN_NAME est=${EST_GIB}GiB calib=$(basename "$CALIB") joint_offsets=${#CALIB_ENV[@]} hand=$(basename "$HAND_JSON")"
   env -u AG3S_RUN_DIR "$PY" -c 'import openpi, AG3S, sys; print("openpi:", openpi.__file__); print("AG3S:", AG3S.__file__)'
   "$PY" scripts/setup/gpu_lock.py status || true
   exec "${LOCK[@]}" "${SERVE[@]}"
@@ -143,6 +171,6 @@ tmux has-session -t "$TMUX_SESSION" 2>/dev/null && { echo "tmux session 이 이�
 mkdir -p "$ROOT/.runtime/rby1_real_ag3s"
 LOG="$ROOT/.runtime/rby1_real_ag3s/serve_${RBY1_AG3S_RUN_NAME}.console.log"
 tmux new-session -d -s "$TMUX_SESSION" \
-  "cd '$ROOT' && RBY1_AG3S_RUN_NAME='$RBY1_AG3S_RUN_NAME' AG3S_SERVE_PORT='$PORT' AG3S_EST_GIB='$EST_GIB' RBY1_AG3S_CKPT='$CKPT' RBY1_AG3S_ATTN='$ATTN' RBY1_AG3S_PROMPT='$PROMPT' AG3S_GPU_WAIT_MAX_S='${AG3S_GPU_WAIT_MAX_S:-0}' bash scripts/rby1/real_ag3s_serve.sh $MODE _fg 2>&1 | tee -a '$LOG'; echo '[끝남] Enter 로 닫기'; read"
+  "cd '$ROOT' && RBY1_PROFILE='$PROFILE' RBY1_AG3S_TRAIL_CARVE='${RBY1_AG3S_TRAIL_CARVE:-1}' RBY1_AG3S_CALIB='$CALIB' RBY1_AG3S_HAND='$HAND_JSON' RBY1_AG3S_RUN_NAME='$RBY1_AG3S_RUN_NAME' AG3S_SERVE_PORT='$PORT' AG3S_EST_GIB='$EST_GIB' RBY1_AG3S_CKPT='$CKPT' RBY1_AG3S_ATTN='$ATTN' RBY1_AG3S_PROMPT='$PROMPT' AG3S_GPU_WAIT_MAX_S='${AG3S_GPU_WAIT_MAX_S:-0}' bash scripts/rby1/real_ag3s_serve.sh $MODE _fg 2>&1 | tee -a '$LOG'; echo '[끝남] Enter 로 닫기'; read"
 echo "started tmux '$TMUX_SESSION' mode=$MODE port=$PORT (gpu_lock exclusive 를 기다릴 수 있음: python scripts/setup/gpu_lock.py status)"
 echo "console log: $LOG   run dir: \$AG3S_STORAGE_ROOT/results/benchmark/$RBY1_AG3S_RUN_NAME"

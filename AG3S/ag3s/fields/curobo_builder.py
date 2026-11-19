@@ -659,6 +659,50 @@ def inside_sphere_union(points: np.ndarray, centres: np.ndarray, radii: np.ndarr
     return out
 
 
+def _cuda_sync() -> None:
+    """RBY1-REAL RHT timing: wait for queued CUDA work (no-op without torch / CUDA)."""
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+    except Exception:   # noqa: BLE001
+        pass
+
+
+def _sphere_union_fast(points: np.ndarray, centres: np.ndarray, radii: np.ndarray, z_min: Optional[np.ndarray] = None,
+                       *, rows: int = 4096) -> np.ndarray:
+    """RBY1-REAL RHT -- `inside_sphere_union` on the GPU (torch, exact, chunked) when CUDA is there and the work is large; else the
+    numpy one. Same answer (`|p - c| <= r` and `p_z >= z_min` for some sphere). The real-trail carve tests ~50k occupied voxels against
+    ~1-3k spheres per tier and frame: 15 s/frame in numpy (replay 2026-11-18), milliseconds here."""
+    p = np.asarray(points, np.float64).reshape(-1, 3)
+    c = np.asarray(centres, np.float64).reshape(-1, 3)
+    r = np.asarray(radii, np.float64).reshape(-1)
+    if not len(p) or not len(c):
+        return np.zeros(len(p), bool)
+    try:
+        import torch
+
+        use = torch.cuda.is_available() and len(p) * len(c) > 2_000_000
+    except Exception:   # noqa: BLE001 -- no torch: numpy
+        use = False
+    if not use:
+        return inside_sphere_union(p, c, r, z_min)
+    dev = torch.device("cuda")
+    tp = torch.as_tensor(p, dtype=torch.float64, device=dev)
+    tc = torch.as_tensor(c, dtype=torch.float64, device=dev)
+    tr2 = torch.as_tensor(r * r, dtype=torch.float64, device=dev)
+    tz = None if z_min is None else torch.as_tensor(np.asarray(z_min, np.float64).reshape(-1), dtype=torch.float64, device=dev)
+    out = torch.zeros(len(p), dtype=torch.bool, device=dev)
+    for i in range(0, len(p), rows):
+        q = tp[i:i + rows]
+        hit = ((q[:, None, :] - tc[None, :, :]) ** 2).sum(dim=2) <= tr2[None, :]
+        if tz is not None:
+            hit &= q[:, 2:3] >= tz[None, :]
+        out[i:i + rows] = hit.any(dim=1)
+    return out.cpu().numpy()
+
+
 def hand_carve_hits(points: np.ndarray, spec: dict) -> tuple[np.ndarray, dict]:
     """SL16 HVC -- which occupied voxel centres `points` (N, 3) the hand carve frees, and the counts that explain it.
 
@@ -673,11 +717,29 @@ def hand_carve_hits(points: np.ndarray, spec: dict) -> tuple[np.ndarray, dict]:
 
     p = np.asarray(points, np.float64).reshape(-1, 3)
     c, r = np.asarray(spec["centres"], np.float64).reshape(-1, 3), np.asarray(spec["radii"], np.float64).reshape(-1)
-    volume = inside_sphere_union(p, c, r)
+    union = _sphere_union_fast if spec.get("mode") == "real_trail" else inside_sphere_union   # RBY1-REAL RHT: same answer, faster
+    volume = union(p, c, r)
     if spec.get("near") is not None:
         near = spec["near"]
         volume &= inside_sphere_union(p, near["centres"], near["radii"])
-    hit = volume & inside_sphere_union(p, c, r, spec.get("z_min"))
+    # --- RBY1-REAL RHT — begin: `real_trail` — the trail part frees only voxels this frame's cloud does not support
+    n_supported_kept = 0
+    if spec.get("mode") == "real_trail" and volume.any():
+        cur = spec["current"]
+        in_current = union(p, cur["centres"], cur["radii"])
+        support = spec.get("support_points")
+        unsupported = np.ones(len(p), bool)
+        if support is not None and len(support):
+            ds, _ = cKDTree(np.asarray(support, np.float64).reshape(-1, 3)).query(
+                p, distance_upper_bound=float(spec["support_m"]))
+            unsupported = ~np.isfinite(ds)
+        trail_only = volume & ~in_current
+        n_supported_kept = int((trail_only & ~unsupported).sum())
+        volume &= in_current | unsupported
+    # --- RBY1-REAL RHT — end
+    hit = volume.copy()
+    if hit.any():
+        hit[hit] = union(p[hit], c, r, spec.get("z_min"))
     dest = spec.get("destination")
     if hit.any() and dest is not None and len(dest):
         dd, _ = cKDTree(np.asarray(dest, np.float64).reshape(-1, 3)).query(
@@ -697,8 +759,11 @@ def hand_carve_hits(points: np.ndarray, spec: dict) -> tuple[np.ndarray, dict]:
         protected[idx[np.isfinite(dd)]] = True
     n_target = int((hit & protected).sum())
     hit &= ~protected
-    return hit, {"n_in_volume": int(volume.sum()), "n_excluded_floor_or_destination": n_floor_dest,
-                 "n_excluded_target": n_target, "n_freed": int(hit.sum())}
+    info = {"n_in_volume": int(volume.sum()), "n_excluded_floor_or_destination": n_floor_dest,
+            "n_excluded_target": n_target, "n_freed": int(hit.sum())}
+    if spec.get("mode") == "real_trail":   # RBY1-REAL RHT: trail voxels kept because this frame observes them
+        info["n_trail_supported_kept"] = n_supported_kept
+    return hit, info
 # --- SL16 HVC -- end
 
 
@@ -2266,6 +2331,7 @@ class CuroboFieldBuilder:
         공 아래 지원면의 `{"points": (P, 3) inlier 점, "plane": [n, offset]}` (pipeline `_support_seed_evidence`).
         없으면 지원면 seed 를 지우지 않고 (keep 과 같음) 그 사실을 `stats["target_free"]["coarse"]["support"]` 에 남긴다.
         """
+        _t_update0 = time.perf_counter()   # RBY1-REAL RHT timing (recorded only with the real_trail carve)
         # **인자 검증을 torch 앞에 둔다.** 이 계약은 CUDA 를 필요로 하지 않으므로, torch 가 없는
         # 프로세스(`.venv-ag3s`)의 테스트가 이것을 실제로 받아 볼 수 있어야 한다 (T7b 의
         # `announce_diagnostic_scope` 를 함수로 뺀 것과 같은 이유).
@@ -2352,7 +2418,20 @@ class CuroboFieldBuilder:
             # SL16 HVC: the hand's own voxels (current / trail) in the FINE TSDF, before the ESDF is made from it.
             if itg_fine is None:
                 raise ValueError("hand_carve 는 미세 TSDF (esdf.fine_voxel_size) 에만 걸립니다 -- 미세 계층이 없습니다")
+            if hand_carve.get("mode") == "real_trail":
+                _cuda_sync()
+                _t_carve0 = time.perf_counter()
             hand_stats = self._carve_hand(itg_fine, hand_carve, self.fine_truncation)
+            if hand_carve.get("mode") == "real_trail":
+                hand_stats["t_update_before_carve_ms"] = round(1e3 * (_t_carve0 - _t_update0), 1)
+                # RBY1-REAL RHT: the coarse TSDF keeps the same ghosts (real-run `coarse` tier rows) -> the same rule there.
+                # `_carve_hand` overwrites the freed-centre record; keep the fine one (the recorder's).
+                fine_freed = self._hand_carve_freed
+                hand_stats["coarse_tsdf"] = {k: v for k, v in self._carve_hand(
+                    itg, hand_carve, self.coarse_truncation).items() if k.startswith(("n_", "t_ms"))}
+                self._hand_carve_freed = fine_freed
+                _cuda_sync()
+                hand_stats["t_carve_ms"] = round(1e3 * (time.perf_counter() - _t_carve0), 1)
         if bool(getattr(cfg, "free_space_carve", False)):
             # D1: occupied voxels a depth ray of this frame passed through.
             margin_cfg = getattr(cfg, "free_space_carve_margin", None)
@@ -2620,6 +2699,9 @@ class CuroboFieldBuilder:
         if dynamic:   # AG3S-DYNAMIC-FIELD D1 · D2 (only when one is on)
             stats["dynamic"] = dynamic
         if hand_stats is not None:   # SL16 HVC (only when on)
+            if hand_stats.get("mode") == "real_trail":   # RBY1-REAL RHT timing
+                _cuda_sync()
+                hand_stats["t_update_total_ms"] = round(1e3 * (time.perf_counter() - _t_update0), 1)
             stats["hand_voxel_carve"] = hand_stats
         if tl_stats is not None:   # AG3S-TASK-DYNAMIC-MAP ① (only when on)
             stats["target_layer"] = tl_stats
@@ -3414,18 +3496,31 @@ class CuroboFieldBuilder:
         r = np.asarray(spec["radii"], np.float64).reshape(-1)
         rec = {"mode": spec["mode"], "r_mm": round(float(spec["r_m"]) * 1000.0, 6), "n_voxels_freed": 0, "n_spheres": int(len(c)),
                "n_occupied_in_box": 0, "applied": bool(len(c))}
-        for k in ("near_mm", "history"):
+        for k in ("near_mm", "history", "current_mm", "support_mm", "links", "n_observed", "n_spheres_raw",
+                  "free_weight", "t_spec_ms"):   # all but the first two: RBY1-REAL RHT
             if k in spec:
                 rec[k] = spec[k]
         if not len(c):
             return rec
         box = [(c.min(axis=0) - r.max(), c.max(axis=0) + r.max())]
+        timed = spec.get("mode") == "real_trail"   # RBY1-REAL RHT: per-step wall time (CUDA synced) in the record
+        t0 = time.perf_counter()
         pool, li, centres = self.occupied_voxels(itg, boxes=box)
+        t1 = time.perf_counter()
         rec["n_occupied_in_box"] = int(len(pool))
         if not len(pool):
             return rec
         hit, info = hand_carve_hits(centres, spec)
-        self._set_free(itg, pool[hit], li[hit], truncation)
+        t2 = time.perf_counter()
+        # RBY1-REAL RHT: the freed voxel keeps weight `free_weight` (1) instead of its history, so a surface observed again at
+        # the next frame comes back at once (a real object occluded while it was freed is not erased for many frames).
+        w = spec.get("free_weight")
+        self._set_free(itg, pool[hit], li[hit], truncation, **({} if w is None else {"weight": w}))
+        if timed:
+            _cuda_sync()
+            t3 = time.perf_counter()
+            rec["t_ms"] = {"occupied": round(1e3 * (t1 - t0), 1), "hits": round(1e3 * (t2 - t1), 1),
+                           "set_free": round(1e3 * (t3 - t2), 1)}
         self._hand_carve_freed = np.asarray(centres[hit], np.float32).reshape(-1, 3)
         rec.update(info)
         rec["n_voxels_freed"] = int(hit.sum())
@@ -3441,8 +3536,9 @@ class CuroboFieldBuilder:
         return {"n_occupied": int(len(pool)), "n_freed": int(hit.sum())}
 
     @staticmethod
-    def _set_free(itg, pool: np.ndarray, li: np.ndarray, truncation: float) -> None:
-        """Write voxels `(block pool index, local index)` as `_free_tsdf_points` does: `+truncation`, weight kept."""
+    def _set_free(itg, pool: np.ndarray, li: np.ndarray, truncation: float, weight: Optional[float] = None) -> None:
+        """Write voxels `(block pool index, local index)` as `_free_tsdf_points` does: `+truncation`, weight kept.
+        `weight` (RBY1-REAL RHT): set the weight to this value too (None = kept, as before)."""
         if not len(pool):
             return
         import torch
@@ -3451,6 +3547,8 @@ class CuroboFieldBuilder:
         bd = (ts.data if hasattr(ts, "data") else ts).block_data
         tb = torch.as_tensor(pool, device=bd.device, dtype=torch.long)
         tl = torch.as_tensor(li, device=bd.device, dtype=torch.long)
+        if weight is not None:
+            bd[tb, tl, 1] = torch.as_tensor(float(weight), dtype=bd.dtype, device=bd.device)
         bd[tb, tl, 0] = (bd[tb, tl, 1].float() * float(truncation)).to(bd.dtype)
 
     @staticmethod

@@ -64,7 +64,8 @@ for _p in (str(ROOT), str(CALIB_DIR)):
 
 import cv2  # noqa: E402
 
-DEFAULT_CALIB = CALIB_DIR / "results/calib_board1_1114_v4.json"
+# 2026-11-19 사용자 결정: v6 (손목 재보정 촬영 calib_wrist3_1119; hand-eye + 팔 관절 영점 + head). v4 는 같은 폴더에 남아 있다.
+DEFAULT_CALIB = CALIB_DIR / "results/calib_wrist3_1119_v6.json"
 DEFAULT_CONF_GLOB = "outputs/calib_raw/board1_1114_v2/calib_board1_1114/info_*/SN23282.conf"
 DEFAULT_URDF = ROOT / "robots/rby1/description/models/rby1a/urdf/model.urdf"
 
@@ -137,6 +138,9 @@ class BridgeConfig:
     # 작업 공간 crop (base 기준 lo, hi; None = 끔). 실물 head 는 테이블 너머 바닥까지 본다 -> 서버 지지면 검출이 바닥을 잡고
     # 블록이 테이블과 한 덩어리가 되어 대상 선택이 바닥 덩어리로 간다 (11-15 shadow 1 회차, chunk 8-32). 테이블 아래 · 먼 곳을 지운다.
     crop_box: Optional[tuple] = ((0.15, -0.8, 0.65), (1.3, 0.8, 1.6))
+    # calib v6 `joint_zero_offsets_rad` (기록용, rad, DEFAULT_RBY1_JOINTS 순서). 적용은 chain 의 URDF 관절 원점에 들어가 있다
+    # (`parse_urdf(joint_zero_offsets=...)`; 서버는 같은 값을 env AG3S_RBY1_JOINT_ZERO_OFFSETS 로). robot_state 는 측정값 그대로.
+    q_offset_fk: Optional[np.ndarray] = None
 
 
 def crop_depth(z: np.ndarray, K: np.ndarray, T_base_cam: np.ndarray, box) -> tuple[np.ndarray, float]:
@@ -215,7 +219,7 @@ def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optio
                 letterbox: bool = True, sgbm_scale: float = 1.0, urdf: str | pathlib.Path = DEFAULT_URDF,
                 drop_head_if_moved: bool = True, crop_box="default") -> BridgeConfig:
     import handeye_check as hc
-    from AG3S.ag3s.robot_models.urdf_sphere_chain import DEFAULT_RBY1_JOINTS, load_rby1
+    from AG3S.ag3s.robot_models.urdf_sphere_chain import DEFAULT_RBY1_JOINTS
 
     C = json.load(open(calib_path))
     conf = find_conf(conf_path)
@@ -231,14 +235,22 @@ def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optio
     for s in ("left", "right"):
         if np.abs(C["wrist_intrinsics"][s]["dist"]).max() > 0:
             raise ValueError(f"wrist {s} has non-zero distortion; pinhole depth assumption breaks")
-    chain = load_rby1(str(urdf), joint_names=DEFAULT_RBY1_JOINTS)
+    from AG3S.ag3s.robot_models.urdf_sphere_chain import UrdfSphereChain, parse_urdf
+    offs = {str(j): float(v) for j, v in ((C.get("joint_zero_offsets_rad") or {}).get("values") or {}).items()}
+    q_off = np.zeros(len(DEFAULT_RBY1_JOINTS))
+    for j, v in offs.items():
+        if j not in DEFAULT_RBY1_JOINTS:
+            raise ValueError(f"calib joint offset for unknown joint {j!r}")
+        q_off[DEFAULT_RBY1_JOINTS.index(j)] = v
+    # 명시 인자 (env 무시): 서버 env 와 같은 값이어야 한다 — real_ag3s_serve.sh 가 같은 calib JSON 을 넘긴다
+    chain = UrdfSphereChain(parse_urdf(str(urdf), joint_zero_offsets=offs), DEFAULT_RBY1_JOINTS)
     return BridgeConfig(
         calib=C, calib_path=str(calib_path), conf_path=conf, K_head_raw=K_raw, dist_head=dist, K_head=K_head,
         T_base_head=np.array(C["T_base_headcam_left_eye"], np.float64), K_wrist=K_wrist,
         T_link_cam={s: np.array(C[f"T_link_{s}_arm_6_cam"], np.float64) for s in ("left", "right")},
         wrist_depth_corr={s: float(C["wrist_depth_scale"][s]) for s in ("left", "right")},
         table_z=float(C["table_z_m"]), letterbox=letterbox, head=head, chain=chain,
-        drop_head_if_moved=drop_head_if_moved,
+        drop_head_if_moved=drop_head_if_moved, q_offset_fk=q_off,
         **({} if isinstance(crop_box, str) and crop_box == "default" else {"crop_box": crop_box}))
 
 
@@ -366,7 +378,7 @@ def raw_to_ag3s(raw: dict, cfg: BridgeConfig, *, seq: int = 0, reset: bool = Fal
     for cam, side, img, sc in ((CAM_LEFT, "left", dl, dscale[0]), (CAM_RIGHT, "right", dr, dscale[1])):
         depth[cam] = wrist_depth(img, sc, cfg.wrist_depth_corr[side], cfg.letterbox)
         K[cam] = cfg.K_wrist[side]
-        T[cam] = cfg.chain.link_pose(q20, f"link_{side}_arm_6") @ cfg.T_link_cam[side]
+        T[cam] = cfg.chain.link_pose(q20, f"link_{side}_arm_6") @ cfg.T_link_cam[side]   # chain 에 calib 관절 영점 포함
     tm["wrist_fk_ms"] = (time.perf_counter() - t) * 1e3
     t = time.perf_counter()
     crop_frac = {}

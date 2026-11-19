@@ -1439,6 +1439,15 @@ def ag3s_from_args(args, *, plan_horizon_steps, rows_per_step):
                          if getattr(args, "constraint_sphere_trim", None) else {}))
 
 
+#: RBY1-REAL RHT -- defaults of `--real-hand-trail-*` (2026-11-18, set from the 11-15 real closed-loop record: the held-phase
+#: violations sat 6-15 cm from the hand's earlier positions with 0 % current-cloud support; calibration reprojection 5-6 px,
+#: camera-joint skew 20-83 ms).
+REAL_HAND_TRAIL_DEFAULTS = {"history": 12, "current_mm": 10.0, "trail_mm": 10.0, "support_mm": 15.0}
+#: 2026-11-18 21:xx -- trail 25 -> 10 mm: replay A (carve off), held / closing requests: of the unsupported occupied fine voxels within
+#: 10 cm of the hand capsules (now or the last 12 requests), 291k lie inside the capsules' swept volume, 85k within 0-10 mm of it, then
+#: ~50k per 5 mm further out (as many as far away = scene, not the hand); 25 mm erased 21 % voxels that were observed again within
+#: 3 frames. Freed voxels get weight 1 so a surface seen again comes back at once.
+
 #: SL16 HVC -- the `current` mode's default growth (mm): the fixed rule's cap (p90 of the hand-voxel distance 23.6 mm, capped at 20).
 HAND_VOXEL_CARVE_DEFAULT_MM = 20.0
 
@@ -1446,6 +1455,15 @@ HAND_VOXEL_CARVE_DEFAULT_MM = 20.0
 def hand_voxel_carve_section(args) -> dict:
     """SL16 HVC -- `{"mode": ..., "radius_m": ...}` for `--hand-voxel-carve current|trail`, else `{}` (off, the AG3S as before)."""
     mode = getattr(args, "hand_voxel_carve", "off") or "off"
+    if getattr(args, "real_hand_trail_carve", False):   # RBY1-REAL RHT (the RB-Y1 server only; validated at start)
+        def mm(name, default):
+            v = getattr(args, name, None)
+            return float(default if v is None else v) / 1000.0
+        hist = getattr(args, "real_hand_trail_history", None)
+        return {"mode": "real_trail", "history": int(REAL_HAND_TRAIL_DEFAULTS["history"] if hist is None else hist),
+                "current_grow_m": mm("real_hand_trail_current_mm", REAL_HAND_TRAIL_DEFAULTS["current_mm"]),
+                "trail_grow_m": mm("real_hand_trail_grow_mm", REAL_HAND_TRAIL_DEFAULTS["trail_mm"]),
+                "support_m": mm("real_hand_trail_support_mm", REAL_HAND_TRAIL_DEFAULTS["support_mm"])}
     if mode == "off":
         return {}
     mm = getattr(args, "hand_voxel_carve_mm", None)
@@ -1887,10 +1905,17 @@ def build_ag3s(model_xml: str, *, voxel: float, range_max: float, links: str,
     if hand_voxel_carve:
         # SL16 HVC -- the fine TSDF's occupied voxels inside the hand's volume are freed (pipeline.hand_voxel_carve).
         ag3s.hand_voxel_carve = dict(hand_voxel_carve)
-        logging.warning("AG3S hand voxel carve: mode=%s, grow=%.1f mm (the hand's self-filter spheres; not below the support plane, "
-                        "near the destination, or inside the manipulated target) (SL16 HVC)",
-                        hand_voxel_carve["mode"], 1000.0 * (AG3S.HAND_CARVE_TRAIL_M if hand_voxel_carve["mode"] == "trail"
-                                                            else float(hand_voxel_carve["radius_m"])))
+        if hand_voxel_carve["mode"] == "real_trail":   # RBY1-REAL RHT
+            logging.warning("!!! RBY1-REAL hand trail carve: real hand now +%.0f mm freed; hand at the last %d requests +%.0f mm freed "
+                            "where this frame has no point within %.0f mm; fine + coarse TSDF (not below the support plane, near the "
+                            "destination, or inside the manipulated target) !!!",
+                            1000.0 * hand_voxel_carve["current_grow_m"], hand_voxel_carve["history"],
+                            1000.0 * hand_voxel_carve["trail_grow_m"], 1000.0 * hand_voxel_carve["support_m"])
+        else:
+            logging.warning("AG3S hand voxel carve: mode=%s, grow=%.1f mm (the hand's self-filter spheres; not below the support plane, "
+                            "near the destination, or inside the manipulated target) (SL16 HVC)",
+                            hand_voxel_carve["mode"], 1000.0 * (AG3S.HAND_CARVE_TRAIL_M if hand_voxel_carve["mode"] == "trail"
+                                                                else float(hand_voxel_carve["radius_m"])))
     return ag3s
 
 
@@ -3454,6 +3479,21 @@ def build_parser() -> argparse.ArgumentParser:
                          "free 로 (TSDF -> ESDF 전). current = 지금 관절 상태의 구를 --hand-voxel-carve-mm 만큼 키운 부피; "
                          "trail = 직전 8 요청의 구 (+4 mm) 합집합 중 지금 손에서 20 mm 안. 지지면 아래 · 목적지 근처 · 조작 대상 "
                          "부피는 지우지 않는다. cuRobo backend + 미세 계층만. 기본 off")
+    # RBY1-REAL RHT — begin
+    ap.add_argument("--real-hand-trail-carve", action="store_true",
+                    help="RBY1-REAL RHT (실물 RB-Y1 만, --self-filter-hand-capsules 와 함께): 실물 손 (capsule · ee · 손가락) 의 "
+                         "지금 부피 (+current mm) 는 그대로, 직전 N 요청의 손 부피 (+trail mm) 는 이번 프레임 점군이 support mm 안에 "
+                         "없는 voxel 만 미세 · 거친 TSDF 에서 free 로 (움직인 손 · 쥔 물체의 잔상; 지금 보이는 장애물은 남김). "
+                         "지지면 아래 · 목적지 근처 · 조작 대상은 지우지 않는다. 기본 off")
+    ap.add_argument("--real-hand-trail-history", type=int, default=None, metavar="N",
+                    help="RHT: 기억하는 직전 요청 수 (기본 12)")
+    ap.add_argument("--real-hand-trail-current-mm", type=float, default=None, metavar="MM",
+                    help="RHT: 지금 손 부피의 키움 (기본 10)")
+    ap.add_argument("--real-hand-trail-grow-mm", type=float, default=None, metavar="MM",
+                    help="RHT: 직전 손 부피의 키움 (기본 10)")
+    ap.add_argument("--real-hand-trail-support-mm", type=float, default=None, metavar="MM",
+                    help="RHT: 이 거리 안에 이번 프레임 점이 있으면 지우지 않는다 (기본 15)")
+    # RBY1-REAL RHT — end
     ap.add_argument("--hand-voxel-carve-mm", type=float, default=None, metavar="MM",
                     help="SL16 HVC: current 모드의 키움 (mm). 기본 20 (측정 규칙의 상한; SL16.hvc.data.json). current 와 함께만")
     ap.add_argument("--static-geometry", default="none", metavar="none|auto|PATH",
@@ -4220,10 +4260,20 @@ def announce_hsr5(args, t57a: dict) -> None:
         flags.names() if flags is not None else "[] (no --hsr6-* flag)")
 
 
+#: RBY1-REAL CUPID (2026-11-19): extra seed-map heads of the real RB-Y1 server (see `panda_seed_map_labels`).
+RBY1_REAL_SEED_MAP_LABELS: tuple[str, ...] = ("action:last:L8H2",)
+
+
 def panda_seed_map_labels(args) -> tuple[str, ...]:
     """SL7 — the extra seed-map heads this server accepts for `--target-extent attention-surface`: the Panda head
     (`AG3S.adapters.panda.attention.PANDA_SEED_MAP_LABELS`) on `--robot panda`, none (= `noun_target:L10H7` only) otherwise."""
     if getattr(args, "robot", "rby1") != "panda":
+        # --- RBY1-REAL CUPID (2026-11-19) — begin: the real RB-Y1 server (real hand capsules given) also accepts the action
+        # cell chosen for the basket checkpoint by the paper's head-selection rule (outputs/2026-11-19_rby1_real_cup_identity:
+        # rank 1 of 288, eval E1 0.97 / E2 0). noun L10H7 lights all three identical cups.
+        if getattr(args, "self_filter_hand_capsules", None) is not None:
+            return RBY1_REAL_SEED_MAP_LABELS
+        # --- RBY1-REAL CUPID — end
         return ()
     from AG3S.adapters.panda.attention import PANDA_SEED_MAP_LABELS
 
@@ -4311,7 +4361,12 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
                               ("--self-filter-hand-fingers", getattr(args, "self_filter_hand_fingers", "both") != "both"),
                               ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit"),
                               ("--constraint-sphere-trim", bool(getattr(args, "constraint_sphere_trim", None))),
-                              ("--latch-revoke-chunks", getattr(args, "latch_revoke_chunks", None) is not None)) if on_]
+                              ("--latch-revoke-chunks", getattr(args, "latch_revoke_chunks", None) is not None),
+                              ("--real-hand-trail-carve", bool(getattr(args, "real_hand_trail_carve", False)))) if on_]
+    rht_values = [f for f in ("real_hand_trail_history", "real_hand_trail_current_mm", "real_hand_trail_grow_mm",
+                              "real_hand_trail_support_mm") if getattr(args, f, None) is not None]
+    if rht_values and not getattr(args, "real_hand_trail_carve", False):   # RBY1-REAL RHT
+        ap.error(f"--{rht_values[0].replace('_', '-')} 는 --real-hand-trail-carve 의 값입니다 — 함께 주십시오")
     if not given:
         return
     if getattr(args, "robot", "rby1") != "rby1":
@@ -4324,6 +4379,20 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
             parse_constraint_sphere_trim(args.constraint_sphere_trim)
         except ValueError as exc:
             ap.error(str(exc))
+    if getattr(args, "real_hand_trail_carve", False):   # RBY1-REAL RHT
+        if getattr(args, "self_filter_hand_capsules", None) is None:
+            ap.error("--real-hand-trail-carve 는 실물 손 capsule (--self-filter-hand-capsules) 의 부피를 지웁니다 — 함께 주십시오")
+        if getattr(args, "esdf_backend", None) != "curobo" or not getattr(args, "fine_voxel", None):
+            ap.error("--real-hand-trail-carve 는 cuRobo TSDF 의 미세 · 거친 계층 voxel 을 비웁니다 (--esdf-backend curobo --fine-voxel V)")
+        if getattr(args, "hand_voxel_carve", "off") != "off":
+            ap.error("--real-hand-trail-carve 와 --hand-voxel-carve 는 같은 자리 (hand_voxel_carve) 를 씁니다 — 하나만")
+        hist = getattr(args, "real_hand_trail_history", None)
+        if hist is not None and int(hist) < 0:
+            ap.error("--real-hand-trail-history 는 0 이상")
+        for f in ("real_hand_trail_current_mm", "real_hand_trail_grow_mm", "real_hand_trail_support_mm"):
+            v = getattr(args, f, None)
+            if v is not None and not (math.isfinite(float(v)) and float(v) >= 0.0):
+                ap.error(f"--{f.replace('_', '-')} 는 0 이상 mm")
     if getattr(args, "self_filter_hand_capsules", None) is not None:
         try:
             self_filter_hand_capsules(args)   # 파일 · 형식 오류는 policy 를 올리기 전에
@@ -4339,6 +4408,8 @@ def rby1_real_record_meta(args) -> dict:
                                             "fingers": getattr(args, "self_filter_hand_fingers", "both")}
     if getattr(args, "noun_rule", "fruit") != "fruit":
         out["noun_rule"] = args.noun_rule
+    if getattr(args, "real_hand_trail_carve", False):   # RBY1-REAL RHT
+        out["real_hand_trail_carve"] = hand_voxel_carve_section(args)
     return out
 
 

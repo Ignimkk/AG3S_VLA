@@ -144,3 +144,45 @@ S2 로 실물 경로 전체를 먼저 통과시키고, S1 에서 바뀌는 것�
 - **과제 변경 (11-14 19:2x):** 가운데 바구니, 좌우에 같은 컵 3 · 블록 R/G/B, 물체 하나를 바구니에. 컵은 구분 표시 불가.
   - 위험: 같은 컵 두 개가 가까이 있으면 명사 기반 attention (`noun_target`, S2 · P0m) 은 둘을 가르지 못한다 → AG3S 가 다른 컵을 대상으로 잡으면 정책이 집으려는 컵이 장애물이 되어 막힌다.
   - 대응: 문장을 테이블 전체 좌 · 중 · 우로 고유하게, attention 은 action query 쪽 (S1 `-gh156a` 의 방식) 을 우선 검토, 수집 데모 (sidecar depth · 관절 + `target_object`) 로 실물 시험 전에 오인식률을 오프라인으로 잰다.
+
+## 9. 갱신 (2026-11-18 22:4x) — RHT: 실물 손 궤적 유령 지우기
+
+- **증상:** 11-15 실물 AG3S 운반 실패. 원인은 실제 장애물이 아니라 TSDF 에 남은 실물 손 · 잡은 물체의 유령이다.
+  - TSDF 에 decay 가 없다.
+  - 실물 손은 모델 구와 모양이 다르다.
+  - camera 와 joint 사이 시간차가 20–83 ms 다.
+  - 그래서 정책 궤적이 시작부터 "충돌" 이 된다.
+- **구현:** `serve_safe --real-hand-trail-carve` (RB-Y1 실물 전용, 기본 꺼짐; `RBY1_AG3S_TRAIL_CARVE=1 scripts/rby1/real_ag3s_serve.sh on`).
+  - 현재 손 (+10 mm) 은 그대로 free 로 만든다.
+  - 최근 12 request 의 손 궤적 (+10 mm) 은, 이번 cloud 에 15 mm 안의 점이 없을 때만 free 로 만든다.
+  - fine · coarse TSDF 둘 다에 적용하고, free voxel 의 weight 는 1 로 둔다.
+  - 바닥 · destination · target 보호 규칙은 그대로다.
+  - test: `tests/ag3s/test_real_hand_trail_carve.py` 9 개 + 기존 hand carve 17 개, 모두 통과.
+- **검증 (offline open-loop replay, 84 request):** `outputs/2026-11-18_rby1_real_trail_carve/README.md`.
+  - TrajOpt 뒤 위반 > 0: 24 → 1 (최대 37.2 → 1.8 mm).
+  - verdict collision: 23 → 1.
+  - held 구간 시작 위반 중앙값: 23.7 → 0 mm.
+  - ESDF: 99 → 189 ms.
+  - arm C 의 17.6 s 정체는 같은 request 로 다시 돌린 run T 에서 재현되지 않았다. NFS 지연 때문일 가능성이 높다.
+- **남은 것:** 실물 closed-loop 로 장애물을 돌아 운반하는지 확인 (토요일 촬영 전에 한 번).
+
+## 10. calibration v6 (손목 재보정) 적용 (2026-11-19 18:2x KST)
+
+- **왜:** v4 의 손목 사슬은 팔 자세가 크게 바뀌면 최대 2 cm 어긋났다.
+  - 맞출 때 안 쓴 보드에서 흩어짐 4.7–12.5 mm, 손목과 head 의 차 1.7–21.9 mm.
+  - 원인은 hand-eye 보다 팔 관절 영점이었다 (오른손 arm_4 · 5 +1.0–1.1°, 왼손 arm_4 −2.0°).
+- **촬영 · 계산:** UPC 손목 재보정 촬영 `calib_wrist3_1119` (q1 · q2 · D, 172 장). 결과는 `outputs/2026-11-19_rby1_real_calib_wrist3/README.md`.
+  - v6 는 맞출 때 안 쓴 보드에서 흩어짐 1.0–1.8 mm, 두 손 차 2.4 mm, 손목과 head 의 차 2.6–6.7 mm.
+  - 미리 정한 기준 중 head-손목 점 거리 (11.48 → 12.79 mm) 는 통과하지 못했다. 이 지표는 head 를 6 cm 옮겨도 0.3–0.8 mm 만 변해 차이를 가르지 못한다.
+  - 사용자 판단: "미세한 차이는 clearance 로 극복" → v6 적용.
+- **적용:**
+  - 관절 영점은 URDF 관절 원점에 넣는다 (`parse_urdf` · env `AG3S_RBY1_JOINT_ZERO_OFFSETS`). bridge 와 서버의 FK 가 같고, 관절 공간 (state · action) 은 측정값 그대로다.
+  - 손 모델도 v6 로 다시 맞췄다 (`hand_capsules_v6.json`).
+  - `scripts/rby1/real_ag3s_serve.sh` 와 `obs_bridge.py` 의 기본값이 v6 다. v4 로 돌리려면 `RBY1_AG3S_CALIB` 와 bridge `--calib` 를 같이 바꾼다.
+- **replay 검증 (84 request, RHT 켬):** `outputs/2026-11-19_rby1_real_calib_v6_replay/README.md`.
+  - v4 → v6 (bridge · 서버 FK · 손 모델 모두):
+    - TrajOpt 뒤 위반: 1 → 1.
+    - 시작 위반 ≥ 20 mm: 5 → 3.
+    - 손 주변 근거 없는 voxel: −23 %.
+  - 손 모델을 v1 로 둔 중간 판 (V6 · V6F) 은 위반이 3–4 개로 늘었다. 손 모델과 calib 는 짝을 맞춰야 한다.
+- **남은 것:** 실물 closed-loop 확인 (토요일 촬영 전). 팔을 정비 · 재영점하면 관절 영점을 다시 확인한다.

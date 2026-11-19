@@ -290,7 +290,7 @@ def main():
     ap.add_argument("--port", type=int, default=8201)
     ap.add_argument("--calib", default=str(ob.DEFAULT_CALIB))
     ap.add_argument("--conf", default=None, help="ZED SN23282.conf (기본: outputs/calib_raw/board1_1114_v2/... 첫 번째)")
-    ap.add_argument("--hand", default=str(ROOT / "integration/rby1/real/calib/results/hand_capsules_v1.json"))
+    ap.add_argument("--hand", default=str(ROOT / "integration/rby1/real/calib/results/hand_capsules_v6.json"))  # 2026-11-19: calib v6 짝
     ap.add_argument("--sgbm-scale", type=float, default=0.5,
                     help="SGBM rectified 해상도 배율. 0.5 (기본): 요청당 약 50 ms; 1.0: 약 155 ms (bridge_check README)")
     ap.add_argument("--no-letterbox", action="store_true",

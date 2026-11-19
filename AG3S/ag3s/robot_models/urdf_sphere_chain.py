@@ -338,7 +338,58 @@ def _collision_elements(link: ET.Element) -> Iterable[ET.Element]:
                 continue
 
 
-def parse_urdf(path: str | pathlib.Path) -> UrdfModel:
+#: RBY1-REAL CALIB v6 (2026-11-19): a calibration JSON with `joint_zero_offsets_rad.values` ({joint: rad}). When this env
+#: variable is set (only `scripts/rby1/real_ag3s_serve.sh` sets it), every URDF parsed here gets those revolute joints'
+#: origins pre-rotated by the offset about the joint axis, so FK(q) = FK_shipped(q + offset) for every consumer (constraint
+#: model, self-filter, TrajOpt) while joint space (state, actions, limits) stays the robot's measured encoder space.
+JOINT_ZERO_OFFSETS_ENV = "AG3S_RBY1_JOINT_ZERO_OFFSETS"
+
+
+def _axis_rot(axis: np.ndarray, ang: float) -> np.ndarray:
+    a = np.asarray(axis, np.float64) / np.linalg.norm(axis)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    R = np.eye(4)
+    R[:3, :3] = np.eye(3) + math.sin(ang) * K + (1 - math.cos(ang)) * (K @ K)
+    return R
+
+
+def joint_zero_offsets_from_env() -> dict[str, float]:
+    import json
+    import os
+
+    p = os.environ.get(JOINT_ZERO_OFFSETS_ENV)
+    if not p:
+        return {}
+    vals = (json.loads(pathlib.Path(p).read_text()).get("joint_zero_offsets_rad") or {}).get("values") or {}
+    if not vals:
+        raise ValueError(f"{JOINT_ZERO_OFFSETS_ENV}={p}: no joint_zero_offsets_rad.values")
+    return {str(k): float(v) for k, v in vals.items()}
+
+
+def apply_joint_zero_offsets(model: UrdfModel, offsets: Mapping[str, float]) -> UrdfModel:
+    """origin <- origin @ Rot(axis, offset) for the named revolute joints. A URDF that has none of the names (Panda) is
+    returned unchanged; one that has only some of them is an error (a half-applied calibration)."""
+    if not offsets:
+        return model
+    names = {j.name for j in model.joints}
+    hit = [k for k in offsets if k in names]
+    if not hit:
+        return model
+    if len(hit) != len(offsets):
+        raise ValueError(f"joint zero offsets name joints missing from the URDF: {sorted(set(offsets) - names)}")
+    joints = []
+    for j in model.joints:
+        if j.name in offsets:
+            if j.type not in ("revolute", "continuous"):
+                raise ValueError(f"joint zero offset on non-revolute joint {j.name!r} ({j.type})")
+            j = dataclasses.replace(j, origin=j.origin @ _axis_rot(j.axis, offsets[j.name]))
+        joints.append(j)
+    logging.getLogger(__name__).warning("!!! RBY1-REAL joint zero offsets applied to the URDF model: %s",
+                   ", ".join(f"{k} {math.degrees(v):+.2f}deg" for k, v in offsets.items()))
+    return dataclasses.replace(model, joints=tuple(joints))
+
+
+def parse_urdf(path: str | pathlib.Path, joint_zero_offsets: Optional[Mapping[str, float]] = None) -> UrdfModel:
     """Read links, joints and collision capsules. Meshes are ignored — nothing here needs them.
 
     The path goes through `ag3s.asset_path.resolve_asset`, so the workspace-relative default
@@ -402,7 +453,10 @@ def parse_urdf(path: str | pathlib.Path) -> UrdfModel:
     roots = [ln for ln in links if ln not in children]
     if not roots:
         raise ValueError(f"{path}: no root link (every link is some joint's child)")
-    return UrdfModel(tuple(links), tuple(joints), tuple(capsules), roots[0])
+    model = UrdfModel(tuple(links), tuple(joints), tuple(capsules), roots[0])
+    # explicit argument wins (`{}` = none); otherwise the env variable (real RB-Y1 server only)
+    offs = joint_zero_offsets if joint_zero_offsets is not None else joint_zero_offsets_from_env()
+    return apply_joint_zero_offsets(model, offs)
 
 
 # ------------------------------------------------------------------------ arithmetic backends
