@@ -37,14 +37,16 @@ BIN_H = 0.10                                  # bin 테두리 높이 (head stere
 
 TASKS = {
     "red": dict(  # red block, 장애물 = 겹친 컵 두 개 17 cm, 회색 테이블 (z 0.7385, 11-15 밤 head stereo)
-        label="red block ep012", hit_chunk=12, table_z=0.7385, obs_h=0.17, obj_half=0.032, obj_below_note="block",
+        label="red block ep012", hit_chunk=12, x_rule="silhouette",
+        table_z=0.7385, obs_h=0.17, obj_half=0.032, obj_below_note="block",
+        anchor_px=(470, 278), anchor_dz=0.03,  # 첫 frame 의 red block 화소 (윗면 근처). 장애물 · bin 을 잡은 물체 기준으로 놓는 데 씀
         trials=[  # (rollout dir, 컵 테두리 중심 화소 (crop640), 사진 trial?)
             ("20261115_105233", (425, 194), True),
-            ("red_block_ag3s_shadow/20261115_121105", (419, 183), False),
-            ("20261115_122656", (435, 153), False),
+            # 2026-11-16 사용자 지시로 제외: shadow 실행 121105 (rim px 419,183), 122656 (435,153).
+            # 컵 위치가 2-8 cm 달랐고 충돌을 영상으로 확인하지 않았음.
         ]),
     "cup": dict(  # cup -> basket, 장애물 = 컵 한 개 13 cm, 흰 테이블 (z 0.7134, sidecar head stereo)
-        label="cup ep06", hit_chunk=6, table_z=0.7134, obs_h=0.13, obj_half=0.040, obj_below_note="cup",
+        label="cup ep06", hit_chunk=6, x_rule="silhouette", table_z=0.7134, obs_h=0.13, obj_half=0.040, obj_below_note="cup",
         trials=[("outputs/2026-11-16_traj_figure/raw/20261115_102937", (447, 213), True)]),
 }
 
@@ -104,6 +106,13 @@ def collision_index(s, h, obs_h, r_top, half, window=None, lift_min=2.0):
     없으면 k0. 아니면 물체 중심이 장애물 입구 위 (|s| < r_top) 이고 아래 끝이 장애물보다 낮은 첫 step (물체를 lift_min cm
     넘게 든 뒤). 옆 거리 (r_top + half) 기준은 잡는 자리의 FK 수평 오차 2-3 cm 때문에 컵 옆에서 들어 올리는 것까지 '겹침'
     으로 잡으므로 쓰지 않는다."""
+    if window == "silhouette":
+        # 2026-11-16 사용자 지시 (두 과제 같은 기준, 컵 접근 쪽): 잡은 물체의 옆 가장자리 (중심 ± half) 가
+        # 테이퍼 장애물 실루엣 (반지름 r(h), 높이 obs_h) 에 처음 닿는 step. red 는 FK-camera 수평 오차를 영상으로 보정한 뒤라
+        # 잡는 자리에서 닿는 거짓 겹침이 없다.
+        r_h = CUP_BOT_R * 100 + (r_top - CUP_BOT_R * 100) * np.clip(h / obs_h, 0, 1)
+        hit = np.nonzero((h < obs_h) & (np.abs(s) - half < r_h) & (h > lift_min))[0]
+        return int(hit[0]) if len(hit) else None
     if window is not None:
         over = (h < obs_h) & (np.abs(s) < r_top + half)
         k0, k1 = max(0, window[0]), min(len(s), window[1])
@@ -161,10 +170,20 @@ def main():
             ql = d["meas_q_left"][0].astype(float)
             i0, i1 = held_window(d["cmd_g"])
             P = tips(kin, d["meas_q_right"], ql)
+            # 2026-11-16: FK 와 head camera 사이 수평 오차 (2-3 cm) 보정. 잡을 물체의 head 영상 위치를 잡는 순간의 FK TCP 에 맞추고,
+            # 같은 영상에서 잰 장애물 · bin 을 그만큼 옮긴다 (장애물-물체 상대 위치는 영상 값).
+            off = np.zeros(2)
+            if pictured and tk.get("anchor_px") is not None:
+                blk = ray_plane([tk["anchor_px"]], tz + tk["anchor_dz"], T, K, dist)[0]
+                off = P[i0, :2] - blk[:2]
+                cup = cup.copy()
+                cup[:2] = cup[:2] + off
             below = float(P[i0, 2] - tz)                 # TCP - 물체 아래 끝 (잡는 순간 물체 = 테이블)
             s = (P[:, 1] - cup[1]) * 100
             h = (P[:, 2] - P[i0, 2]) * 100
             win = (tk["hit_chunk"] * exec_steps - i0, (tk["hit_chunk"] + 1) * exec_steps - i0) if pictured else None
+            if pictured and tk.get("x_rule") == "silhouette":
+                win = "silhouette"
             hit = collision_index(s[i0:i1 + 1], h[i0:i1 + 1], tk["obs_h"] * 100, CUP_TOP_R * 100, tk["obj_half"] * 100, window=win)
             # 회피 재생 (같은 trial 의 기록 chunk)
             r = CUP_TOP_R + 0.005
@@ -186,8 +205,10 @@ def main():
                     Pp = tips(kin, rows_q, ql)
                     pol_xy.append((((Pp[:, 1] - cup[1]) * 100).tolist(), ((Pp[:, 2] - P[i0, 2]) * 100).tolist()))
             b0, b1 = bin_y_extent(img, tz + BIN_H, T, K, dist) if pictured else (None, None)
+            if b0 is not None:
+                b0, b1 = b0 + off[1], b1 + off[1]
             rows.append(dict(rollout=rdir, pictured=pictured, cup_axis_xy=cup[:2].round(4).tolist(), rim_px=list(rim_px),
-                             grasp_step=i0, release_step=i1, tcp_minus_object_bottom_m=round(below, 4),
+                             grasp_step=i0, release_step=i1, fk_camera_offset_xy_cm=(off * 100).round(2).tolist(), tcp_minus_object_bottom_m=round(below, 4),
                              policy=dict(s=s[i0:i1 + 1].tolist(), h=h[i0:i1 + 1].tolist(), hit=hit),
                              avoid=dict(s=s2[i0:j1 + 1].tolist(), h=h2[i0:j1 + 1].tolist(), hit=hit2,
                                         max_h=float(h2[i0:j1 + 1].max())),
@@ -228,8 +249,14 @@ def main():
                 k = r["policy"]["hit"]
                 ax.plot(r["policy"]["s"][k], r["policy"]["h"][k], marker="x", ms=3.2 if r["pictured"] else 2,
                         mew=0.8 if r["pictured"] else 0.5, color=figstyle.INK, zorder=6)
-        for xs, ys in pic["policy_chunks"]:
-            ax.plot(xs, ys, color=C_AG, lw=0.5, ls=(0, (1.2, 1.0)), zorder=5)
+        # 2026-11-16 사용자 지시: 정책 · 회피 궤적 사이 음영 (회피가 정책에서 벗어난 구간) 과 잡기 ● / 놓기 ▼ 표시
+        ps, ph = np.asarray(pic["policy"]["s"]), np.asarray(pic["policy"]["h"])
+        qs, qh = np.asarray(pic["avoid"]["s"]), np.asarray(pic["avoid"]["h"])
+        ax.fill(np.r_[qs, ps[::-1]], np.r_[qh, ph[::-1]], fc=C_AG, alpha=0.13, ec="none", zorder=0.5)
+        ax.plot(ps[0], ph[0], marker="o", ms=2.2, mfc=figstyle.INK, mec="none", zorder=7)
+        ax.plot(ps[-1], ph[-1], marker="v", ms=2.4, mfc=C_POL, mec="none", zorder=7)
+        ax.plot(qs[-1], qh[-1], marker="v", ms=2.4, mfc=C_AG, mec="none", zorder=7)
+        # 정책 원래 chunk 점선은 2026-11-16 사용자 지시로 뺐다 (기록 chunk = 실행 궤적이라 주황선과 겹침). 숫자는 json 에 남김.
         ax.set_xlim(*xlim)
         ax.set_ylim(*ylim)
         ax.set_xticks([-20, 0, 20])
@@ -248,9 +275,9 @@ def main():
                      "x": "base y minus obstacle-cup axis y (transport direction), cm",
                      "y": "held-object bottom height above table = TCP(FK fingertip) z - TCP z at grasp, cm",
                      "colors": {"policy (collided)": C_POL, "avoidance (AG3S + arc, offline pessimistic replay)": C_AG},
-                     "thick": "pictured trial", "thin": "other trials, same task and obstacle",
-                     "dashed": "policy original chunk rows (executed horizon) of the pictured trial",
-                     "x_marker": "pictured trial: first step in the video-observed collision chunk (red 12, cup 6) with object bottom below "
+                     "thick": "pictured trial", "thin": "other trials, same task and obstacle (none drawn: red shadow trials removed 2026-11-16)",
+                     "dashed": "not drawn (removed 2026-11-16); policy_chunks kept in json", "shade": "region between policy and avoidance paths (pictured trial)", "dot": "grasp (start of held phase)", "triangle": "release, colour = path",
+                     "x_marker": "red and cup (x_rule silhouette): first step after a 2 cm lift where the held object's side edge (centre +- half width) touches the tapered obstacle silhouette; red positions corrected for the FK-camera horizontal offset; previous rule: first step in the video-observed collision chunk (red 12, cup 6) with object bottom below "
                                  "obstacle top and |y| < cup top radius + object half width (else the chunk's first step); other trials: "
                                  "first step after a 2 cm lift with the object centre over the cup opening (|y| < 4 cm) and bottom below the top"}
     pathlib.Path(out.with_suffix(".json")).write_text(json.dumps(rec, indent=1, default=float))
