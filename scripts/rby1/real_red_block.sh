@@ -25,7 +25,7 @@
 # (closed-loop) 요청은 기다린다 — 긴 학습을 시작하기 전에 같은 pod 의 다른 세션과 일정을 맞춘다.
 set -euo pipefail
 
-# 데이터셋 profile: RBY1_PROFILE=red_block (기본, 11-14) | basket (11-15, 컵 → 바구니 12 ep)
+# 데이터셋 profile: RBY1_PROFILE=red_block (기본, 11-14) | basket (11-15, 컵 → 바구니 12 ep) | basket_left (11-19, 왼손 · 왼쪽 컵 → 바구니 60 ep)
 PROFILE="${RBY1_PROFILE:-red_block}"
 case "$PROFILE" in
   red_block)
@@ -36,6 +36,10 @@ case "$PROFILE" in
     CONFIG=pi05_rby1_real_basket_16d_lora; REPO_ID=local/rby1_basket_cup_16d_v1; TMUX_SESSION=rby1_real_basket
     EXP="${EXP:-basket_v1}"; RUN_SUFFIX=rby1real-basket-v1-sdm; EXPECT="12 2490 15"
     PROMPT_DEFAULT="Pick up the right cup and place it in the basket" ;;
+  basket_left)
+    CONFIG=pi05_rby1_real_basket_left_16d_lora; REPO_ID=local/rby1_basket_left_cup_16d_v1; TMUX_SESSION=rby1_real_basket_left
+    EXP="${EXP:-basket_left_v1}"; RUN_SUFFIX=rby1real-basket-left-v1-sdm; EXPECT="${RBY1_EXPECT:-60 0 15}"
+    PROMPT_DEFAULT="Pick up the left cup and place it in the basket" ;;
   *) echo "모르는 RBY1_PROFILE: $PROFILE" >&2; exit 2 ;;
 esac
 EST_GIB="${EST_GIB:-60}"
@@ -283,7 +287,9 @@ cmd_sweep() {
   load_run
   local base="$AG3S_RUN_DIR/checkpoints/$CONFIG/$EXP" steps="${*:-}"
   [ -n "$steps" ] || steps="$(ls -1 "$base" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tr '\n' ' ')"
-  local val="${SWEEP_VAL:-11}" tr="${SWEEP_TRAIN:-0,5,10}" fr="0.05,0.15,0.25,0.35,0.45,0.55,0.65,0.75,0.85,0.95"
+  local dval=11 dtr=0,5,10
+  [ "$PROFILE" = basket_left ] && { dval=57,58,59; dtr=0,28,56; }
+  local val="${SWEEP_VAL:-$dval}" tr="${SWEEP_TRAIN:-$dtr}" fr="0.05,0.15,0.25,0.35,0.45,0.55,0.65,0.75,0.85,0.95"
   local out="$AG3S_RUN_DIR/logs/sweep_$(date -u -d '+9 hours' +%Y%m%dT%H%M%S)"; mkdir -p "$out"
   for st in $steps; do
     echo "=== step $st"

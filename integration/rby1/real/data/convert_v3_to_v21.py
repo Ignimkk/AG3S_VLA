@@ -84,6 +84,8 @@ def main():
     ap.add_argument("--pad", type=int, default=5)
     ap.add_argument("--exclude", nargs="*", default=[])
     ap.add_argument("--no-flip-left", dest="flip_left", action="store_false", help="왼 그리퍼를 뒤집지 않는다 (기본: 뒤집음)")
+    ap.add_argument("--left-note", default="수집 원본 왼쪽은 하드웨어 규약 (0 = 열림, 1 = 닫힘). basket 은 수집 내내 왼 그리퍼가 닫혀 있었다 (원본 0.999, encoder 0.598 rad ≈ close 0.588 rad). 뒤집은 정책 값 0.001 = 닫힘.",
+                    help="manifest 의 left_gripper_note (데이터셋마다 근거를 적는다)")
     ap.add_argument("--template-info", required=True, help="어제 red_block 의 meta/info.json (feature 형식 기준)")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
@@ -158,7 +160,7 @@ def main():
             f.write(json.dumps(r) + "\n")
     json.dump({"repo_id": a.repo_id, "source": str(pathlib.Path(a.src).resolve()), "converter": "integration/rby1/real/data/convert_v3_to_v21.py",
                "pad_frames": a.pad, "move_threshold_deg": a.move_threshold_deg, "left_gripper_flipped": bool(a.flip_left),
-               "left_gripper_note": "수집 원본 왼쪽은 하드웨어 규약 (0 = 열림, 1 = 닫힘). basket 은 수집 내내 왼 그리퍼가 닫혀 있었다 (원본 0.999, encoder 0.598 rad ≈ close 0.588 rad). 뒤집은 정책 값 0.001 = 닫힘.",
+               "left_gripper_note": a.left_note,
                "excluded": a.exclude, "real_to_sim": REAL_TO_SIM, "sim_names": SIM_NAMES, "cameras": CAMS,
                "video": "AV1 libsvtav1 crf 30 g 2 yuv420p (원본 AV1 를 decode 해 자른 뒤 다시 인코딩)", "episodes": man_eps},
               open(tmp / "conversion_manifest.json", "w"), indent=1, ensure_ascii=False)

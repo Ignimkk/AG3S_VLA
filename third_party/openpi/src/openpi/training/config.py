@@ -1309,6 +1309,69 @@ _CONFIGS = [
         keep_period=500,
         wandb_enabled=False,
     ),
+    TrainConfig(
+        # Real RB-Y1 (Model A v1.2) master-arm teleop, 2026-11-19: LEFT hand picks the left cup and places it in the basket
+        # (60 episodes, one layout 20261119_094900_L01, right arm idle at ready, right gripper fixed open). Converted by
+        # integration/rby1/real/data/convert_v3_to_v21.py --no-flip-left: the left gripper in this collection is already in the
+        # policy convention (1 = open; checked on the left wrist video, ep010: 1.0 while approaching, 0.03 holding the cup).
+        # Episodes 57..59 (last three) are held out for the overfitting check (sweep), 0..56 train (contiguous, see below).
+        # ~12k train frames, ~380 steps/epoch at batch 32: 12,000 steps ~ 31 epochs (basket_v1 had 34 without overfitting).
+        name="pi05_rby1_real_basket_left_16d_lora",
+        model=pi0_config.Pi0Config(
+            pi05=True,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ),
+        data=LeRobotAlohaDataConfig(
+            repo_id="local/rby1_basket_left_cup_16d_v1",
+            adapt_to_pi=False,
+            arm_joint_dim=7,
+            use_delta_joint_actions=True,
+            repack_transforms=_transforms.Group(
+                inputs=[
+                    _transforms.RepackTransform(
+                        {
+                            "images": {
+                                "cam_high": "observation.images.cam_high",
+                                "cam_left_wrist": "observation.images.cam_left_wrist",
+                                "cam_right_wrist": "observation.images.cam_right_wrist",
+                            },
+                            "state": "observation.state",
+                            "actions": "action",
+                            "prompt": "prompt",
+                        }
+                    )
+                ]
+            ),
+            base_config=DataConfig(
+                prompt_from_task=True,
+                # Episodes 57..59 held out; the train list must stay contiguous from 0 (lerobot 0.1.0 episode_data_index).
+                episodes=tuple(range(57)),
+            ),
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader(
+            "gs://openpi-assets/checkpoints/pi05_base/params"
+        ),
+        freeze_filter=pi0_config.Pi0Config(
+            pi05=True,
+            paligemma_variant="gemma_2b_lora",
+            action_expert_variant="gemma_300m_lora",
+        ).get_freeze_filter(),
+        ema_decay=None,
+        lr_schedule=_optimizer.CosineDecaySchedule(
+            warmup_steps=500,
+            peak_lr=5e-5,
+            decay_steps=12_000,
+            decay_lr=5e-6,
+        ),
+        num_train_steps=12_000,
+        batch_size=32,
+        log_interval=100,
+        save_interval=2_000,
+        # keep every 2,000-step checkpoint (~9 GB each, 6 kept).
+        keep_period=2_000,
+        wandb_enabled=False,
+    ),
     # RoboArena & PolaRiS configs.
     *roboarena_config.get_roboarena_configs(),
     *polaris_config.get_polaris_configs(),
