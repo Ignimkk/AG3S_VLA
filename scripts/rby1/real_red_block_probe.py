@@ -40,7 +40,10 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=15, help="비교할 chunk 앞부분 길이 (15 = 1 s)")
     ap.add_argument("--fracs", default="0.1,0.4,0.7", help="episode 안에서 볼 위치 (0-1, 쉼표)")
     ap.add_argument("--json-out", default="")
+    ap.add_argument("--arm", choices=("right", "left"), default="right",
+                    help="움직이는 팔 (basket_left 는 left): active_* 는 이 팔 7 관절 + 그리퍼, idle_* 는 반대쪽 8 차원")
     a = ap.parse_args()
+    act, grip, idle = (slice(8, 15), 15, slice(0, 8)) if a.arm == "right" else (slice(0, 7), 7, slice(8, 16))
 
     from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
 
@@ -80,11 +83,16 @@ def main() -> None:
                 "right_arm_max_rad": float(err[:, 8:15].max()),
                 "right_gripper_mae": float(err[:, 15].mean()),
                 "left_0_7_max_dev_from_state": float(np.abs(pred[:, :8] - obs["state"][:8]).max()),
+                "arm": a.arm,
+                "active_arm_mae_rad": float(err[:, act].mean()),
+                "active_arm_max_rad": float(err[:, act].max()),
+                "active_gripper_mae": float(err[:, grip].mean()),
+                "idle_max_dev_from_state": float(np.abs(pred[:, idle] - obs["state"][idle]).max()),
             })
             r = rows[-1]
-            print(f"ep {ep:2d} f {r['frame']:3d}: chunk {tuple(pred.shape)}  R-arm MAE {r['right_arm_mae_rad']:.3f} "
-                  f"(max {r['right_arm_max_rad']:.3f}) rad  R-grip MAE {r['right_gripper_mae']:.3f}  "
-                  f"left idx0-7 max dev {r['left_0_7_max_dev_from_state']:.4f}  {dt:.0f} ms")
+            print(f"ep {ep:2d} f {r['frame']:3d}: chunk {tuple(pred.shape)}  {a.arm[0].upper()}-arm MAE {r['active_arm_mae_rad']:.3f} "
+                  f"(max {r['active_arm_max_rad']:.3f}) rad  grip MAE {r['active_gripper_mae']:.3f}  "
+                  f"idle max dev {r['idle_max_dev_from_state']:.4f}  {dt:.0f} ms")
     lat_a = np.asarray(lat)
     summary = {
         "n": len(rows),
@@ -93,6 +101,10 @@ def main() -> None:
         "right_arm_mae_rad_mean": float(np.mean([r["right_arm_mae_rad"] for r in rows])),
         "right_gripper_mae_mean": float(np.mean([r["right_gripper_mae"] for r in rows])),
         "left_0_7_max_dev": float(np.max([r["left_0_7_max_dev_from_state"] for r in rows])),
+        "arm": a.arm,
+        "active_arm_mae_rad_mean": float(np.mean([r["active_arm_mae_rad"] for r in rows])),
+        "active_gripper_mae_mean": float(np.mean([r["active_gripper_mae"] for r in rows])),
+        "idle_max_dev": float(np.max([r["idle_max_dev_from_state"] for r in rows])),
     }
     print("SUMMARY", json.dumps(summary))
     if a.json_out:
