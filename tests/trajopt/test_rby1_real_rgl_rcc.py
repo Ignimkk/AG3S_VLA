@@ -95,3 +95,69 @@ def test_cli_refusals(monkeypatch, capsys, extra, msg):
         serve_safe.main()
     assert e.value.code == 2
     assert msg in capsys.readouterr().err
+
+
+# --- RBY1-REAL RCV (2026-11-20) — `--real-carry-attach`: the palm column from the measured gripper alone -----------------
+# Evidence: basket_left bottle injection replay (H6B, outputs/2026-11-20_rby1_real_basket_left_ag3s sec. 11): the carried
+# cup hit the bottle in 12/12 first threats -- latch HELD on 176/428 carry requests, HELD spheres from a cup fragment.
+RCV = {"radius_m": 0.035, "closed_max": 0.3, "open_min": 0.5, "floor_gap_m": 0.005, "max_len_m": 0.15}
+
+
+def _rcv_frames(sp, openings):
+    _, q_close, _ = _poses(sp)
+    cmd = [1.0 if o >= 0.5 else 0.0 for o in openings]
+    return _run(sp, [(q_close, _fb(k + 1, [c] * 8, o)) for k, (c, o) in enumerate(zip(cmd, openings))])
+
+
+def test_rcv_attaches_a_palm_column_when_the_real_gripper_closes_and_detaches_on_open():
+    from AG3S.ag3s.robot_models.held_object import HELD_ROLE, held_spheres_of
+
+    sp = _sp()
+    sp.real_carry = dict(RCV)
+    recs = _rcv_frames(sp, [1.0, 0.03, 0.03, 1.0])
+    rc = [r["real_carry"] for r in recs]
+    assert [x["action"] for x in rc] == [None, "attach", None, "detach_opened"]
+    assert 3 <= rc[1]["n_spheres"] <= 4 and rc[1]["support_z_m"] is None     # no constraint set yet -> max_len column
+    # never more spheres than the constraint keeps (H6C 18:52: 7 spheres -> 3 dropped -> geometry_incomplete on every request)
+    assert rc[1]["n_spheres"] <= sp.ag3s.config.constraint.max_attached_primitives
+    # the column was attached while the latch itself never attached (no manipulated object at all)
+    assert not any(r["attach"] for r in recs)
+    _rcv_frames(sp, [1.0, 0.03])
+    att = sp.ag3s.attached
+    assert att is not None and att.label == "real_carry" and att.parent_link == "ee_left"
+    assert all(p.semantic_role == HELD_ROLE for p in att.primitives)
+    sph = held_spheres_of(att)
+    assert sph and all(abs(r - 0.035) < 1e-9 for _, r in sph)
+
+
+def test_rcv_needs_an_open_gripper_first_and_a_real_closure():
+    sp = _sp()
+    sp.real_carry = dict(RCV)
+    rc = [r["real_carry"] for r in _rcv_frames(sp, [0.03, 0.03])]       # closed from the start: never seen open
+    assert all(x["action"] is None for x in rc) and sp.ag3s.attached is None
+    sp = _sp()
+    sp.real_carry = dict(RCV)
+    rc = [r["real_carry"] for r in _rcv_frames(sp, [1.0, 0.45])]        # still closing (0.45 >= closed_max)
+    assert rc[1]["action"] is None and sp.ag3s.attached is None
+
+
+def test_rcv_off_leaves_the_record_as_before():
+    recs = _rcv_frames(_sp(), [1.0, 0.03, 0.03])
+    assert all("real_carry" not in r for r in recs)
+
+
+def test_rcv_cli():
+    from AG3S.trajopt import serve_safe
+
+    for extra, msg in ((["--robot", "panda", "--real-carry-attach"], "--real-carry-attach"),
+                       (["--real-carry-radius-mm", "30"], "--real-carry-radius-mm")):
+        import io, contextlib
+        old = sys.argv
+        sys.argv = ["serve_safe", *BASE_ARGV, *extra]
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err), pytest.raises(SystemExit) as e:
+                serve_safe.main()
+        finally:
+            sys.argv = old
+        assert e.value.code == 2 and msg in err.getvalue()

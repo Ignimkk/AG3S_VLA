@@ -3342,6 +3342,14 @@ def build_parser() -> argparse.ArgumentParser:
                          "LATCHED) 에는 물체가 손을 따라 움직이지 않으므로 관측 reach 를 쓴다. 기존 flag 는 CLOSING 기록이 없으면 "
                          "관측 frame 부터 옮겨, 접근 동작 전체가 들고 옮긴 것으로 계산됐다 (basket_left ep036: 관측 50 mm -> 168 mm)")
     # RBY1-REAL RGL / RCC — end
+    ap.add_argument("--real-carry-attach", action="store_true",
+                    help="RBY1-REAL RCV (실물 RB-Y1 만, 기본 off): 실물 그리퍼가 닫히면 (측정 개도 < 0.3, 닫힘 명령, 이번 시도에서 "
+                         "한 번 열렸던 뒤) 손바닥에 알려진 부피를 붙인다 — 손가락 중심에서 받침면까지 세운 구 기둥 "
+                         "(--real-carry-radius-mm). 증거 latch · 관측 기하를 기다리지 않는다. 다시 열리면 뗀다. 근거: basket_left "
+                         "병 주입 replay (H6B) 에서 든 컵이 첫 위협 12/12 를 그대로 박았다 — latch HELD 는 나르는 요청의 41 %%, "
+                         "HELD 구는 컵 조각 (6.5 cm 어긋남) 이라 컵 아래쪽을 덮지 않았다")
+    ap.add_argument("--real-carry-radius-mm", type=float, default=None, metavar="MM",
+                    help="RCV 기둥 구 반지름 (기본 35: admissibility 는 폭 <= 그리퍼 최대 개도 71.5 mm). --real-carry-attach 와 함께만")
     ap.add_argument("--constraint-sphere-trim", nargs="+", default=None, metavar="LINK=Z",
                     help="RBY1-REAL (기본 off): 제약 모델에서 LINK 의 구 중 link frame 아래면 (z_c - r) 이 Z (m) 보다 낮은 것을 뺀다. "
                          "실물 오른손가락이 MJCF 보다 약 21 mm 짧다: ee_finger_r1=-0.0402 ee_finger_r2=-0.0402. --robot rby1 만")
@@ -4377,6 +4385,7 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
                               ("--latch-revoke-chunks", getattr(args, "latch_revoke_chunks", None) is not None),
                               ("--real-gripper-latch", bool(getattr(args, "real_gripper_latch", False))),
                               ("--latch-carry-closing-only", bool(getattr(args, "latch_carry_closing_only", False))),
+                              ("--real-carry-attach", bool(getattr(args, "real_carry_attach", False))),
                               ("--real-hand-trail-carve", bool(getattr(args, "real_hand_trail_carve", False)))) if on_]
     rht_values = [f for f in ("real_hand_trail_history", "real_hand_trail_current_mm", "real_hand_trail_grow_mm",
                               "real_hand_trail_support_mm") if getattr(args, f, None) is not None]
@@ -4842,6 +4851,8 @@ def reject_bad_flag_combinations(ap: argparse.ArgumentParser, args, *, seed_map_
     if getattr(args, "latch_reach_kept_unseen", False) and not getattr(args, "latch_reach_hand_relative", False):
         ap.error("--latch-reach-kept-unseen 는 --latch-reach-hand-relative 의 손 기준 reach 에만 작용합니다 — "
                  "함께 주십시오")   # IFG-HSR
+    if getattr(args, "real_carry_radius_mm", None) is not None and not getattr(args, "real_carry_attach", False):
+        ap.error("--real-carry-radius-mm 는 --real-carry-attach 의 값입니다 — 함께 주십시오")   # RBY1-REAL RCV
     if getattr(args, "latch_carry_closing_only", False) and not getattr(args, "latch_carry_from_closing", False):
         ap.error("--latch-carry-closing-only 는 --latch-carry-from-closing 의 동작을 좁힙니다 — 함께 주십시오")   # RBY1-REAL RCC
     if getattr(args, "latch_carry_from_closing", False) and not getattr(args, "latch_reach_hand_relative", False):
@@ -6251,6 +6262,9 @@ def main() -> None:
         apply_grasp_contact_flags(served, args)
         if getattr(args, "latch_carry_closing_only", False):   # RBY1-REAL RCC (default off: attribute stays False)
             served.latch_carry_closing_only = True
+        if getattr(args, "real_carry_attach", False):   # RBY1-REAL RCV (default off: attribute stays None)
+            served.real_carry = {"radius_m": float(args.real_carry_radius_mm or 35.0) / 1000.0, "closed_max": 0.3,
+                                 "open_min": 0.5, "floor_gap_m": 0.005, "max_len_m": 0.15}
         announce_subtask_from_latch(args)   # T92
         announce_subtask_from_phase_machine(args)   # T91c
         # **어느 모드로 떠 있는지 시작할 때 크게 말한다.** legacy backend 경고와 같은 이유다 —
