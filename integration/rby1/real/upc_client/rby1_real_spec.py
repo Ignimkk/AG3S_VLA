@@ -89,6 +89,33 @@ def split_action(a16: np.ndarray) -> tuple[np.ndarray, float]:
     return a16[ACTIVE_ARM].astype(np.float64), float(np.clip(a16[ACTIVE_GRIPPER], 0.0, 1.0))
 
 
+
+class GripperLatch:
+    """그리퍼 이진화 (2026-11-21, client `--gripper-latch`, 기본 off). 값은 이 client 의 그리퍼 규약 (0 닫힘, 1 열림).
+
+    정책이 한 번 `close_below` 아래로 닫으라고 하면, `open_above` 넘게 열라고 할 때까지 0 (완전 닫힘) 을 보낸다.
+    그 사이 정책의 0.1-0.45 같은 '덜 닫힘' 명령은 버린다. 열린 상태에서는 정책 값을 그대로 보낸다.
+    근거: 11-20 실물 basket_left 31 회 (`outputs/2026-11-21_rby1_real_basket_left_live_analysis`).
+    - 성공 run 은 쥔 동안 명령이 0.00-0.04 였다.
+    - 실패 run 은 0.1-0.45 가 이어졌다 (명령 > 0.1 비율 0.14-1.00). 그리퍼가 0.02-0.08 까지 닫혔다가 들 때
+      0.13-0.28 로 벌어지며 컵이 빠졌다.
+    """
+
+    def __init__(self, close_below: float = 0.5, open_above: float = 0.6):
+        if not 0.0 < close_below <= open_above < 1.0:
+            raise ValueError(f"need 0 < close_below <= open_above < 1, got {close_below}, {open_above}")
+        self.close_below, self.open_above = float(close_below), float(open_above)
+        self.closed = False
+
+    def __call__(self, g: float) -> float:
+        g = float(g)
+        if not self.closed and g < self.close_below:
+            self.closed = True
+        elif self.closed and g > self.open_above:
+            self.closed = False
+        return 0.0 if self.closed else g
+
+
 # ---- 과제별 설정 (profile) ----------------------------------------------------------------------
 # use_profile(name) 이 위의 전역값을 바꾼다. pi05_client.py --profile 로 고른다.
 #   red_block (11-14): 위의 값 그대로.

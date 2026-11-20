@@ -210,7 +210,7 @@ def run(args: argparse.Namespace) -> int:
 
     out_dir = pathlib.Path(args.record_dir) / time.strftime("%Y%m%d_%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
-    rec = {"t": [], "q": [], "g": [], "cmd_q": [], "cmd_g": [], "clipped": [], "infer_ms": [], "chunk_first": [],
+    rec = {"t": [], "q": [], "g": [], "cmd_q": [], "cmd_g": [], "cmd_g_policy": [], "clipped": [], "infer_ms": [], "chunk_first": [],
            "meas_q_right": [], "meas_q_left": [], "meas_grip_raw": []}
     ag3s_rec = {"chunks_ag3s": [], "chunks_ref": [], "safe": [], "exec_mode": [], "raw_bytes": [], "raw_ms": [],
                 "reasons": [], "server_timing": []}
@@ -229,6 +229,9 @@ def run(args: argparse.Namespace) -> int:
             log.warning("video 기록 끔: %r", e)
     stop_reason = "max_seconds"
     t_closed = t_reopened = None
+    grip_latch = spec.GripperLatch(args.gripper_close_below, args.gripper_open_above) if args.gripper_latch else None
+    if grip_latch is not None:
+        log.info("그리퍼 이진화 켬: 명령 < %.2f 이면 %.2f 넘게 열 때까지 0 (완전 닫힘)", grip_latch.close_below, grip_latch.open_above)
 
     client = websocket_client_policy.WebsocketClientPolicy(host=args.host, port=args.port)
     log.info("server metadata: %s", client.get_server_metadata())
@@ -321,6 +324,12 @@ def run(args: argparse.Namespace) -> int:
             for k in range(min(args.exec_steps, spec.ACTION_HORIZON)):
                 tick = time.monotonic()
                 tq, tg = spec.split_action(chunk[k])
+                tg_policy = tg
+                if grip_latch is not None:
+                    was = grip_latch.closed
+                    tg = grip_latch(tg)
+                    if grip_latch.closed != was:
+                        log.info("그리퍼 이진화: %s (정책 %.3f)", "닫힘 유지 시작" if grip_latch.closed else "열림", tg_policy)
                 if robot.joint_limits is not None:
                     tq = np.clip(tq, robot.joint_limits[0], robot.joint_limits[1])
                 step = np.clip(tq - ref, -args.max_step_rad, args.max_step_rad)
@@ -335,7 +344,7 @@ def run(args: argparse.Namespace) -> int:
                 meas = robot.read_measured() if hasattr(robot, "read_measured") else None
                 now = time.monotonic() - t_start
                 for key, val in (("t", now), ("q", qm), ("g", gm), ("cmd_q", tq),
-                                 ("cmd_g", tg), ("clipped", clipped), ("infer_ms", infer_ms if k == 0 else np.nan),
+                                 ("cmd_g", tg), ("cmd_g_policy", tg_policy), ("clipped", clipped), ("infer_ms", infer_ms if k == 0 else np.nan),
                                  ("chunk_first", k == 0),
                                  ("meas_q_right", np.full(7, np.nan) if meas is None else meas["q_right"]),
                                  ("meas_q_left", np.full(7, np.nan) if meas is None else meas["q_left"]),
@@ -426,6 +435,11 @@ def main() -> None:
     ap.add_argument("--left-serial", default="215222079577", help="rby1-lerobot: left 손목 D435i")
     ap.add_argument("--right-serial", default="045322074647", help="rby1-lerobot: right 손목 D435i")
     ap.add_argument("--record-dir", default="rollouts")
+    ap.add_argument("--gripper-latch", action="store_true",
+                    help="그리퍼 이진화 (기본 off): 정책이 --gripper-close-below 아래로 닫으면 --gripper-open-above 넘게 열 때까지 "
+                         "0 (완전 닫힘) 을 보낸다. 11-20 실물 실패의 공통 원인 = 쥔 동안 0.1-0.45 덜 닫힘 명령")
+    ap.add_argument("--gripper-close-below", type=float, default=0.5)
+    ap.add_argument("--gripper-open-above", type=float, default=0.6)
     ap.add_argument("--ag3s", choices=("off", "shadow", "on"), default="off",
                     help="off: 지금과 같음 / shadow: 원본 관측을 보내 AG3S 판정만 기록, 정책 원본 실행 / on: AG3S action 실행")
     ap.add_argument("--ag3s-max-holds", type=int, default=5, help="on: safe=False 연속 이 횟수면 정지")
