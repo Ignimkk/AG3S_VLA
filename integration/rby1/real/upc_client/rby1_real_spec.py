@@ -95,10 +95,9 @@ class GripperLatch:
 
     정책이 한 번 `close_below` 아래로 닫으라고 하면, `open_above` 넘게 열라고 할 때까지 0 (완전 닫힘) 을 보낸다.
     그 사이 정책의 0.1-0.45 같은 '덜 닫힘' 명령은 버린다. 열린 상태에서는 정책 값을 그대로 보낸다.
-    근거: 11-20 실물 basket_left 31 회 (`outputs/2026-11-21_rby1_real_basket_left_live_analysis`).
-    - 성공 run 은 쥔 동안 명령이 0.00-0.04 였다.
-    - 실패 run 은 0.1-0.45 가 이어졌다 (명령 > 0.1 비율 0.14-1.00). 그리퍼가 0.02-0.08 까지 닫혔다가 들 때
-      0.13-0.28 로 벌어지며 컵이 빠졌다.
+    근거: 11-20 실물 basket_left 31 회 (`outputs/2026-11-21_rby1_real_basket_left_live_analysis` §4).
+    - 컵을 쥔 채 덜 닫힘 명령 (0.15-0.34) 으로 벌어져 실패한 것은 1-2 회뿐이다.
+    - 실패의 주원인은 빈손 닫힘 (7 회) 과 다시 열기 (4 회) 다. 이 둘은 이진화로 고쳐지지 않는다. 그래서 기본 off 다.
     """
 
     def __init__(self, close_below: float = 0.5, open_above: float = 0.6):
