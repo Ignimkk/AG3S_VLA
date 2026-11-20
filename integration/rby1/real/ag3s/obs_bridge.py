@@ -114,6 +114,9 @@ class HeadStereo:
     inv_w: np.ndarray                # (Ht*Wt,) 1 / (R1 r_t)_z
     ur: np.ndarray                   # (Ht*Wt,) rectified 화소 좌표 (Q 에 넣는다)
     vr: np.ndarray
+    # 2026-11-20 HSD (basket_left replay): 오른쪽 기준 SGBM 을 한 번 더 돌려 좌우 시차가 1 px 넘게 다르면 버린다.
+    # 무늬 없는 흰 손목 · 검은 카메라 막대에서 SGBM 이 작은 시차를 골라 손 뒤 16-34 cm 공중에 점이 생긴다 (README §7). 기본 off.
+    lr_check: bool = False
 
 
 @dataclasses.dataclass
@@ -163,15 +166,16 @@ def crop_depth(z: np.ndarray, K: np.ndarray, T_base_cam: np.ndarray, box) -> tup
     return z, float(out.mean())
 
 
-def _sgbm(scale: float):
+def _sgbm(scale: float, uniqueness: int = 10):
     nd = int(max(16, round(192 * scale / 16) * 16))
     bs = 5
     return cv2.StereoSGBM_create(minDisparity=0, numDisparities=nd, blockSize=bs, P1=8 * bs * bs, P2=32 * bs * bs,
-                                 disp12MaxDiff=1, uniquenessRatio=10, speckleWindowSize=int(100 * scale * scale) or 25,
+                                 disp12MaxDiff=1, uniquenessRatio=int(uniqueness), speckleWindowSize=int(100 * scale * scale) or 25,
                                  speckleRange=2, mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
 
 
-def build_head_stereo(conf: str, K_tgt: np.ndarray, tgt_hw: tuple[int, int], scale: float = 1.0) -> HeadStereo:
+def build_head_stereo(conf: str, K_tgt: np.ndarray, tgt_hw: tuple[int, int], scale: float = 1.0, *,
+                      uniqueness: int = 10, lr_check: bool = False) -> HeadStereo:
     """`calib/head_stereo_hand.stereo_setup(conf, sign=-1.0)` 과 같은 규약 (11-14 확인: T = -(baseline, TY, TZ)),
     rectified 크기만 `scale` 배 (`stereoRectify(newImageSize=)`)."""
     c = configparser.ConfigParser()
@@ -202,8 +206,9 @@ def build_head_stereo(conf: str, K_tgt: np.ndarray, tgt_hw: tuple[int, int], sca
     ui, vi = np.rint(ur).astype(np.int64), np.rint(vr).astype(np.int64)
     inside = (w > 0) & (ui >= 0) & (ui < size[0]) & (vi >= 0) & (vi < size[1])
     idx = np.where(inside, vi * size[0] + ui, -1)
-    return HeadStereo(scale=scale, size=size, mL=mL, mR=mR, R1=R1, P1=P1, Q=Q, sgbm=_sgbm(scale), tgt_hw=tgt_hw,
-                      idx=idx, inv_w=1.0 / np.where(w > 0, w, 1.0), ur=ui.astype(np.float64), vr=vi.astype(np.float64))
+    return HeadStereo(scale=scale, size=size, mL=mL, mR=mR, R1=R1, P1=P1, Q=Q, sgbm=_sgbm(scale, uniqueness), tgt_hw=tgt_hw,
+                      idx=idx, inv_w=1.0 / np.where(w > 0, w, 1.0), ur=ui.astype(np.float64), vr=vi.astype(np.float64),
+                      lr_check=bool(lr_check))
 
 
 def find_conf(conf: Optional[str] = None) -> str:
@@ -217,7 +222,8 @@ def find_conf(conf: Optional[str] = None) -> str:
 
 def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optional[str] = None, *,
                 letterbox: bool = True, sgbm_scale: float = 1.0, urdf: str | pathlib.Path = DEFAULT_URDF,
-                drop_head_if_moved: bool = True, crop_box="default") -> BridgeConfig:
+                drop_head_if_moved: bool = True, crop_box="default", sgbm_uniqueness: int = 10,
+                head_lr_check: bool = False) -> BridgeConfig:
     import handeye_check as hc
     from AG3S.ag3s.robot_models.urdf_sphere_chain import DEFAULT_RBY1_JOINTS
 
@@ -230,7 +236,7 @@ def load_config(calib_path: str | pathlib.Path = DEFAULT_CALIB, conf_path: Optio
     pad = LB_PAD if letterbox else 0
     K_head = letterbox_K(K_crop, pad)
     tgt_hw = (SRC_H + 2 * pad, SRC_W)
-    head = build_head_stereo(conf, K_head, tgt_hw, scale=sgbm_scale)
+    head = build_head_stereo(conf, K_head, tgt_hw, scale=sgbm_scale, uniqueness=sgbm_uniqueness, lr_check=head_lr_check)
     K_wrist = {s: letterbox_K(np.array(C["wrist_intrinsics"][s]["K"]), pad) for s in ("left", "right")}
     for s in ("left", "right"):
         if np.abs(C["wrist_intrinsics"][s]["dist"]).max() > 0:
@@ -277,10 +283,23 @@ def head_pose_dev_deg(j24: np.ndarray) -> float:
     return float(max(np.abs(j[2:8] - TORSO_FIXED_DEG).max(), np.abs(j[22:24] - HEAD_FIXED_DEG).max()))
 
 
+def lr_consistent(Lr: np.ndarray, Rr: np.ndarray, disp: np.ndarray, H: HeadStereo, tol_px: float = 1.0) -> np.ndarray:
+    """왼쪽 disparity 중 오른쪽 기준 disparity (좌우 뒤집어 같은 SGBM) 와 `tol_px` 넘게 다른 화소를 -1 로."""
+    dR = cv2.flip(H.sgbm.compute(cv2.flip(Rr, 1), cv2.flip(Lr, 1)).astype(np.float32) / 16.0, 1)
+    h, w = disp.shape
+    ur = np.arange(w)[None, :] - np.rint(np.maximum(disp, 0.0)).astype(np.int64)
+    ok = (ur >= 0) & (disp > 0)
+    dr = np.where(ok, dR[np.arange(h)[:, None], np.clip(ur, 0, w - 1)], -1.0)
+    out = disp.copy()
+    out[~ok | (np.abs(disp - dr) > tol_px)] = -1.0
+    return out
+
+
 def head_disparity(L: np.ndarray, R: np.ndarray, H: HeadStereo) -> np.ndarray:  # 분석용
     Lr = cv2.remap(L, *H.mL, cv2.INTER_LINEAR)
     Rr = cv2.remap(R, *H.mR, cv2.INTER_LINEAR)
-    return H.sgbm.compute(Lr, Rr).astype(np.float32) / 16.0
+    disp = H.sgbm.compute(Lr, Rr).astype(np.float32) / 16.0
+    return lr_consistent(Lr, Rr, disp, H) if H.lr_check else disp
 
 
 def head_depth_from_disparity(disp: np.ndarray, H: HeadStereo, z_range=(0.2, 2.5)) -> np.ndarray:
@@ -368,6 +387,8 @@ def raw_to_ag3s(raw: dict, cfg: BridgeConfig, *, seq: int = 0, reset: bool = Fal
         tm["rectify_ms"] = (time.perf_counter() - t) * 1e3
         t = time.perf_counter()
         disp = H.sgbm.compute(Lr, Rr).astype(np.float32) / 16.0
+        if H.lr_check:
+            disp = lr_consistent(Lr, Rr, disp, H)
         tm["sgbm_ms"] = (time.perf_counter() - t) * 1e3
         t = time.perf_counter()
         depth[CAM_HEAD] = head_depth_from_disparity(disp, H, cfg.z_range)

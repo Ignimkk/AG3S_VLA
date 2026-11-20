@@ -293,6 +293,11 @@ def main():
     ap.add_argument("--hand", default=str(ROOT / "integration/rby1/real/calib/results/hand_capsules_v6.json"))  # 2026-11-19: calib v6 짝
     ap.add_argument("--sgbm-scale", type=float, default=0.5,
                     help="SGBM rectified 해상도 배율. 0.5 (기본): 요청당 약 50 ms; 1.0: 약 155 ms (bridge_check README)")
+    ap.add_argument("--sgbm-uniqueness", type=int, default=10,
+                    help="SGBM uniquenessRatio (기본 10). 2026-11-20 basket_left replay 후보 20")
+    ap.add_argument("--head-lr-check", action="store_true",
+                    help="head 좌우 시차 일관성 검사 (오른쪽 기준 SGBM 한 번 더, 0.5 배율에서 약 +12 ms): 무늬 없는 손목 · "
+                         "카메라 막대의 공중 점을 지운다 (outputs/2026-11-20_rby1_real_basket_left_ag3s §10). 기본 off")
     ap.add_argument("--no-letterbox", action="store_true",
                     help="depth 를 640x480 그대로 (정책 영상이 resize_with_pad 가 아닐 때만)")
     ap.add_argument("--keep-head-if-moved", action="store_true",
@@ -320,7 +325,8 @@ def main():
 
     cfg = ob.load_config(a.calib, a.conf, letterbox=not a.no_letterbox, sgbm_scale=a.sgbm_scale,
                          crop_box=(None if a.crop_box == ['none'] else 'default' if a.crop_box is None else ((float(a.crop_box[0]), float(a.crop_box[1]), float(a.crop_box[2])), (float(a.crop_box[3]), float(a.crop_box[4]), float(a.crop_box[5])))),
-                         drop_head_if_moved=not a.keep_head_if_moved)
+                         drop_head_if_moved=not a.keep_head_if_moved, sgbm_uniqueness=a.sgbm_uniqueness,
+                         head_lr_check=a.head_lr_check)
     log_dir = pathlib.Path(a.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     up = websocket_client_policy.WebsocketClientPolicy(host=a.upstream_host, port=a.upstream_port)
@@ -328,8 +334,8 @@ def main():
                        on_error=a.on_error, save_first=not a.no_check_image, hand=json.load(open(a.hand)),
                        save_all=not a.no_save_all, accept_mm=a.accept_refined_max_mm,
                        arc_box=a.arc_box)
-    log.info("ag3s bridge 0.0.0.0:%d -> %s:%d | sgbm scale %.2f | letterbox %s | calib %s | conf %s | log %s",
-             a.port, a.upstream_host, a.upstream_port, a.sgbm_scale, cfg.letterbox, cfg.calib_path, cfg.conf_path, log_dir)
+    log.info("ag3s bridge 0.0.0.0:%d -> %s:%d | sgbm scale %.2f uniq %d lr %s | letterbox %s | calib %s | conf %s | log %s",
+             a.port, a.upstream_host, a.upstream_port, a.sgbm_scale, a.sgbm_uniqueness, a.head_lr_check, cfg.letterbox, cfg.calib_path, cfg.conf_path, log_dir)
     websocket_policy_server.WebsocketPolicyServer(policy=pol, host="0.0.0.0", port=a.port, metadata=pol.metadata).serve_forever()
 
 

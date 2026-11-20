@@ -68,6 +68,8 @@ def main():
     ap.add_argument("--calib", default=str(ob.DEFAULT_CALIB))
     ap.add_argument("--conf", default=None)
     ap.add_argument("--sgbm-scale", type=float, default=0.5)
+    ap.add_argument("--sgbm-uniqueness", type=int, default=10, help="SGBM uniquenessRatio (bridge 와 같게; 기본 10)")
+    ap.add_argument("--head-lr-check", action="store_true", help="head 좌우 시차 일관성 검사 (bridge 와 같게; 기본 off)")
     ap.add_argument("--hand", default=str(bp.ROOT / "integration/rby1/real/calib/results/hand_capsules_v6.json"))  # 2026-11-19: calib v6 짝
     ap.add_argument("--manipulators", nargs="*", default=["right"],
                     help="ag3s/active_manipulators (대상에 닿아도 되는 손). 2026-11-20: basket_left (왼손) 재생은 left")
@@ -78,7 +80,8 @@ def main():
     eps = episodes(a.episode)
     log_dir = pathlib.Path(a.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
-    cfg = ob.load_config(a.calib, a.conf, letterbox=True, sgbm_scale=a.sgbm_scale, crop_box="default", drop_head_if_moved=True)
+    cfg = ob.load_config(a.calib, a.conf, letterbox=True, sgbm_scale=a.sgbm_scale, crop_box="default", drop_head_if_moved=True,
+                         sgbm_uniqueness=a.sgbm_uniqueness, head_lr_check=a.head_lr_check)
     up = websocket_client_policy.WebsocketClientPolicy(host=a.upstream_host, port=a.upstream_port)
     pol = bp.BridgePolicy(up, cfg, log_dir, gap_s=1e9, phase="approach", manipulators=tuple(a.manipulators), on_error="raise",
                           save_first=False, hand=json.load(open(a.hand)), save_all=False)
