@@ -182,7 +182,10 @@ def run(args: argparse.Namespace) -> int:
                  spec.PROFILE, spec.PROMPT, np.round(np.degrees(spec.RIGHT_ARM_HOLD_RAD), 1).tolist(), spec.RIGHT_GRIPPER_HOLD,
                  np.round(np.degrees(spec.ACTIVE_START_RAD), 1).tolist())
         if args.ag3s != "off":
-            raise SystemExit("왼손 profile 은 아직 --ag3s 를 지원하지 않는다 (SDM bridge · 손 모델이 오른손 기준)")
+            # 2026-11-20: SDM bridge 는 `--manipulators left` (+ `--head-lr-check`), 서버는 RBY1_PROFILE=basket_left 로 띄운다.
+            # raw/* (head 좌우 · 양 손목 depth · joints24 · gripper_raw) 는 손과 무관하다. 손 모델 v6 은 좌우 모두 있다.
+            log.warning("AG3S %s · 왼손: SDM bridge 가 --manipulators left 로 떠 있어야 한다 (오른손 기본이면 잡을 컵이 장애물)",
+                        args.ag3s)
         if args.robot == "rby1":
             raise SystemExit("왼손 profile 은 --robot rby1-lerobot 또는 fake 만 (Rby1RightArm 은 오른팔 전용)")
     if args.robot == "fake":

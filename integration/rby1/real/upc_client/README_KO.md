@@ -68,11 +68,21 @@ python pi05_client.py --host <노트북 IP> --robot rby1-lerobot --dry-run --max
   - 오른팔은 준비 자세에 두고, 오른 그리퍼는 열림 (1.0) 으로 둔다.
   - 시작 자세는 데이터 60 ep 첫 frame 평균이다 (준비 자세와 최대 8.6° 차이 → `move_to_start` 가 옮긴다).
 - 왼 그리퍼 값은 수집 원본과 같은 규약이다 (1 = 열림). 그래서 뒤집지 않고 보낸다.
-- 아직 안 되는 것: `--ag3s` (SDM bridge · 손 모델이 오른손 기준), `--robot rby1`.
+- 아직 안 되는 것: `--robot rby1`.
+- `--ag3s shadow|on` (2026-11-20): SDM 에서 AG3S 서버 (8200) 와 bridge (8201) 를 띄우고, client 는 8201 로 붙는다.
+  - 서버: `RBY1_PROFILE=basket_left bash scripts/rby1/real_ag3s_serve.sh shadow` (또는 `on`). ckpt `basket_left_v1/10000`,
+    실물 그리퍼 쥠 판정 · close-seed · no-target-certify 가 profile 기본이다.
+  - bridge: `bridge_proxy.py --upstream-port 8200 --port 8201 --manipulators left --head-lr-check`.
+    `--manipulators left` 가 없으면 잡을 컵이 장애물이 되어 잡기 chunk 가 HOLD 된다.
+  - client 는 `--exec-steps 8` (서버가 인증하는 행은 8 개뿐).
+  - 근거 · 한계: `outputs/2026-11-20_rby1_real_basket_left_ag3s/README.md` §7–11 (손은 막지만, 든 컵 · 팔은 아직 못 막는다).
 
 ```bash
 python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --robot rby1-lerobot --dry-run --max-seconds 20
 python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --robot rby1-lerobot --slow 2 --exec-steps 10 --max-seconds 60
+# AG3S (SDM 서버 8200 + bridge 8201): 먼저 shadow 로 판정만 기록, 그다음 on
+python pi05_client.py --host <노트북 IP> --port 8201 --profile basket_left --robot rby1-lerobot --ag3s shadow --slow 2 --exec-steps 8 --max-seconds 60
+python pi05_client.py --host <노트북 IP> --port 8201 --profile basket_left --robot rby1-lerobot --ag3s on --slow 2 --exec-steps 8 --max-seconds 60
 ```
 
 ## 4. 파일
