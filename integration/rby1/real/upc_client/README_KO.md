@@ -70,11 +70,18 @@ python pi05_client.py --host <노트북 IP> --robot rby1-lerobot --dry-run --max
 - 왼 그리퍼 값은 수집 원본과 같은 규약이다 (1 = 열림). 그래서 뒤집지 않고 보낸다.
 - 아직 안 되는 것: `--robot rby1`.
 - `--ag3s shadow|on` (2026-11-20): SDM 에서 AG3S 서버 (8200) 와 bridge (8201) 를 띄우고, client 는 8201 로 붙는다.
-  - 서버: `RBY1_PROFILE=basket_left bash scripts/rby1/real_ag3s_serve.sh shadow` (또는 `on`). ckpt `basket_left_v1/10000`,
+  - 서버: `RBY1_PROFILE=basket_left bash scripts/rby1/real_ag3s_serve.sh shadow` (또는 `on`). ckpt `basket_left_v1/11999`,
     실물 그리퍼 쥠 판정 · close-seed · no-target-certify 가 profile 기본이다.
   - bridge: `bridge_proxy.py --upstream-port 8200 --port 8201 --manipulators left --head-lr-check`.
     `--manipulators left` 가 없으면 잡을 컵이 장애물이 되어 잡기 chunk 가 HOLD 된다.
   - client 는 `--exec-steps 8` (서버가 인증하는 행은 8 개뿐).
+  - full fine-tune 판 (11-21): 서버만 바뀐다. client · bridge 는 그대로다 (`--profile basket_left`).
+    - 기본 서버: `RBY1_PROFILE=basket_left_full bash scripts/rby1/real_red_block.sh serve <STEP>`
+    - AG3S 서버: `RBY1_PROFILE=basket_left_full RBY1_AG3S_CKPT=<…/basket_left_full_v1/<STEP>> bash scripts/rby1/real_ag3s_serve.sh shadow`
+- `--gripper-settle-wait-s 1.5` (2026-11-21, 기본 0 = 끔, **권장**): chunk 실행 끝에 그리퍼가 움직이는 중이면 멈춘 뒤에 다음 관측을 찍는다.
+  - 근거: 11-20 시험에서 닫히는 도중 (개도 0.46–0.85) 에 관측을 찍은 8 회 중 7 회가 실패했다. 정책이 그 개도 근처 (0.6–0.94) 부터 명령해 쥔 컵을 놓는다.
+  - 기다리는 동안 팔 명령은 보내지 않는다 (추론을 기다릴 때와 같다). 기다린 시간은 `summary.json` 의 `gripper_settle_waits` 에 남는다.
+- `--gripper-latch` (기본 off): 닫은 뒤의 '덜 닫힘' 명령 (0.1–0.45) 을 0 으로 바꾼다. 위 대기와 함께 써도 된다.
   - 근거 · 한계: `outputs/2026-11-20_rby1_real_basket_left_ag3s/README.md` §7–11 (손은 막지만, 든 컵 · 팔은 아직 못 막는다).
 
 ```bash
@@ -83,6 +90,9 @@ python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --
 # AG3S (SDM 서버 8200 + bridge 8201): 먼저 shadow 로 판정만 기록, 그다음 on
 python pi05_client.py --host <노트북 IP> --port 8201 --profile basket_left --robot rby1-lerobot --ag3s shadow --slow 2 --exec-steps 8 --max-seconds 60
 python pi05_client.py --host <노트북 IP> --port 8201 --profile basket_left --robot rby1-lerobot --ag3s on --slow 2 --exec-steps 8 --max-seconds 60
+# 11-21 권장 (기본 서버 · AG3S 를 같은 조건으로): 그리퍼 대기 · 이진화를 켜고, slow 2 · exec 8, AG3S 는 chunk 마다 1.4 s 쉬므로 90 s
+python pi05_client.py --host <노트북 IP> --port 8100 --profile basket_left --robot rby1-lerobot --slow 2 --exec-steps 8 --gripper-settle-wait-s 1.5 --gripper-latch --max-seconds 90
+python pi05_client.py --host <노트북 IP> --port 8201 --profile basket_left --robot rby1-lerobot --ag3s shadow --slow 2 --exec-steps 8 --gripper-settle-wait-s 1.5 --gripper-latch --max-seconds 90
 ```
 
 ## 4. 파일

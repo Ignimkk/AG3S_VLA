@@ -90,6 +90,54 @@ def split_action(a16: np.ndarray) -> tuple[np.ndarray, float]:
 
 
 
+def gripper_in_transit(cmd_g, meas_g, *, cmd_jump: float = 0.2, moving_eps: float = 0.01, look_back: int = 3) -> bool:
+    """방금 실행한 구간 끝에서 그리퍼가 움직이는 중인가 (2026-11-21, `--gripper-settle-wait-s`).
+
+    cmd_g = 실행한 그리퍼 명령열, meas_g = 같은 step 의 측정 개도 (없으면 None · NaN). 둘 중 하나면 True:
+    - 마지막 `look_back` step 안에서 명령이 `cmd_jump` 넘게 바뀌었다 (닫기 · 열기 명령이 막 나갔다).
+    - 마지막 두 측정값이 `moving_eps` 넘게 다르다 (손가락이 아직 움직인다).
+    """
+    c = np.asarray(cmd_g, dtype=np.float64)
+    if c.size >= 2 and float(np.abs(c[-1] - c[-(look_back + 1):-1]).max()) > cmd_jump:
+        return True
+    if meas_g is None:
+        return False
+    m = np.asarray(meas_g, dtype=np.float64)
+    return bool(m.size >= 2 and np.isfinite(m[-2:]).all() and abs(m[-1] - m[-2]) > moving_eps)
+
+
+def wait_gripper_settled(read, *, max_s: float = 1.5, min_s: float = 0.3, poll_s: float = 0.05, eps: float = 0.01,
+                         quiet: int = 3, sleep=None, clock=None) -> tuple[float, bool]:
+    """그리퍼 측정 개도가 멈출 때까지 기다린다 (팔 명령은 보내지 않는다 = 마지막 명령 자세 유지). (기다린 s, 멈췄나) 를 돌려준다.
+
+    `read()` = 측정 개도 (float, 못 읽으면 None). `poll_s` 마다 읽어 변화가 `eps` 미만인 것이 `quiet` 번 이어지고
+    `min_s` 가 지났으면 멈춘 것으로 본다 (컵을 쥐면 명령 0 까지 못 가고 0.02-0.06 에서 멈추므로 명령값과 비교하지 않는다).
+    `max_s` 를 넘기면 그만 기다린다.
+
+    근거 (`outputs/2026-11-21_rby1_real_basket_left_live_analysis` §5): 11-20 실물 31 회에서 닫기 명령 뒤 첫 관측의 그리퍼
+    개도가 0.46-0.85 (닫히는 도중) 였던 8 회 중 7 회가 실패했다. 정책은 chunk 를 관측 개도 근처에서 시작하므로
+    0.6-0.94 를 먼저 명령해 쥔 컵을 다시 놓는다. 관측 개도가 0.36 아래 (거의 다 닫힘) 였거나 경계가 없던 15 회는 11 회가 쥐기를 유지했다.
+    """
+    import time as _time
+    sleep = _time.sleep if sleep is None else sleep
+    clock = _time.monotonic if clock is None else clock
+    t0 = clock()
+    prev = read()
+    if prev is None:
+        return 0.0, False
+    n = 0
+    while clock() - t0 < max_s:
+        sleep(poll_s)
+        cur = read()
+        if cur is None:
+            break
+        n = n + 1 if abs(cur - prev) < eps else 0
+        prev = cur
+        if n >= quiet and clock() - t0 >= min_s:
+            return clock() - t0, True
+    return clock() - t0, False
+
+
 class GripperLatch:
     """그리퍼 이진화 (2026-11-21, client `--gripper-latch`, 기본 off). 값은 이 client 의 그리퍼 규약 (0 닫힘, 1 열림).
 

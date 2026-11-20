@@ -65,12 +65,20 @@ case "$PROFILE" in
     CONFIG=pi05_rby1_real_basket_16d_lora
     CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261115T013849+0900_068baf6a448b_rby1real-basket-v1-sdm/checkpoints/$CONFIG/basket_v1/2499"
     PROMPT_DEFAULT="Pick up the right cup and place it in the basket" ;;
-  basket_left)
+  basket_left|basket_left_full)
     # 2026-11-20: 11-19 수집 (왼손 · 왼쪽 컵 -> 바구니 60 ep) 학습 끝판. 쥐는 손이 왼손이므로 bridge 는 --manipulators left 로 띄운다
     # (기본 right 면 왼손이 잡으려는 컵이 장애물로 남아 쥐는 chunk 가 collision HOLD). 왼손가락은 trim 없음 (MJCF 손끝 약 -289 mm, 실물 hand_capsules_v6 left bbox -292 mm, link6 기준).
     CONFIG=pi05_rby1_real_basket_left_16d_lora
-    CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261119T202244+0900_4376105e4817_rby1real-basket-left-v1-sdm/checkpoints/$CONFIG/basket_left_v1/10000"   # 11-20 sweep: 8k 부터 평평, 실물 client 와 같은 판 (replay 는 11999 로 했다)
+    CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261119T202244+0900_4376105e4817_rby1real-basket-left-v1-sdm/checkpoints/$CONFIG/basket_left_v1/11999"   # 11-21: 실물 시험 판 (10000 은 실물 쥐기 실패로 11-20 에 11999 로 바꿈, replay 도 11999)
     PROMPT_DEFAULT="Pick up the left cup and place it in the basket"
+    # 2026-11-21 basket_left_full: 같은 데이터의 full fine-tune (config …_16d_full, 학습은 real_red_block.sh 의 basket_left_full).
+    # AG3S 인자는 basket_left 와 같다. checkpoint 는 기본값이 없다 -> RBY1_AG3S_CKPT=<…/basket_left_full_v1/<step>> 필수.
+    # [미확인] full fine-tune 은 SigLIP · PaliGemma 가 바뀌므로 attention (noun_target:L10H7) 이 LoRA 판과 다를 수 있다. replay 로 확인 전이다.
+    if [ "$PROFILE" = basket_left_full ]; then
+      CONFIG=pi05_rby1_real_basket_left_16d_full
+      CKPT_DEFAULT=""
+      [ -n "${RBY1_AG3S_CKPT:-}" ] || { echo "basket_left_full: RBY1_AG3S_CKPT=<checkpoint step 디렉터리> 를 줘야 한다" >&2; exit 2; }
+    fi
     # 2026-11-20 held-out 40 ep replay (outputs/2026-11-20_rby1_real_basket_left_ag3s §8): HOLD 23 -> 15, HOLD 없는 ep 23 -> 28,
     # 쥠 인식 0 -> 25 ep, target 5 cm 안 33 -> 120/259. 끄려면 RBY1_AG3S_BASKET_LEFT_FIX=0.
     #   --real-gripper-latch · --latch-carry-closing-only : 실물 그리퍼 쥠 판정 · 접근 중 reach (RGL · RCC)
@@ -79,7 +87,7 @@ case "$PROFILE" in
     if [ "${RBY1_AG3S_BASKET_LEFT_FIX:-1}" = 1 ]; then
       PROFILE_ARGS=(--real-gripper-latch --latch-carry-closing-only --close-seed-grounding --no-target-certify)
     fi ;;
-  *) echo "모르는 RBY1_PROFILE: $PROFILE (red_block | basket | basket_left)" >&2; exit 2 ;;
+  *) echo "모르는 RBY1_PROFILE: $PROFILE (red_block | basket | basket_left | basket_left_full)" >&2; exit 2 ;;
 esac
 CKPT="${RBY1_AG3S_CKPT:-$CKPT_DEFAULT}"
 PROMPT="${RBY1_AG3S_PROMPT:-$PROMPT_DEFAULT}"

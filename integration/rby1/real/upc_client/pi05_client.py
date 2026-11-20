@@ -229,6 +229,7 @@ def run(args: argparse.Namespace) -> int:
             log.warning("video 기록 끔: %r", e)
     stop_reason = "max_seconds"
     t_closed = t_reopened = None
+    settle_log: list[list[float]] = []
     grip_latch = spec.GripperLatch(args.gripper_close_below, args.gripper_open_above) if args.gripper_latch else None
     if grip_latch is not None:
         log.info("그리퍼 이진화 켬: 명령 < %.2f 이면 %.2f 넘게 열 때까지 0 (완전 닫힘)", grip_latch.close_below, grip_latch.open_above)
@@ -363,6 +364,17 @@ def run(args: argparse.Namespace) -> int:
                     log.info("그리퍼 다시 엶 (닫음 %.1f s -> 엶 %.1f s)", t_closed, t_reopened)
                 time.sleep(max(0.0, period - (time.monotonic() - tick)))
             exec_prev = np.array([min(args.exec_steps, spec.ACTION_HORIZON), exec_mode], dtype=np.int64)
+            # 그리퍼가 움직이는 도중에는 새 관측을 찍지 않는다 (닫히는 도중 관측 -> 정책이 반쯤 연 명령부터 내 컵을 놓음)
+            if args.gripper_settle_wait_s > 0 and not args.dry_run and hasattr(robot, "read_measured"):
+                n_exec = min(args.exec_steps, spec.ACTION_HORIZON)
+                gi = 0 if spec.ACTIVE == "right" else 1
+                if spec.gripper_in_transit(rec["cmd_g"][-n_exec:], [m[gi] for m in rec["meas_grip_raw"][-n_exec:]]):
+                    def _read_g(_gi=gi):
+                        m = robot.read_measured()
+                        return None if m is None or m["grip_raw"] is None else float(np.resize(m["grip_raw"], 2)[_gi])
+                    waited, settled = spec.wait_gripper_settled(_read_g, max_s=args.gripper_settle_wait_s)
+                    settle_log.append([time.monotonic() - t_start, waited, float(settled)])
+                    log.info("그리퍼 멈춤 대기 %.2f s (%s)", waited, "멈춤" if settled else "시간 초과")
             if args.stop_after_release_s > 0 and t_reopened is not None and \
                     time.monotonic() - t_start - t_reopened >= args.stop_after_release_s:
                 stop_reason = "released"
@@ -396,6 +408,7 @@ def run(args: argparse.Namespace) -> int:
                    "q_is_command_not_measured": bool(getattr(robot, "skip_step_read", False)),
                    "seconds": time.monotonic() - t_start, "n_infer": len(chunks),
                    "n_steps": len(rec["t"]), "n_clipped": int(n_clipped), "args": vars(args),
+                   "gripper_settle_waits": settle_log,
                    "infer_ms_median": float(np.nanmedian(rec["infer_ms"])) if rec["infer_ms"] else None,
                    "ag3s": None if args.ag3s == "off" else {
                        "mode": args.ag3s, "n_resp": len(ag3s_rec["safe"]),
@@ -439,6 +452,9 @@ def main() -> None:
                     help="그리퍼 이진화 (기본 off): 정책이 --gripper-close-below 아래로 닫으면 --gripper-open-above 넘게 열 때까지 "
                          "0 (완전 닫힘) 을 보낸다. 11-20 실물 실패의 공통 원인 = 쥔 동안 0.1-0.45 덜 닫힘 명령")
     ap.add_argument("--gripper-close-below", type=float, default=0.5)
+    ap.add_argument("--gripper-settle-wait-s", type=float, default=0.0,
+                    help="chunk 실행 끝에 그리퍼가 움직이는 중이면 멈출 때까지 최대 이 시간 (s) 기다린 뒤 다음 관측을 찍는다 "
+                         "(0 = 끔, 권장 1.5). 닫히는 도중 관측 -> 다시 열기 실패를 막는다")
     ap.add_argument("--gripper-open-above", type=float, default=0.6)
     ap.add_argument("--ag3s", choices=("off", "shadow", "on"), default="off",
                     help="off: 지금과 같음 / shadow: 원본 관측을 보내 AG3S 판정만 기록, 정책 원본 실행 / on: AG3S action 실행")
