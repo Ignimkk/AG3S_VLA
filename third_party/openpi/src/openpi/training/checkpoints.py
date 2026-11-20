@@ -122,6 +122,11 @@ def save_state(
         "train_state": train_state,
         "params": {"params": params},
     }
+    # OPENPI_SAVE_PARAMS_ONLY=1: skip train_state (optimizer state + raw params). Full fine-tuning copies the whole
+    # train state to host on save, which exceeded the 80 GiB pod memory limit (2026-11-21 smoke, OOM kill).
+    # Inference only needs `params` + `assets`; such checkpoints cannot be resumed.
+    if os.environ.get("OPENPI_SAVE_PARAMS_ONLY") == "1":
+        del items["train_state"]
     checkpoint_manager.save(step, items)
 
 

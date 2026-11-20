@@ -43,7 +43,8 @@ case "$PROFILE" in
   basket_left_full)  # 11-21: basket_left 와 같은 데이터 · split, full fine-tune
     CONFIG=pi05_rby1_real_basket_left_16d_full; REPO_ID=local/rby1_basket_left_cup_16d_v1; TMUX_SESSION=rby1_real_basket_left_full
     EXP="${EXP:-basket_left_full_v1}"; RUN_SUFFIX=rby1real-basket-left-full-v1-sdm; EXPECT="${RBY1_EXPECT:-60 0 15}"
-    PROMPT_DEFAULT="Pick up the left cup and place it in the basket" ;;
+    PROMPT_DEFAULT="Pick up the left cup and place it in the basket"
+    export OPENPI_SAVE_PARAMS_ONLY=1 ;;  # full FT train_state 를 host 로 옮기면 pod 80 GiB 초과 (11-21 smoke OOM). resume 불가
   *) echo "모르는 RBY1_PROFILE: $PROFILE" >&2; exit 2 ;;
 esac
 EST_GIB="${EST_GIB:-60}"
