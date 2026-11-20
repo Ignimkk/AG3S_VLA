@@ -3329,6 +3329,19 @@ def build_parser() -> argparse.ArgumentParser:
                     help="RBY1-REAL (기본 off = LatchConfig 기본 4): attach 뒤 '정말 쥐고 있나' (observed_elsewhere · "
                          "not_following · opening) 를 보는 실행 청크 수. 0 = attach 뒤 관측으로 떼지 않는다 (놓기는 개도로). "
                          "실물 head stereo 가 블록 자리의 잡음을 '아직 테이블에 있다' 로 봐 attach 가 풀렸다 (11-15 재생). --robot rby1 만")
+    # RBY1-REAL RGL / RCC (2026-11-20, basket_left 60 ep replay) — begin
+    ap.add_argument("--real-gripper-latch", action="store_true",
+                    help="RBY1-REAL RGL (실물 RB-Y1 만, 기본 off = LatchConfig 기본): grasp latch 의 개도 증거 not_empty "
+                         "(개도 >= empty_below 0.10) 와 blocked (개도 - 명령 >= 0.05) 를 끈다 (empty_below = blocked_gap = 0). "
+                         "두 문턱은 MJCF 손가락 범위로 정한 값이다. 실물 그리퍼가 종이컵을 쥐면 정규화 개도가 왼손 0.015-0.07 "
+                         "(11-19 60 ep, 중앙값 0.035) · 오른손 0.003-0.008 (11-15) 이라 빈손 닫힘과 구별되지 않는다 -> 쥠 = 닫힘 명령 "
+                         "∧ 정지 ∧ reach. 근거 outputs/2026-11-20_rby1_real_basket_left_ag3s")
+    ap.add_argument("--latch-carry-closing-only", action="store_true",
+                    help="RBY1-REAL RCC (실물 RB-Y1 만, --latch-carry-from-closing 과 함께, 기본 off): 손 기준 reach 가 관측 "
+                         "centroid 를 손과 함께 옮기는 것은 이번 닫기 시도가 CLOSING 에 들어간 뒤만이다. 그 전 (SEARCHING · "
+                         "LATCHED) 에는 물체가 손을 따라 움직이지 않으므로 관측 reach 를 쓴다. 기존 flag 는 CLOSING 기록이 없으면 "
+                         "관측 frame 부터 옮겨, 접근 동작 전체가 들고 옮긴 것으로 계산됐다 (basket_left ep036: 관측 50 mm -> 168 mm)")
+    # RBY1-REAL RGL / RCC — end
     ap.add_argument("--constraint-sphere-trim", nargs="+", default=None, metavar="LINK=Z",
                     help="RBY1-REAL (기본 off): 제약 모델에서 LINK 의 구 중 link frame 아래면 (z_c - r) 이 Z (m) 보다 낮은 것을 뺀다. "
                          "실물 오른손가락이 MJCF 보다 약 21 mm 짧다: ee_finger_r1=-0.0402 ee_finger_r2=-0.0402. --robot rby1 만")
@@ -4362,6 +4375,8 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
                               ("--noun-rule", getattr(args, "noun_rule", "fruit") != "fruit"),
                               ("--constraint-sphere-trim", bool(getattr(args, "constraint_sphere_trim", None))),
                               ("--latch-revoke-chunks", getattr(args, "latch_revoke_chunks", None) is not None),
+                              ("--real-gripper-latch", bool(getattr(args, "real_gripper_latch", False))),
+                              ("--latch-carry-closing-only", bool(getattr(args, "latch_carry_closing_only", False))),
                               ("--real-hand-trail-carve", bool(getattr(args, "real_hand_trail_carve", False)))) if on_]
     rht_values = [f for f in ("real_hand_trail_history", "real_hand_trail_current_mm", "real_hand_trail_grow_mm",
                               "real_hand_trail_support_mm") if getattr(args, f, None) is not None]
@@ -4827,6 +4842,8 @@ def reject_bad_flag_combinations(ap: argparse.ArgumentParser, args, *, seed_map_
     if getattr(args, "latch_reach_kept_unseen", False) and not getattr(args, "latch_reach_hand_relative", False):
         ap.error("--latch-reach-kept-unseen 는 --latch-reach-hand-relative 의 손 기준 reach 에만 작용합니다 — "
                  "함께 주십시오")   # IFG-HSR
+    if getattr(args, "latch_carry_closing_only", False) and not getattr(args, "latch_carry_from_closing", False):
+        ap.error("--latch-carry-closing-only 는 --latch-carry-from-closing 의 동작을 좁힙니다 — 함께 주십시오")   # RBY1-REAL RCC
     if getattr(args, "latch_carry_from_closing", False) and not getattr(args, "latch_reach_hand_relative", False):
         ap.error("--latch-carry-from-closing 는 --latch-reach-hand-relative 의 손 기준 reach 에만 작용합니다 — "
                  "함께 주십시오")   # IFG-HSR2
@@ -6221,13 +6238,19 @@ def main() -> None:
             **({"hsr5": hsr5_config_from_args(args)} if hsr5_config_from_args(args) is not None else {}),
             **subtask_from_latch_kwargs(args),   # T92 — only when on (default off = no kwarg)
             # RBY1-REAL — only when --latch-revoke-chunks is given (default: no kwarg = LatchConfig() as before)
+            # RBY1-REAL RGL (2026-11-20) — --real-gripper-latch adds empty_below = blocked_gap = 0 (default: no kwarg)
             **({"latch": __import__("AG3S.trajopt.grasp_latch", fromlist=["LatchConfig"]).LatchConfig(
-                revoke_chunks=int(args.latch_revoke_chunks))}
-               if getattr(args, "latch_revoke_chunks", None) is not None else {}),
+                **({"revoke_chunks": int(args.latch_revoke_chunks)}
+                   if getattr(args, "latch_revoke_chunks", None) is not None else {}),
+                **({"empty_below": 0.0, "blocked_gap": 0.0} if getattr(args, "real_gripper_latch", False) else {}))}
+               if (getattr(args, "latch_revoke_chunks", None) is not None
+                   or getattr(args, "real_gripper_latch", False)) else {}),
             **subtask_from_phase_machine_kwargs(args),   # T91c — only when on (default off = no kwarg)
             **fm_guide_build(args, served_policy, _config.get_config(args.config).model),   # T93 — only when on (default off = no kwarg)
         )
         apply_grasp_contact_flags(served, args)
+        if getattr(args, "latch_carry_closing_only", False):   # RBY1-REAL RCC (default off: attribute stays False)
+            served.latch_carry_closing_only = True
         announce_subtask_from_latch(args)   # T92
         announce_subtask_from_phase_machine(args)   # T91c
         # **어느 모드로 떠 있는지 시작할 때 크게 말한다.** legacy backend 경고와 같은 이유다 —

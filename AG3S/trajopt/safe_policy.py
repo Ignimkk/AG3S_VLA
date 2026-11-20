@@ -571,6 +571,9 @@ class SafePolicy:
         self._last_q_now: Optional[np.ndarray] = None
         #: IFG-HSR2 — `(frame, q)` of the request the latch entered CLOSING on (this grasp attempt), or None.
         self._closing_start: Optional[tuple[int, np.ndarray]] = None
+        #: RBY1-REAL RCC (2026-11-20, `serve_safe --latch-carry-closing-only`, default False = as before): with
+        #: `latch_carry_from_closing`, carry the unobserved centroid with the hand only after this attempt entered CLOSING.
+        self.latch_carry_closing_only: bool = False
         #: IFG-TOA — the frozen pre-grasp palm goal (`_grasp_anchor_gate`), or None.
         self._grasp_goal: Optional[dict[str, Any]] = None
         self._last_grasp_anchor: dict[str, Any] = {}
@@ -2341,6 +2344,10 @@ class SafePolicy:
                 frame, q_seen = int(cs[0]), np.asarray(cs[1], np.float64).reshape(-1)
                 out["carry_start"] = "closing_start"
             out["carry_frame"] = frame
+            if cs is None and self.latch_carry_closing_only:
+                # RBY1-REAL RCC: no CLOSING yet in this attempt -> the object has not ridden the hand; observed reach.
+                out["reason"] = "before_closing"
+                return out
         if q_seen.shape[0] != q.shape[0]:
             out["reason"] = f"seen_state_length {q_seen.shape[0]} != {q.shape[0]}"
             return out

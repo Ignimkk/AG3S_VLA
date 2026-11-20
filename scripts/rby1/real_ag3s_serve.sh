@@ -55,6 +55,7 @@ EST_GIB="${AG3S_EST_GIB:-30}"
 TMUX_SESSION=rby1_real_ag3s
 # 과제 profile (2026-11-18 추가): RBY1_PROFILE=red_block (기본, 11-14 학습) | basket (11-15 컵 → 바구니, real_red_block.sh 와 같은 이름)
 PROFILE="${RBY1_PROFILE:-red_block}"
+PROFILE_ARGS=()
 case "$PROFILE" in
   red_block)
     CONFIG=pi05_rby1_real_red_block_16d_lora
@@ -64,7 +65,21 @@ case "$PROFILE" in
     CONFIG=pi05_rby1_real_basket_16d_lora
     CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261115T013849+0900_068baf6a448b_rby1real-basket-v1-sdm/checkpoints/$CONFIG/basket_v1/2499"
     PROMPT_DEFAULT="Pick up the right cup and place it in the basket" ;;
-  *) echo "모르는 RBY1_PROFILE: $PROFILE (red_block | basket)" >&2; exit 2 ;;
+  basket_left)
+    # 2026-11-20: 11-19 수집 (왼손 · 왼쪽 컵 -> 바구니 60 ep) 학습 끝판. 쥐는 손이 왼손이므로 bridge 는 --manipulators left 로 띄운다
+    # (기본 right 면 왼손이 잡으려는 컵이 장애물로 남아 쥐는 chunk 가 collision HOLD). 왼손가락은 trim 없음 (MJCF 손끝 약 -289 mm, 실물 hand_capsules_v6 left bbox -292 mm, link6 기준).
+    CONFIG=pi05_rby1_real_basket_left_16d_lora
+    CKPT_DEFAULT="$AG3S_STORAGE_ROOT/results/benchmark/20261119T202244+0900_4376105e4817_rby1real-basket-left-v1-sdm/checkpoints/$CONFIG/basket_left_v1/10000"   # 11-20 sweep: 8k 부터 평평, 실물 client 와 같은 판 (replay 는 11999 로 했다)
+    PROMPT_DEFAULT="Pick up the left cup and place it in the basket"
+    # 2026-11-20 held-out 40 ep replay (outputs/2026-11-20_rby1_real_basket_left_ag3s §8): HOLD 23 -> 15, HOLD 없는 ep 23 -> 28,
+    # 쥠 인식 0 -> 25 ep, target 5 cm 안 33 -> 120/259. 끄려면 RBY1_AG3S_BASKET_LEFT_FIX=0.
+    #   --real-gripper-latch · --latch-carry-closing-only : 실물 그리퍼 쥠 판정 · 접근 중 reach (RGL · RCC)
+    #   --close-seed-grounding : target = 정책 chunk 가 손을 닫는 곳 아래 물체 (SL-PE1; attention 3D lifting 이 컵 대신 테이블 뒤편을 잡았다)
+    #   --no-target-certify    : 시작 무렵 그 물체를 못 찾은 frame 을 HOLD 대신 '모든 표면 장애물' 로 실행 (SL-PE6)
+    if [ "${RBY1_AG3S_BASKET_LEFT_FIX:-1}" = 1 ]; then
+      PROFILE_ARGS=(--real-gripper-latch --latch-carry-closing-only --close-seed-grounding --no-target-certify)
+    fi ;;
+  *) echo "모르는 RBY1_PROFILE: $PROFILE (red_block | basket | basket_left)" >&2; exit 2 ;;
 esac
 CKPT="${RBY1_AG3S_CKPT:-$CKPT_DEFAULT}"
 PROMPT="${RBY1_AG3S_PROMPT:-$PROMPT_DEFAULT}"
@@ -140,6 +155,11 @@ ARGS=(
 # 없는 voxel). 11-15 on 회차 기록: 쥔 구간 위반 voxel 의 현재 관측 지지 0 % (12 중 10), 손 지난 자리에서 6–15 cm.
 # 2026-11-19 사용자 결정: 촬영용 기본 켜짐 (끄려면 RBY1_AG3S_TRAIL_CARVE=0). Panda 에는 적용 안 함 (serve_safe 가 --robot rby1 외에는 거절).
 if [ "${RBY1_AG3S_TRAIL_CARVE:-1}" = 1 ]; then ARGS+=(--real-hand-trail-carve); fi
+# 2026-11-20 RGL · RCC (basket_left replay 근거, outputs/2026-11-20_rby1_real_basket_left_ag3s): 실물 그리퍼 쥠 판정 · 접근 중 reach.
+# 시험 중이라 기본 꺼짐 (켜기: RBY1_AG3S_RGL=1). RBY1_AG3S_EXTRA_ARGS: replay A/B 용 추가 serve_safe 인자 (공백 구분).
+if [ "${RBY1_AG3S_RGL:-0}" = 1 ] && [ ${#PROFILE_ARGS[@]} -eq 0 ]; then ARGS+=(--real-gripper-latch --latch-carry-closing-only); fi
+if [ ${#PROFILE_ARGS[@]} -gt 0 ]; then ARGS+=("${PROFILE_ARGS[@]}"); fi
+if [ -n "${RBY1_AG3S_EXTRA_ARGS:-}" ]; then read -r -a _extra <<< "$RBY1_AG3S_EXTRA_ARGS"; ARGS+=("${_extra[@]}"); fi
 if [ "$MODE" = shadow ]; then ARGS+=(--shadow); fi   # shadow: 응답 shadow=true, 서버 warm-start 기준 = reference
 
 LOCK=("$PY" scripts/setup/gpu_lock.py exclusive --est-gib "$EST_GIB" --tag "rby1-real-ag3s-$MODE"
@@ -171,6 +191,6 @@ tmux has-session -t "$TMUX_SESSION" 2>/dev/null && { echo "tmux session 이 이�
 mkdir -p "$ROOT/.runtime/rby1_real_ag3s"
 LOG="$ROOT/.runtime/rby1_real_ag3s/serve_${RBY1_AG3S_RUN_NAME}.console.log"
 tmux new-session -d -s "$TMUX_SESSION" \
-  "cd '$ROOT' && RBY1_PROFILE='$PROFILE' RBY1_AG3S_TRAIL_CARVE='${RBY1_AG3S_TRAIL_CARVE:-1}' RBY1_AG3S_CALIB='$CALIB' RBY1_AG3S_HAND='$HAND_JSON' RBY1_AG3S_RUN_NAME='$RBY1_AG3S_RUN_NAME' AG3S_SERVE_PORT='$PORT' AG3S_EST_GIB='$EST_GIB' RBY1_AG3S_CKPT='$CKPT' RBY1_AG3S_ATTN='$ATTN' RBY1_AG3S_PROMPT='$PROMPT' AG3S_GPU_WAIT_MAX_S='${AG3S_GPU_WAIT_MAX_S:-0}' bash scripts/rby1/real_ag3s_serve.sh $MODE _fg 2>&1 | tee -a '$LOG'; echo '[끝남] Enter 로 닫기'; read"
+  "cd '$ROOT' && RBY1_PROFILE='$PROFILE' RBY1_AG3S_TRAIL_CARVE='${RBY1_AG3S_TRAIL_CARVE:-1}' RBY1_AG3S_RGL='${RBY1_AG3S_RGL:-0}' RBY1_AG3S_BASKET_LEFT_FIX='${RBY1_AG3S_BASKET_LEFT_FIX:-1}' RBY1_AG3S_EXTRA_ARGS='${RBY1_AG3S_EXTRA_ARGS:-}' RBY1_AG3S_CALIB='$CALIB' RBY1_AG3S_HAND='$HAND_JSON' RBY1_AG3S_RUN_NAME='$RBY1_AG3S_RUN_NAME' AG3S_SERVE_PORT='$PORT' AG3S_EST_GIB='$EST_GIB' RBY1_AG3S_CKPT='$CKPT' RBY1_AG3S_ATTN='$ATTN' RBY1_AG3S_PROMPT='$PROMPT' AG3S_GPU_WAIT_MAX_S='${AG3S_GPU_WAIT_MAX_S:-0}' bash scripts/rby1/real_ag3s_serve.sh $MODE _fg 2>&1 | tee -a '$LOG'; echo '[끝남] Enter 로 닫기'; read"
 echo "started tmux '$TMUX_SESSION' mode=$MODE port=$PORT (gpu_lock exclusive 를 기다릴 수 있음: python scripts/setup/gpu_lock.py status)"
 echo "console log: $LOG   run dir: \$AG3S_STORAGE_ROOT/results/benchmark/$RBY1_AG3S_RUN_NAME"
