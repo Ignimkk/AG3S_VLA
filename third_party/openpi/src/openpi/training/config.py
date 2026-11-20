@@ -1372,6 +1372,54 @@ _CONFIGS = [
         keep_period=2_000,
         wandb_enabled=False,
     ),
+    # 2026-11-21: basket_left full fine-tune (LoRA 11999 failed real grasps by finger placement; LoRA kept SigLIP frozen).
+    # Same data / split / transforms as the LoRA config; all weights train, lower peak LR, EMA 0.99 for the small set.
+    TrainConfig(
+        name="pi05_rby1_real_basket_left_16d_full",
+        model=pi0_config.Pi0Config(pi05=True),
+        data=LeRobotAlohaDataConfig(
+            repo_id="local/rby1_basket_left_cup_16d_v1",
+            adapt_to_pi=False,
+            arm_joint_dim=7,
+            use_delta_joint_actions=True,
+            repack_transforms=_transforms.Group(
+                inputs=[
+                    _transforms.RepackTransform(
+                        {
+                            "images": {
+                                "cam_high": "observation.images.cam_high",
+                                "cam_left_wrist": "observation.images.cam_left_wrist",
+                                "cam_right_wrist": "observation.images.cam_right_wrist",
+                            },
+                            "state": "observation.state",
+                            "actions": "action",
+                            "prompt": "prompt",
+                        }
+                    )
+                ]
+            ),
+            base_config=DataConfig(
+                prompt_from_task=True,
+                episodes=tuple(range(57)),
+            ),
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader(
+            "gs://openpi-assets/checkpoints/pi05_base/params"
+        ),
+        ema_decay=0.99,
+        lr_schedule=_optimizer.CosineDecaySchedule(
+            warmup_steps=500,
+            peak_lr=2.5e-5,
+            decay_steps=10_000,
+            decay_lr=2.5e-6,
+        ),
+        num_train_steps=10_000,
+        batch_size=32,
+        log_interval=100,
+        save_interval=1_000,
+        keep_period=1_000,
+        wandb_enabled=False,
+    ),
     # RoboArena & PolaRiS configs.
     *roboarena_config.get_roboarena_configs(),
     *polaris_config.get_polaris_configs(),
