@@ -4990,8 +4990,14 @@ class AG3S:
             g_cur = float(self.hand_voxel_carve["current_grow_m"])
             g_tr = float(self.hand_voxel_carve["trail_grow_m"])
             parts = [hand_at(q) for q in past]
-            cur = {"centres": c0, "radii": r0 + g_cur}
             n_raw = len(c0) * (1 + len(parts))
+            # RBY1-REAL RHG (2026-11-21, `held_gated`): the held object's spheres now are not freed as they are -- they join the
+            # trail (freed only where this frame observes no point), so an obstacle touching the held object stays in the field
+            held_now = (np.asarray([n.startswith("held:") for n in links[sel]], bool)
+                        if self.hand_voxel_carve.get("held_gated") else np.zeros(len(c0), bool))
+            cur = {"centres": c0[~held_now], "radii": r0[~held_now] + g_cur}
+            if held_now.any():
+                parts = parts + [(c0[held_now], r0[held_now])]
             if parts:
                 tc = np.concatenate([c for c, _ in parts])
                 tr = np.concatenate([r for _, r in parts]) + g_tr
@@ -5000,15 +5006,16 @@ class AG3S:
                 key = np.concatenate([np.floor(tc / 0.005), np.round(tr * 1000.0)[:, None]], axis=1)
                 _, first = np.unique(key, axis=0, return_index=True)
                 tc, tr = tc[first], tr[first]
-                centres = np.concatenate([c0, tc])
-                radii = np.concatenate([r0 + g_cur, tr])
+                centres = np.concatenate([cur["centres"], tc])
+                radii = np.concatenate([cur["radii"], tr])
             else:
-                centres, radii = c0, r0 + g_cur
+                centres, radii = cur["centres"], cur["radii"]
             obs = None if observed_points is None or not len(observed_points) else np.asarray(observed_points, np.float64).reshape(-1, 3)
             spec.update(r_m=g_tr, current=cur, support_points=obs, support_m=float(self.hand_voxel_carve["support_m"]),
                         history=len(past), current_mm=g_cur * 1000.0, support_mm=float(self.hand_voxel_carve["support_m"]) * 1000.0,
                         links=sorted(set(links[sel].tolist())), n_observed=0 if obs is None else int(len(obs)),
-                        n_spheres_raw=int(n_raw), free_weight=float(self.hand_voxel_carve.get("free_weight", 1.0)))
+                        n_spheres_raw=int(n_raw), free_weight=float(self.hand_voxel_carve.get("free_weight", 1.0)),
+                        **({"held_gated": int(held_now.sum())} if self.hand_voxel_carve.get("held_gated") else {}))
         else:
             grow = self.HAND_CARVE_TRAIL_M
             parts = [hand_at(q) for q in past] + [(c0, r0)]

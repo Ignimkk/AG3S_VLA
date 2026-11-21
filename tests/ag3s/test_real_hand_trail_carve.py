@@ -201,3 +201,56 @@ def test_fast_union_is_the_numpy_union():
     r = rng.uniform(0.005, 0.03, 900)
     z = rng.uniform(-0.2, 0.0, 900)
     assert np.array_equal(_sphere_union_fast(p, c, r, z), inside_sphere_union(p, c, r, z))
+
+
+# ============================================================================ 4 RBY1-REAL RHG (2026-11-21, `--real-hand-trail-held-gated`)
+class _RealHandHeld(_RealHand):
+    """The toy hand plus two held-object spheres (`held:ee_right`, the RCV column) under the fingers."""
+
+    sphere_link_names = _RealHand.sphere_link_names + ("held:ee_right", "held:ee_right")
+    BASE = np.vstack([_RealHand.BASE, [[0.5, -0.2, 0.74], [0.5, -0.2, 0.70]]])
+    RADII = np.r_[_RealHand.RADII, 0.035, 0.035]
+
+
+def _pipeline_held(gated, history=()):
+    fake, spec_fn, surfaces = _pipeline(history=history)
+    fake._frame_filter_model = _RealHandHeld()
+    if gated:
+        fake.hand_voxel_carve = {**fake.hand_voxel_carve, "held_gated": True}
+    return fake, spec_fn, surfaces
+
+
+def test_held_gated_moves_the_held_spheres_from_current_to_the_trail():
+    _, spec_fn, surfaces = _pipeline_held(False)
+    off = spec_fn(np.zeros(3), surfaces, None, None, None)
+    assert len(off["current"]["centres"]) == 6 and "held_gated" not in off      # default: the held column is freed as it is
+    _, spec_fn, surfaces = _pipeline_held(True)
+    on = spec_fn(np.zeros(3), surfaces, None, None, None)
+    np.testing.assert_allclose(on["current"]["centres"], _RealHandHeld.BASE[1:5])  # the hand only
+    assert on["held_gated"] == 2 and len(on["centres"]) == 6                     # the held spheres are still in the volume (trail part)
+
+
+def test_held_gated_keeps_an_observed_obstacle_touching_the_held_object():
+    from scipy.spatial import cKDTree
+
+    # an obstacle wall 3-4 cm beside the held sphere centre (0.5, -0.2, 0.74): inside the held sphere + 10 mm, observed by this frame
+    wall = _grid((0.53, -0.22, 0.73), (0.545, -0.18, 0.75))
+    wall = wall[np.abs(wall[:, 0] - 0.535) < 0.006]
+    for gated, kept in ((False, 0), (True, len(wall))):
+        _, spec_fn, surfaces = _pipeline_held(gated)
+        spec = spec_fn(np.zeros(3), surfaces, None, None, None, observed_points=wall)
+        hit, _ = hand_carve_hits(wall, spec)
+        assert int((~hit).sum()) == kept, (gated, int((~hit).sum()))
+
+
+def test_cli_held_gated_needs_the_trail_carve(capsys):
+    from AG3S.trajopt import serve_safe
+
+    ok = ("--esdf-backend", "curobo", "--fine-voxel", "0.005", "--self-filter-hand-capsules", HAND)
+    ap, args = _parse(*ok, "--real-hand-trail-carve", "--real-hand-trail-held-gated")
+    serve_safe.reject_rby1_real_flags(ap, args)
+    assert serve_safe.hand_voxel_carve_section(args)["held_gated"] is True
+    ap, args = _parse(*ok, "--real-hand-trail-held-gated")
+    with pytest.raises(SystemExit):
+        serve_safe.reject_rby1_real_flags(ap, args)
+    assert "--real-hand-trail-carve" in capsys.readouterr().err

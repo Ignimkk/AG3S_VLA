@@ -1463,7 +1463,9 @@ def hand_voxel_carve_section(args) -> dict:
         return {"mode": "real_trail", "history": int(REAL_HAND_TRAIL_DEFAULTS["history"] if hist is None else hist),
                 "current_grow_m": mm("real_hand_trail_current_mm", REAL_HAND_TRAIL_DEFAULTS["current_mm"]),
                 "trail_grow_m": mm("real_hand_trail_grow_mm", REAL_HAND_TRAIL_DEFAULTS["trail_mm"]),
-                "support_m": mm("real_hand_trail_support_mm", REAL_HAND_TRAIL_DEFAULTS["support_mm"])}
+                "support_m": mm("real_hand_trail_support_mm", REAL_HAND_TRAIL_DEFAULTS["support_mm"]),
+                # RBY1-REAL RHG (2026-11-21): held-object spheres only where this frame does not observe a point (key only when on)
+                **({"held_gated": True} if getattr(args, "real_hand_trail_held_gated", False) else {})}
     if mode == "off":
         return {}
     mm = getattr(args, "hand_voxel_carve_mm", None)
@@ -3514,6 +3516,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="RHT: 직전 손 부피의 키움 (기본 10)")
     ap.add_argument("--real-hand-trail-support-mm", type=float, default=None, metavar="MM",
                     help="RHT: 이 거리 안에 이번 프레임 점이 있으면 지우지 않는다 (기본 15)")
+    ap.add_argument("--real-hand-trail-held-gated", action="store_true",
+                    help="RBY1-REAL RHG (2026-11-21): RHT 의 '지금 부피 그대로 지우기' 에서 쥔 물체 구 (held:*) 를 뺀다. 쥔 물체 구는 "
+                         "직전 손처럼 이번 프레임 점이 support mm 안에 없는 voxel 만 지운다 (쥔 물체 자리 자체는 held-free 가 지운다). "
+                         "근거: 11-21 실물 basket_left AG3S on 에서 든 컵 기둥 + 10 mm 가 옆의 병 voxel 을 지워 (요청당 480-829 개) 충돌을 못 봤다")
     # RBY1-REAL RHT — end
     ap.add_argument("--hand-voxel-carve-mm", type=float, default=None, metavar="MM",
                     help="SL16 HVC: current 모드의 키움 (mm). 기본 20 (측정 규칙의 상한; SL16.hvc.data.json). current 와 함께만")
@@ -4389,6 +4395,8 @@ def reject_rby1_real_flags(ap: argparse.ArgumentParser, args) -> None:
                               ("--real-hand-trail-carve", bool(getattr(args, "real_hand_trail_carve", False)))) if on_]
     rht_values = [f for f in ("real_hand_trail_history", "real_hand_trail_current_mm", "real_hand_trail_grow_mm",
                               "real_hand_trail_support_mm") if getattr(args, f, None) is not None]
+    if getattr(args, "real_hand_trail_held_gated", False):   # RBY1-REAL RHG
+        rht_values.append("real_hand_trail_held_gated")
     if rht_values and not getattr(args, "real_hand_trail_carve", False):   # RBY1-REAL RHT
         ap.error(f"--{rht_values[0].replace('_', '-')} 는 --real-hand-trail-carve 의 값입니다 — 함께 주십시오")
     if not given:
