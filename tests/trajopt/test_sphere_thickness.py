@@ -237,8 +237,11 @@ def test_the_options_only_touch_the_constraint_model():
     """`build_ag3s` 의 소스로 경계를 고정한다. 자기 필터가 이 dict 를 받게 되는 순간 그 link 의
     점이 필터를 통과해 장애물로 샌다 — `--exclude-links` 와 같은 사고다."""
     src = inspect.getsource(serve_safe.build_ag3s)
-    assert "filter_robot = build_robot_model(scene)" in src
+    # RBY1-REAL: 실물 손 capsule 은 자기 필터에만 opt-in 으로 붙고, 기본 호출은 link 인자 없는 그대로다.
+    assert "filter_robot = (build_robot_model(scene, extra_capsules=self_filter_extra_capsules)" in src
+    assert "if self_filter_extra_capsules else build_robot_model(scene))" in src
     assert src.count("sphere_options=spheres") == 2
-    # 자기 필터를 만드는 호출은 인자가 **하나**다. 여기에 무엇이든 끼면 그때부터 필터 모델도
-    # 가늘어질 수 있다.
-    assert "build_robot_model(scene," not in src
+    # 자기 필터를 만드는 호출에 붙을 수 있는 것은 실물 손 capsule (필터를 넓히기만 함) 하나뿐이다.
+    # sphere 옵션 같은 것이 끼면 그때부터 필터 모델도 가늘어질 수 있다.
+    assert src.count("build_robot_model(scene,") == 1
+    assert "build_robot_model(scene, extra_capsules=self_filter_extra_capsules)" in src

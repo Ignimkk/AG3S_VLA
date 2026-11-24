@@ -156,7 +156,9 @@ def test_exclusion_is_applied_to_the_constraint_model_only():
     """
     src = inspect.getsource(serve_safe.build_ag3s)
     # 자기 필터는 인자 없이 전신으로 만든다 — 여기에 link 목록이 끼면 곧바로 유령 장애물이다.
-    assert "filter_robot = build_robot_model(scene)" in src
+    # RBY1-REAL: 실물 손 capsule 은 자기 필터에만 opt-in 으로 붙고, 기본 호출은 link 인자 없는 그대로다.
+    assert "filter_robot = (build_robot_model(scene, extra_capsules=self_filter_extra_capsules)" in src
+    assert "if self_filter_extra_capsules else build_robot_model(scene))" in src
     # 제외는 제약 모델을 다시 만드는 자리에서만 일어난다.
     assert src.count("build_constraint_robot_model(") == 2
     assert src.count("build_robot_model(scene)") == 1

@@ -152,7 +152,9 @@ def test_build_ag3s_asks_the_resolver_rather_than_hardcoding_arm_links():
     src = inspect.getsource(serve_safe.build_ag3s)
     assert "link_filter=constraint_link_filter(links)" in src
     # 자기 필터는 예전처럼 인자 없이 전신이다 — 여기에 link 목록이 끼면 곧바로 유령 장애물이다.
-    assert "filter_robot = build_robot_model(scene)" in src
+    # RBY1-REAL: 실물 손 capsule 은 자기 필터에만 opt-in 으로 붙고, 기본 호출은 link 인자 없는 그대로다.
+    assert "filter_robot = (build_robot_model(scene, extra_capsules=self_filter_extra_capsules)" in src
+    assert "if self_filter_extra_capsules else build_robot_model(scene))" in src
     assert "sphere_options" not in inspect.signature(build_robot_model).parameters
 
 
