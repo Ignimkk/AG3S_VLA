@@ -1,0 +1,311 @@
+{
+ "session": "calib_wrist3_1119 (+ v4 intrinsics / head pose start)",
+ "method": "outputs/2026-11-19_rby1_real_calib_wrist3/fit_wrist3.py (he_jo_head_thfree: hand-eye x2 + arm_0..5 joint zero offsets + head pose, corner bundle adjustment over 3 board positions) ; wrist depth scale from board corners (depth_scale_check.py)",
+ "base_frame": "URDF 'base' (robots/rby1/description/models/rby1a/urdf/model.urdf), same as AG3S load_rby1",
+ "camera_convention": "OpenCV (x right, y down, z forward)",
+ "head_fixed_pose": {
+  "torso_deg": [
+   0,
+   45,
+   -90,
+   55,
+   0,
+   0
+  ],
+  "head_deg": [
+   0,
+   -40
+  ],
+  "note": "준비 자세 (collect/env.sh). 바꾸면 다시"
+ },
+ "T_base_headcam_left_eye": [
+  [
+   -0.030303155491727626,
+   -0.7747353039728953,
+   0.6315591243464617,
+   0.18363532720850506
+  ],
+  [
+   -0.9993555710452202,
+   0.01132125980224742,
+   -0.03406276115307275,
+   0.06060220758670639
+  ],
+  [
+   0.019239578688875797,
+   -0.6321843385077766,
+   -0.7745791120068748,
+   1.3201193751843165
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "head_intrinsics": {
+  "raw_left_1280x720": {
+   "K": [
+    [
+     701.04,
+     0.0,
+     611.19
+    ],
+    [
+     0.0,
+     701.04,
+     357.8085
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dist_k1k2p1p2k3": [
+    -0.171937,
+    0.0263437,
+    0.00204343,
+    -0.000114436,
+    0.0
+   ]
+  },
+  "policy_crop_640x480": {
+   "K": [
+    [
+     467.35999999999996,
+     0.0,
+     300.62666666666667
+    ],
+    [
+     0.0,
+     467.35999999999996,
+     238.3723333333333
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dist_k1k2p1p2k3": [
+    -0.171937,
+    0.0263437,
+    0.00204343,
+    -0.000114436,
+    0.0
+   ],
+   "crop": "x∈[160,1120) then x2/3"
+  }
+ },
+ "T_link_right_arm_6_cam": [
+  [
+   -0.9994005445409225,
+   -0.030898273729198063,
+   -0.015615641256865612,
+   0.0030566058025401667
+  ],
+  [
+   -0.03461725948203104,
+   0.8976683994167346,
+   0.43930978822984534,
+   -0.0686449788870648
+  ],
+  [
+   0.000443753604274695,
+   0.43958701228443203,
+   -0.8981999007534934,
+   -0.16812258938369712
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "T_link_left_arm_6_cam": [
+  [
+   0.9996596456713496,
+   -0.02605929210536722,
+   0.0012272372218114695,
+   -0.0026037774904458886
+  ],
+  [
+   -0.02285995574413623,
+   -0.8976562378604267,
+   -0.44010305731003585,
+   0.06767253081480022
+  ],
+  [
+   0.012570411274400959,
+   0.43992521174085,
+   -0.8979464309384833,
+   -0.16971689528213724
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "wrist_intrinsics": {
+  "right": {
+   "K": [
+    [
+     606.3235473632812,
+     0.0,
+     337.20965576171875
+    ],
+    [
+     0.0,
+     606.211181640625,
+     232.04522705078125
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dist": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "serial": "045322074647"
+  },
+  "left": {
+   "K": [
+    [
+     608.2322387695312,
+     0.0,
+     323.7445068359375
+    ],
+    [
+     0.0,
+     607.929443359375,
+     252.5612335205078
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dist": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "serial": "215222079577"
+  }
+ },
+ "residual_px": {
+  "right": {
+   "n": 21,
+   "median": 5.386653278790892,
+   "max_abs": 15.911498940683428
+  },
+  "left": {
+   "n": 16,
+   "median": 6.0828177827019605,
+   "max_abs": 21.410152390996288
+  },
+  "head": {
+   "n": 29,
+   "median": 0.1915000505888991,
+   "max_abs": 3.0530986696786844
+  },
+  "plane_offset_mm_right": {
+   "n": 122,
+   "median": -0.23098153698916657,
+   "max_abs": 10.070097650685728
+  },
+  "plane_offset_mm_left": {
+   "n": 122,
+   "median": -0.04826434955707004,
+   "max_abs": 13.4828296741627
+  }
+ },
+ "depth_bias_mm (D435i aligned - PnP)": {
+  "right": 0.28975038704756595,
+  "left": -2.735439563429837
+ },
+ "usage": "T_base_cam(wrist) = FK_v6(q)[link_*_arm_6] @ T_link_*_arm_6_cam where FK_v6(q) = FK_shipped(q + joint_zero_offsets_rad) (URDF joint origins pre-rotated; parse_urdf joint_zero_offsets / env AG3S_RBY1_JOINT_ZERO_OFFSETS) ; T_base_cam(head) = T_base_headcam_left_eye (head/torso fixed). Joint space (state, actions) stays the measured encoder values. Pair with hand_capsules_v6.json.",
+ "urdf_check_2026-11-14": {
+  "robot_export": "robots/rby1/description/models/rby1a/urdf_from_robot/rby1a_v1.2_from_robot.urdf (UPC 에서 받음, RBY1_A_v1.2)",
+  "fk_vs_repo_urdf_on_50_captures": {
+   "link_torso_5": "0.0 mm / 0.00 deg",
+   "link_right_arm_6": "0.0 mm / 0.00 deg",
+   "link_left_arm_6": "0.0 mm / 0.00 deg",
+   "link_head_2": "60.0 mm (평행이동)",
+   "ee_right / ee_left": "28.7 mm (FT 센서 link 없음, tool 17.4 mm 등)"
+  },
+  "meaning": "손목 hand-eye (link_*_arm_6 기준) 와 head 변환 (보드로 직접) 은 두 URDF 어느 쪽으로도 그대로 유효. ee / head link 를 쓰는 계산 (TCP, 손바닥, head self-filter) 은 로봇 URDF 를 써야 한다.",
+  "residual_source": "사진 한 장 PnP 는 공장 intrinsics 로 RMS 0.21-0.26 px, FK 를 거치면 4.7 / 5.2 px -> 남은 오차는 로봇 운동학 (관절 encoder · 링크 치수) 쪽. 0.3-0.7 m 에서 중앙 약 4 mm, 최대 약 1 cm."
+ },
+ "version": "v6",
+ "T_base_board": [
+  [
+   0.9998461915261684,
+   -0.0057112172544002355,
+   -0.01658237884292206,
+   0.7745677500328804
+  ],
+  [
+   -0.005716678071666642,
+   -0.9999836199190909,
+   -0.000281931439500838,
+   0.023744425861823966
+  ],
+  [
+   -0.016580497050513107,
+   0.00037668419756380447,
+   -0.9998624631550951,
+   0.7184885870075681
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "table_z_m": 0.7131211393678246,
+ "known_limits": [
+  "head stereo (SGBM) reads the board ~1.4% long (0.982-1.000, 14 shots); not corrected (correcting worsened the scene ICP metric).",
+  "hand capsules must be the v6 refit (hand_capsules_v6.json); v1 sits 10-18 mm off the hand under v6.",
+  "joint offsets assume absolute encoders keep their zero; re-check if an arm is re-homed or serviced."
+ ],
+ "wrist_depth_scale": {
+  "right": 0.9980270029449072,
+  "left": 1.0058214375792667,
+  "use": "Pc_m = depth_raw * depth_scale_m_per_unit * wrist_depth_scale[side]"
+ },
+ "why_v4": "v3 는 0.4-0.7 m 만 맞춰, 실제 작업 거리 (0.2-0.35 m) 에서 오른 손목이 테이블을 +3 ~ +7.5 mm 높게 봤다. v4 는 학습에 안 쓴 frame 에서 0.0 ~ +3.2 mm. 보드 재투영은 4.6/5.3 -> 5.4/6.1 px 로 조금 늘었다.",
+ "joint_zero_offsets_rad": {
+  "values": {
+   "right_arm_0": 0.004616247884787858,
+   "right_arm_1": 0.00027331645832150446,
+   "right_arm_2": 0.0004536015580184787,
+   "right_arm_3": -0.003059972984189354,
+   "right_arm_4": 0.018120984811032814,
+   "right_arm_5": 0.01968284847681429,
+   "left_arm_0": 0.0036661085804348234,
+   "left_arm_1": 0.0033380174896914007,
+   "left_arm_2": -0.009965305774374725,
+   "left_arm_3": 0.004103134352208862,
+   "left_arm_4": -0.034726931734724034,
+   "left_arm_5": 0.0014847592841230584
+  },
+  "use": "q_fk = q_measured + offset (arm joints 0-5; arm_6 is folded into hand-eye)"
+ },
+ "why_v6": "v4 wrist chain was off by up to 2 cm at diverse arm poses (held-out board scatter 4.7-12.5 mm, wrist-head 1.7-21.9 mm). v6 on held-out 11-14 / 11-19 morning boards: scatter 1.0-1.8 mm, right-left 2.4 mm, wrist-head 2.6-6.7 mm. head-wrist ICP metric 11.48 -> 12.79 mm (metric insensitive, see README). Adopted 2026-11-19 by user decision."
+}

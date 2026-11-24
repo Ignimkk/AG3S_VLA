@@ -3581,6 +3581,9 @@ class AG3S:
                         and getattr(cfg.esdf, "target_free_coarse_support", "keep")
                         in ("exclude", "exclude_target")):
                     support_cloud = np.asarray(cloud.points, np.float64)
+                # RBY1-REAL RHT: the trail carve's support evidence (only with that mode: the call as before otherwise).
+                rht_obs = ({"observed_points": np.asarray(cloud.points, np.float64)}
+                           if (self.hand_voxel_carve or {}).get("mode") == "real_trail" else {})
                 with profiler.stage("esdf"):
                     esdf_field, esdf_notes = self._build_esdf(
                         # T20: the manipulated object's geometry (last observed when occluded) —
@@ -3606,7 +3609,8 @@ class AG3S:
                         frame_id=self.config.frame_id,
                         frame_index=self.frame_index,
                         **({} if nontarget is None else {"nontarget": nontarget}),
-                        **({} if support_cloud is None else {"support_cloud": support_cloud}))
+                        **({} if support_cloud is None else {"support_cloud": support_cloud}),
+                        **rht_obs)
                 notes.extend(esdf_notes)
                 self._last_esdf_field = esdf_field     # T34 J1: the field band `attach()` measures
                 if esdf_field is not None:
@@ -4453,8 +4457,11 @@ class AG3S:
     def _build_esdf(self, depth_cameras, target, *, support_surfaces=(), support_points=None,
                     destination_points=None, static_geometry=None, robot_state=None,
                     observed_at=None, frame_id="", frame_index=-1, contact_context=None,
-                    execution_path=None, nontarget=None, support_cloud=None):
+                    execution_path=None, nontarget=None, support_cloud=None, observed_points=None):
         """Integrate this frame into the ESDF and return `(field, notes)`.
+
+        `observed_points` (RBY1-REAL RHT) -- this frame's fused, self-filtered cloud; given only with
+        `hand_voxel_carve` mode `real_trail` (its trail frees only voxels this cloud does not support).
 
         `support_cloud` (T44e A8) — the fused cloud the support surfaces were fitted on, given only with
         `esdf.target_free_coarse_support == "exclude"`; the plane under the target ball and its inlier
@@ -4606,7 +4613,11 @@ class AG3S:
         # SL16 HVC: the hand's volume now (and, `trail`, before) -> free in the fine TSDF (off: None, the call as before).
         hand_carve = None
         if self.hand_voxel_carve is not None and cfg.backend == "curobo":
-            hand_carve = self._hand_carve_spec(robot_state, support_surfaces, destination_points, points, target_free_ball)
+            _t_spec = time.perf_counter()
+            hand_carve = self._hand_carve_spec(robot_state, support_surfaces, destination_points, points, target_free_ball,
+                                               observed_points=observed_points)
+            if hand_carve is not None and hand_carve.get("mode") == "real_trail":   # RBY1-REAL RHT timing
+                hand_carve["t_spec_ms"] = round(1e3 * (time.perf_counter() - _t_spec), 1)
         attached_points = None
         if (held_free is None and self._attached is not None and robot_state is not None
                 and self.constraint_robot_model is not None):
@@ -5021,11 +5032,18 @@ class AG3S:
     #: The self-filter model's hand links (Panda; the RB-Y1 server refuses the flag).
     HAND_CARVE_LINKS = ("panda_hand", "panda_leftfinger", "panda_rightfinger")
 
+    #: RBY1-REAL RHT -- the real RB-Y1 hand in the self-filter model: the real hand capsules (`--self-filter-hand-capsules`,
+    #: on `link_<side>_arm_6`), the URDF hold links and the gripper fingers.
+    REAL_HAND_LINK_KEYS = ("arm_6", "ee_", "finger", "gripper")
+
     def _hand_carve_radius_m(self) -> float:
         spec = self.hand_voxel_carve or {}
+        if spec.get("mode") == "real_trail":
+            return float(spec.get("trail_grow_m", 0.0))
         return float(self.HAND_CARVE_TRAIL_M if spec.get("mode") == "trail" else spec.get("radius_m", 0.0))
 
-    def _hand_carve_spec(self, robot_state, support_surfaces, destination_points, target_points, target_ball):
+    def _hand_carve_spec(self, robot_state, support_surfaces, destination_points, target_points, target_ball,
+                         observed_points=None):
         """SL16 HVC -- the volume whose occupied FINE-TSDF voxels the builder frees (`hand_carve_hits`), or None.
 
         `current`: the hand's (`HAND_CARVE_LINKS`) self-filter spheres at `robot_state`, each grown by `radius_m`.
@@ -5036,14 +5054,19 @@ class AG3S:
         inside the manipulated target (its removal ball and its observed points, one fine voxel of margin).
         """
         mode = self.hand_voxel_carve["mode"]
+        real = mode == "real_trail"   # RBY1-REAL RHT
+        history = int(self.hand_voxel_carve.get("history", self.HAND_CARVE_HISTORY)) if real else self.HAND_CARVE_HISTORY
         past = list(self._hand_carve_history)
         if robot_state is not None:   # remember this request's state for the next ones
-            self._hand_carve_history = (past + [np.asarray(robot_state, np.float64).copy()])[-self.HAND_CARVE_HISTORY:]
+            self._hand_carve_history = (past + [np.asarray(robot_state, np.float64).copy()])[-history:]
         model = self._frame_filter_model
         if model is None or robot_state is None:
             return None
         links = np.asarray([str(n) for n in model.sphere_link_names])
-        sel = np.isin(links, self.HAND_CARVE_LINKS)
+        if real:
+            sel = np.asarray([any(k in n for k in self.REAL_HAND_LINK_KEYS) for n in links], bool)
+        else:
+            sel = np.isin(links, self.HAND_CARVE_LINKS)
         if not sel.any():
             return None
 
@@ -5058,6 +5081,40 @@ class AG3S:
             grow = float(self.hand_voxel_carve["radius_m"])
             centres, radii = c0, r0 + grow
             spec.update(r_m=grow)
+        elif real:
+            # RBY1-REAL RHT: the real hand (capsules) now, grown by `current_grow_m`, is freed as it is (the hand is there now:
+            # what the self-filter left of it is the hand); the hand at the previous `history` requests, grown by `trail_grow_m`,
+            # is freed only where this frame's observed cloud has no point within `support_m` (a ghost of the moving hand / the
+            # object in it, which a static obstacle seen now is not).
+            g_cur = float(self.hand_voxel_carve["current_grow_m"])
+            g_tr = float(self.hand_voxel_carve["trail_grow_m"])
+            parts = [hand_at(q) for q in past]
+            n_raw = len(c0) * (1 + len(parts))
+            # RBY1-REAL RHG (2026-11-21, `held_gated`): the held object's spheres now are not freed as they are -- they join the
+            # trail (freed only where this frame observes no point), so an obstacle touching the held object stays in the field
+            held_now = (np.asarray([n.startswith("held:") for n in links[sel]], bool)
+                        if self.hand_voxel_carve.get("held_gated") else np.zeros(len(c0), bool))
+            cur = {"centres": c0[~held_now], "radii": r0[~held_now] + g_cur}
+            if held_now.any():
+                parts = parts + [(c0[held_now], r0[held_now])]
+            if parts:
+                tc = np.concatenate([c for c, _ in parts])
+                tr = np.concatenate([r for _, r in parts]) + g_tr
+                # a hand that did not move (the idle hand, a pause) repeats its spheres every request: one sphere per
+                # 5 mm cell and radius (mm), the largest kept -- the union is the same up to the 5 mm cell
+                key = np.concatenate([np.floor(tc / 0.005), np.round(tr * 1000.0)[:, None]], axis=1)
+                _, first = np.unique(key, axis=0, return_index=True)
+                tc, tr = tc[first], tr[first]
+                centres = np.concatenate([cur["centres"], tc])
+                radii = np.concatenate([cur["radii"], tr])
+            else:
+                centres, radii = cur["centres"], cur["radii"]
+            obs = None if observed_points is None or not len(observed_points) else np.asarray(observed_points, np.float64).reshape(-1, 3)
+            spec.update(r_m=g_tr, current=cur, support_points=obs, support_m=float(self.hand_voxel_carve["support_m"]),
+                        history=len(past), current_mm=g_cur * 1000.0, support_mm=float(self.hand_voxel_carve["support_m"]) * 1000.0,
+                        links=sorted(set(links[sel].tolist())), n_observed=0 if obs is None else int(len(obs)),
+                        n_spheres_raw=int(n_raw), free_weight=float(self.hand_voxel_carve.get("free_weight", 1.0)),
+                        **({"held_gated": int(held_now.sum())} if self.hand_voxel_carve.get("held_gated") else {}))
         else:
             grow = self.HAND_CARVE_TRAIL_M
             parts = [hand_at(q) for q in past] + [(c0, r0)]

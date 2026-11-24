@@ -571,6 +571,18 @@ class SafePolicy:
         self._last_q_now: Optional[np.ndarray] = None
         #: IFG-HSR2 — `(frame, q)` of the request the latch entered CLOSING on (this grasp attempt), or None.
         self._closing_start: Optional[tuple[int, np.ndarray]] = None
+        #: RBY1-REAL RCC (2026-11-20, `serve_safe --latch-carry-closing-only`, default False = as before): with
+        #: `latch_carry_from_closing`, carry the unobserved centroid with the hand only after this attempt entered CLOSING.
+        self.latch_carry_closing_only: bool = False
+        #: RBY1-REAL RCV (2026-11-20, `serve_safe --real-carry-attach`, default None = as before): when the real gripper has
+        #: closed (measured opening < `closed_max` under a closing command, after it was seen open), attach a known volume
+        #: on the palm -- a vertical column of spheres (radius `radius_m`) from the finger centre down to the support plane --
+        #: instead of waiting for the evidence latch and its perception geometry. basket_left bottle injection (H6B,
+        #: outputs/2026-11-20_rby1_real_basket_left_ag3s sec. 11): the carried cup hit the bottle in 12/12 first threats --
+        #: the latch was HELD on only 176/428 carry requests (`reach` from the visible bottom of a tall cup 133 mm > 120 mm)
+        #: and the HELD spheres came from a cup fragment 6.5 cm off, covering none of the lower cup.
+        self.real_carry: Optional[dict[str, float]] = None
+        self._rc_state: dict[str, Any] = {"open_seen": False, "attached": False}
         #: IFG-TOA — the frozen pre-grasp palm goal (`_grasp_anchor_gate`), or None.
         self._grasp_goal: Optional[dict[str, Any]] = None
         self._last_grasp_anchor: dict[str, Any] = {}
@@ -727,6 +739,7 @@ class SafePolicy:
         # 잠금도 에피소드 상태다. 남기면 다음 과제가 지난 과제의 조작 대상을 물려받는다.
         self._latch.reset()
         self._identity.reset()
+        self._rc_state = {"open_seen": False, "attached": False}   # RBY1-REAL RCV
         self._follow_to_streak = 0
         self._last_follow_to = {}
         self._last_violation_rows = None
@@ -1467,6 +1480,96 @@ class SafePolicy:
             # T72 — last: the candidates are checked against this very snapshot (the scene the TrajOpt solves on).
             self._grasp_set_request(q_now, manipulators, context, debug, snapshot)
         return snapshot, q_now, certified
+
+    REAL_CARRY_LABEL = "real_carry"
+
+    def _real_carry_geometry(self, q: np.ndarray, hand: str, parent_link: str, allowed) -> tuple[Any, dict]:
+        """RBY1-REAL RCV — the palm-attached column: sphere centres on the vertical through the finger centre (mean of the
+        grasping fingers' constraint spheres at `q`; without finger spheres, the finger link origins), from that centre down to `bottom + 0.2 r`, spacing r/2
+        (at most `constraint.max_attached_primitives` spheres, evenly spread), where bottom =
+        the highest support plane under the fingers + `floor_gap_m` (no plane: centre - `max_len_m`). Parent = the hold link."""
+        from AG3S.ag3s.constraints.attached import _link_pose_numeric
+        from AG3S.ag3s.robot_models.held_object import HELD_ROLE
+        from AG3S.ag3s.types import AttachedCollisionGeometry, Primitive, PrimitiveType
+        from AG3S.trajopt.linearize import support_planes_of
+
+        rc = self.real_carry
+        r = float(rc["radius_m"])
+        model = self.constraint_robot_model
+        hold = self.hold_links.get(hand, parent_link)
+        fingers = [f for f in allowed if f != hold]
+        C, _ = model.sphere_centers_numeric(np.asarray(q, np.float64))
+        names = np.asarray(model.sphere_link_names)
+        m = np.isin(names, fingers)
+        if m.any():
+            top = np.asarray(C, np.float64)[m].mean(axis=0)
+        elif fingers:            # a model without finger spheres: the finger link origins
+            top = np.mean([_link_pose_numeric(model, np.asarray(q, np.float64), f)[:3, 3] for f in fingers], axis=0)
+        else:
+            raise ValueError(f"no grasping finger links in {tuple(allowed)}")
+        planes = (np.zeros((0, 4)) if self._last_constraint_set is None
+                  else np.asarray(support_planes_of(self._last_constraint_set), np.float64).reshape(-1, 4))
+        zs = [float((p[3] - p[0] * top[0] - p[1] * top[1]) / p[2]) for p in planes if p[2] > 0.9]
+        zs = [z for z in zs if z < top[2] - 0.02]
+        bottom = (max(zs) + float(rc["floor_gap_m"])) if zs else top[2] - float(rc["max_len_m"])
+        # lowest centre at bottom + 0.2 r: the bottom sphere reaches 0.8 r below the object's foot, so the foot edge (radius up
+        # to ~r) is still inside it once lifted. With + 0.6 r (H6D) the column ended at the cup's foot and the foot edge hit
+        # the bottle 0.9-2.8 cm deep in 11/12 first threats (support planes are not obstacles for held rows, T34 J1).
+        z_low = min(top[2], bottom + 0.2 * r)
+        # spacing r/2, but never more spheres than the constraint keeps (`constraint.max_attached_primitives`, default 4:
+        # beyond it the rest is dropped and the frame is `geometry_incomplete` -> HOLD on every request, H6C 18:52)
+        cap = int(getattr(getattr(getattr(self.ag3s, "config", None), "constraint", None), "max_attached_primitives", 4) or 4)
+        n = min(cap, max(1, int(np.ceil((top[2] - z_low) / (0.5 * r))) + 1))
+        centres_base = np.array([[top[0], top[1], z] for z in np.linspace(top[2], z_low, n)])
+        Ti = np.linalg.inv(_link_pose_numeric(model, np.asarray(q, np.float64), hold))
+        centres_parent = centres_base @ Ti[:3, :3].T + Ti[:3, 3]
+        prims = [Primitive(type=PrimitiveType.SPHERE, center=c, dimensions=np.array([r, r, r]), semantic_role=HELD_ROLE)
+                 for c in centres_parent]
+        geom = AttachedCollisionGeometry(parent_link=str(hold), T_parent_object=np.eye(4), primitives=prims,
+                                         allowed_contact_links=frozenset(str(a) for a in allowed),
+                                         label=self.REAL_CARRY_LABEL)
+        info = {"top_m": [round(float(v), 4) for v in top], "bottom_z_m": round(float(bottom), 4),
+                "support_z_m": None if not zs else round(max(zs), 4), "n_spheres": int(n), "radius_m": r,
+                "hold_link": str(hold)}
+        return geom, info
+
+    def _real_carry_step(self, q: np.ndarray, signal, hand: str, parent_link: str, allowed) -> dict:
+        """RBY1-REAL RCV — attach / detach the palm column from the measured gripper alone (see `real_carry`)."""
+        from AG3S.ag3s.constraints.attached import AttachRejected
+
+        rc, st = self.real_carry, self._rc_state
+        rec: dict[str, Any] = {"action": None, "opening": signal.opening, "last_command": signal.last_command}
+        att = getattr(self.ag3s, "attached", None)
+        if st["attached"] and (att is None or getattr(att, "label", None) != self.REAL_CARRY_LABEL):
+            st["attached"] = False          # detached elsewhere (latch detach / reset)
+        op = signal.opening
+        if not signal.available or op is None:
+            rec["why"] = "no gripper feedback"
+        elif op >= float(rc["open_min"]):
+            st["open_seen"] = True
+            if st["attached"]:
+                self.ag3s.detach()
+                self._grasp_state_version += 1
+                st["attached"] = False
+                rec["action"] = "detach_opened"
+        elif (not st["attached"] and st["open_seen"] and att is None and op < float(rc["closed_max"])
+              and signal.last_command is not None
+              and float(signal.last_command) < float(self._latch.config.gripper_closed_below)):
+            try:
+                geom, info = self._real_carry_geometry(q, hand, parent_link, allowed)
+                rec.update(info)
+                self.ag3s.attach(geom, robot_state=q, parent_link=info["hold_link"], allowed_contact_links=allowed,
+                                 label=self.REAL_CARRY_LABEL, hold_link=info["hold_link"])
+                self._grasp_state_version += 1
+                st["attached"] = True
+                rec["action"] = "attach"
+                print(f"[safe_policy] real_carry attach: opening {op:.3f}, column {info['n_spheres']} spheres "
+                      f"r {info['radius_m'] * 1000:.0f} mm, bottom z {info['bottom_z_m']:.3f}")
+            except (AttachRejected, ValueError) as exc:
+                rec["rejected"] = exc.record() if isinstance(exc, AttachRejected) else f"{type(exc).__name__}: {exc}"
+        rec["attached"] = bool(st["attached"])
+        rec["open_seen"] = bool(st["open_seen"])
+        return rec
 
     def _close_seed_request(self, q_now: np.ndarray, manipulators) -> None:
         """SL-PE1 — where the incoming chunk closes the hand, given to AG3S before this request's grounding.
@@ -2343,6 +2446,10 @@ class SafePolicy:
                 frame, q_seen = int(cs[0]), np.asarray(cs[1], np.float64).reshape(-1)
                 out["carry_start"] = "closing_start"
             out["carry_frame"] = frame
+            if cs is None and self.latch_carry_closing_only:
+                # RBY1-REAL RCC: no CLOSING yet in this attempt -> the object has not ridden the hand; observed reach.
+                out["reason"] = "before_closing"
+                return out
         if q_seen.shape[0] != q.shape[0]:
             out["reason"] = f"seen_state_length {q_seen.shape[0]} != {q.shape[0]}"
             return out
@@ -2508,7 +2615,10 @@ class SafePolicy:
         rejected = None
         revoked = None
         assisted = bool(((event.evidence or {}).get("attach_assist") or {}).get("assisted"))
-        if event.attach:
+        # RBY1-REAL RCV: the real-carry volume is already on the palm -> the latch's HELD keeps it (no perception snapshot).
+        rc_keep = bool(event.attach and self.real_carry is not None and self._rc_state["attached"]
+                       and getattr(self.ag3s, "attached", None) is not None)
+        if event.attach and not rc_keep:
             try:
                 if not usable:
                     raise AttachRejected("manipulated object has no usable geometry",
@@ -2548,6 +2658,7 @@ class SafePolicy:
         elif event.detach:
             self.ag3s.detach()
             self._grasp_state_version += 1
+            self._rc_state["attached"] = False   # RBY1-REAL RCV: whatever was attached is gone
             # T26: 목적지는 AG3S 의 것이고 에피소드 동안 남는다 (여기서 지우지 않는다).
             if event.revoked:
                 # T34 J2: 거짓 attach 회수. 조작 대상은 쥔 구가 아니라 다시 **자기 anchor**(마지막으로
@@ -2629,6 +2740,10 @@ class SafePolicy:
             except Exception as exc:  # noqa: BLE001 — 측정이 판정을 죽이지 않는다
                 self._last_grasp_record["tip_alignment"] = {
                     "error": f"{type(exc).__name__}: {exc}"}
+        if self.real_carry is not None:   # RBY1-REAL RCV (off: this block does not exist for the call)
+            rc_rec = self._real_carry_step(q, signal, hand, parent_link, allowed)
+            rc_rec["latch_attach_kept_volume"] = rc_keep
+            self._last_grasp_record["real_carry"] = rc_rec
         if self._last_grasp_record["transition"]:
             print(f"[safe_policy] grasp {phase_before.value} -> {self._latch.phase.value}: "
                   f"{event.note}")
