@@ -602,3 +602,12 @@ Step 4 종료 시점의 다음 구성 작업은 Step 5: 공식 template과 manus
 
 - 질문: 원고 `exp_section/04_experiments.tex` 아래 블록의 투영값 (\proj) 행 — AEGIS (official code) · AEGIS (GT) · Multi-link CBF$^\ast$ · KNOWS$^\ast$ · generic geometry · external segmentation — 이 결과 기록 §3.1 의 11-11 결정 (baseline 은 원문 보고값과 비교, 통제 baseline 삭제) 과 맞지 않으니 뺄지.
 - 사용자: "빼지말고 그대로 두세요". 행 · 값 · 빨간 투영 표시를 바꾸지 않는다. 결과 기록 §3.1 도 그대로 (두 문서의 차이는 알려진 상태로 남김).
+
+## 2026-11-16 18:5x KST — supplement 그림 FS-twin-identity (중복 물체 구별) 생성
+
+- 요청: 사용자 "중복된 객체 구별하기 위한 방법으로 설명과 함께 이미지를 논문에 사용하기 좋게 편집".
+- 산출: `paper/figures/supp_twin_identity/supp-twin-identity.{pdf,png,json}`, `caption.tex`; script `paper/tools/plotting/supp_twin_identity.py` (CPU, 기존 기록만 읽음). 사본 `outputs/2026-11-13_supplement_후보/14_중복물체_구별/`.
+- 자료 유형: [M] offline replay. (d) = action-head 실험 summary.json (sha256은 sidecar), (e) = identity-centering summary.json layer 8 V0 · V1. closed-loop SR · SSR은 재지 않았다.
+- 예시 선택 규칙 (caption에 명시): held-out 쥐기 전 head view 중 두 bowl ≥ 64 px, 상속 unit 정점 = 쌍둥이 · 선택 unit 정점 = 대상인 첫 view → `libero9s7 / libero_spatial_t8_e0`, t 20. 결과 기반 선택이므로 방향별 count (27 대 0, 전체 243)를 caption과 sidecar에 함께 적었다. 이전 사전 고정 예시 (`ahs-example`)는 두 unit 모두 대상을 놓친 장면이라 쓰지 않았다.
+- 확인: PDF font 1개 (DejaVuSans, embedded · subset), 제목 · legend 겹침 없음 (2회 수정 후 육안 확인).
+- 한계: Tab. 1 동결 판은 L8H2로 돌았다. 이 그림을 본문 head 선택 문단의 근거로 쓰려면 원고가 L12H3를 쓰는 판과 맞아야 한다. close-seed grounding (손 닫는 지점 아래 물체)은 그림에 넣지 않았다.
