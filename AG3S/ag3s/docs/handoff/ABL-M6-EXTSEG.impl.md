@@ -116,6 +116,10 @@ source scripts/setup/env.sh; CUDA_VISIBLE_DEVICES="" JAX_PLATFORMS=cpu OMP_NUM_T
 | 4 | `test_launcher_dry_run_has_no_client_segmentation_flag` | `launch_libero_paired.server_argv` 에 flag, client argv 에 `--oracle-seg` 없음 |
 | 5 | `test_flag_off_server_has_no_mask_and_refuses_one`, `test_earlier_versions_keep_their_record_keys` | 꺼짐: 서버 · info · metadata 그대로 |
 
+(3) 실제 Grounded-SAM-2 CPU 확인 (scratch script `gsam2_cpu_smoke.py`, test 밖, 2026-11-16 05:4x): 실제 sidecar (`/mnt/dev/AG3S_VLA/.venv-baselines`, `CUDA_VISIBLE_DEVICES=""`) 에서 `GroundedSAM2Provider` (grounding-dino-tiny + sam2.1-hiera-large — smoke preset 의 sam2.1-hiera-tiny 는 offline cache 에 없음) 를 `ExternalTargetMask.apply` 로 Tab. 1 기록 frame 2 개 (t0 e13 call 0 · 6) 에 돌림: code 영상 uint8 (256, 256) = depth 크기, 기록 key 모두 있음, sidecar close 0. CPU 지연 camera 당 6–13 s (GPU 값 아님). **내용 관찰:** tiny detector 는 두 frame 모두 그릇이 아닌 물체를 "black bowl" 로 잡았다 (call 6 head = 검은 서랍장 8,096 px, call 0 wrist = 회색 구 1,568 px; call 0 head not found). base detector 의 결과가 아니므로 행 6 의 품질로 읽지 않는다 — 다만 오인식 mask 는 `pipeline` identity 와 어긋나 그 frame 을 estimated extent 로 보낸다 (설계 3). overlay: `outputs/2026-11-16_abl_m6_extseg_cpu_smoke/` (worktree, git 제외).
+
+sweep (`tests/benchmark tests/trajopt -k "version or flag"`, t41b · t41c · t43q 제외, 22.5 min): **458 passed, 42 skipped, 10 failed** = 알려진 base 실패 그대로 (7 `hsr6_panda_kv_L4.npz` 없음: abox · termsoff · hfq · oraclegt ×2 · oraclevol ×2; 1 `test_sl_gtto_gt_perception::test_only_the_gt_versions_require_the_segmentation` = 기존 `…-rs-tro-gto` 가 원인, -m6 아님; 2 `test_launcher_record_constraints` worktree).
+
 추가 (scratch script, test 밖): 변경 전 (`280f53dc`) 과 뒤의 **모든 판 1,392 + 기본 argv** 의 `version_flag_values` 를 JSON 으로 떠서
 비교 → 새 판 하나 외 **차이 0** (key · 값).
 
