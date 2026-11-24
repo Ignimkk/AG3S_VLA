@@ -5340,3 +5340,6 @@ Tab. 2 LIBERO-Safety 60 ep: π0.5 단독 성공 37 · 위반 1, AG3S 성공 27 �
 
 ### 2026-11-16 12:20 — 본문 ablation 행 6 (외부 분할기) 끝, 행 3 시작 (sdm-f6 SL-AUD 세션)
 행 6 (`-m6`, Grounded-SAM-2 mask 를 GT 경로의 code image 자리에) 160 ep TSR · SSR · CAR 0.531 · 0.488 · 0.763 vs AG3S full 0.556 · 0.506 · 0.769 — 1/10 흔들림 안. 외부 mask found 91.5 %, 지연 중앙값 248 ms. 사용자 결정: Tab. 1 baseline 행은 돌리지 않음. 표 모음 `outputs/2026-11-16_paper_tables/`. 계획서 §9.45.
+
+### 2026-11-16 20:50 – 20:5x — 본문 ablation 행 2 (dense geometry, 한 규칙) 끝 (sdm-f6 SL-AUD 세션)
+행 2 (`-m2`, 대상 늘 장애물 · 부착 없음, HEAD 85a44ce8, 14:43–20:50) 160 ep TSR · SSR · CAR 0.225 · 0.163 · 0.769 vs 행 4 0.625 · 0.450 · 0.663 · AG3S full 0.556 · 0.506 · 0.769 · π0.5 0.700 · 0.219 · 0.225. 실패 124 중 97 이 충돌 없는 시간 초과 (full 42): 대상을 장애물로 두면 gripper 가 다가가지 못한다 (TO 수정 call 0.46 vs 0.35, 기준 궤적 위반 중앙값 4.2 vs 0.0 mm). 본문 ablation 측정 행 (1 · 2 · 4 · 5 · 6) 모두 참. 표 `outputs/2026-11-16_paper_tables/README.md`, 계획서 §9.45.
