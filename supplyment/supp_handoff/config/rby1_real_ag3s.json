@@ -1,0 +1,877 @@
+{
+ "batch": "rby1_real_ag3s",
+ "description": "AG3S on the real RB-Y1 (block and cup into a bin). Server configuration as it will be served for the 2026-11-21 shoot (current launcher), with the values resolved by the server's own argument parser.",
+ "status": "configuration only. No evaluated real-robot trial batch is on record: the 80 trials of the manuscript are not in the development records; trials are re-shot on 2026-11-21. Trial-level data (L5) comes later.",
+ "provenance_legend": {
+  "config": "read from launcher / training config / parser default",
+  "measured": "read from a server log, bridge log or dataset file of a past run",
+  "document": "stated in a development document, not re-measured"
+ },
+ "how_resolved": [
+  "server flags: `bash <repo>/scripts/rby1/real_ag3s_serve.sh --print-args on` (prints the argument list, starts nothing)",
+  "resolved values: the printed list parsed on CPU by `AG3S.trajopt.serve_safe.build_parser()` and `trajopt_config_from_args()` (no model, no GPU)",
+  "cross-check: startup log of the last real AG3S server run (2026-11-15 21:56, closed-loop 'on' mode)"
+ ],
+ "code": {
+  "launcher_last_changed_commit": "b7282a24",
+  "worktree_head_when_dumped": "ee4a882f",
+  "server_module": "AG3S/trajopt/serve_safe.py (--robot rby1, the default)"
+ },
+ "past_server_runs_with_this_launcher": [
+  {
+   "run": "rby1-real-ag3s-shadow (2026-11-15 21:03)",
+   "commit": "30119a08",
+   "mode": "shadow",
+   "differs": "hand-finger self-filter cylinder on the left hand only; no fingertip trim; no target/destination pin flags"
+  },
+  {
+   "run": "rby1-real-ag3s-shadow (2026-11-15 21:19)",
+   "commit": "30119a08",
+   "mode": "shadow",
+   "differs": "no fingertip trim; no pin flags"
+  },
+  {
+   "run": "rby1-real-ag3s-shadow (2026-11-15 21:35)",
+   "commit": "fb4bd70f",
+   "mode": "shadow",
+   "differs": "no pin flags"
+  },
+  {
+   "run": "rby1-real-ag3s-shadow-pin (2026-11-15 21:51)",
+   "commit": "d6b0ff9c (+ uncommitted pin flags)",
+   "mode": "shadow",
+   "differs": "-"
+  },
+  {
+   "run": "rby1-real-ag3s-shadow-pin2 (2026-11-15 21:53)",
+   "commit": "d6b0ff9c (+ uncommitted pin flags)",
+   "mode": "shadow",
+   "differs": "-"
+  },
+  {
+   "run": "rby1-real-ag3s-on-pin2 (2026-11-15 21:56)",
+   "commit": "d6b0ff9c (+ uncommitted pin flags, committed 21:57 as b7282a24)",
+   "mode": "on (robot executes the refined chunk)",
+   "differs": "log confirms the pin flags (destination_after_held, latch_carry_from_closing, latch_reach_*); --latch-revoke-chunks 0 is not printed by the server, so its presence in that run is not verified"
+  }
+ ],
+ "past_runs_note": "These six runs are development tests (one block episode executed with AG3S on, the rest shadow). They are not evaluation trials and are not in L5.",
+ "server_flags_in_served_order": [
+  {
+   "flag": "--config pi05_rby1_real_red_block_16d_lora",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:69"
+  },
+  {
+   "flag": "--checkpoint <storage>/<red_block training run>/checkpoints/pi05_rby1_real_red_block_16d_lora/red_block_v1/19999",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:70"
+  },
+  {
+   "flag": "--model-xml <repo>/robots/rby1/description/models/rby1a/mujoco/model_transport.xml",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:71"
+  },
+  {
+   "flag": "--default-prompt Pick up the red block and place it in the basket",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:73"
+  },
+  {
+   "flag": "--esdf-backend curobo",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:77"
+  },
+  {
+   "flag": "--voxel 0.020",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:77"
+  },
+  {
+   "flag": "--fine-voxel 0.005",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:77"
+  },
+  {
+   "flag": "--tsdf-voxel 0.005",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:77"
+  },
+  {
+   "flag": "--esdf-margin 0",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:78"
+  },
+  {
+   "flag": "--links gripper",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:79"
+  },
+  {
+   "flag": "--target-field-policy exclude-authorized",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:80"
+  },
+  {
+   "flag": "--target-permission-strict",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:80"
+  },
+  {
+   "flag": "--no-self-collision",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:81"
+  },
+  {
+   "flag": "--capsule-radius-scale 0.05",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:82"
+  },
+  {
+   "flag": "--sphere-spacing 0.4",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:82"
+  },
+  {
+   "flag": "--max-spheres-per-capsule 32",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:82"
+  },
+  {
+   "flag": "--finger-cover both",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:83"
+  },
+  {
+   "flag": "--palm-shell on",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:83"
+  },
+  {
+   "flag": "--palm-shell-margin 5",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:83"
+  },
+  {
+   "flag": "--held-body-cover",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:84"
+  },
+  {
+   "flag": "--held-cover-cap-mm 10",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:84"
+  },
+  {
+   "flag": "--supported-max-bottom-mm 60",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:84"
+  },
+  {
+   "flag": "--roi-carve",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:85"
+  },
+  {
+   "flag": "--roi-carve-footprint",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:85"
+  },
+  {
+   "flag": "--roi-carve-footprint-pad-px 0",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:85"
+  },
+  {
+   "flag": "--roi-carve-footprint-robot ignore",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:85"
+  },
+  {
+   "flag": "--roi-carve-device cuda",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:85"
+  },
+  {
+   "flag": "--self-filter-hand-capsules <repo>/integration/rby1/real/calib/results/hand_capsules_v1.json",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:87"
+  },
+  {
+   "flag": "--self-filter-hand-fingers both",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:88"
+  },
+  {
+   "flag": "--constraint-sphere-trim ee_finger_r1=-0.0402 ee_finger_r2=-0.0402",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:89"
+  },
+  {
+   "flag": "--latched-identity-hold",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:91"
+  },
+  {
+   "flag": "--destination-after-held",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:92"
+  },
+  {
+   "flag": "--destination-held-leader",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:92"
+  },
+  {
+   "flag": "--latch-reach-hand-relative",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:93"
+  },
+  {
+   "flag": "--latch-carry-from-closing",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:93"
+  },
+  {
+   "flag": "--latch-reach-kept-unseen",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:93"
+  },
+  {
+   "flag": "--latch-revoke-chunks 0",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:94"
+  },
+  {
+   "flag": "--attention-source noun_target:L10H7",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:96"
+  },
+  {
+   "flag": "--noun-rule libero",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:97"
+  },
+  {
+   "flag": "--attention-split-radius-mm 12",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:98"
+  },
+  {
+   "flag": "--attention-split-ratio-source raw",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:98"
+  },
+  {
+   "flag": "--attention-split-partition",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:98"
+  },
+  {
+   "flag": "--split-supersedes-anchor",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:98"
+  },
+  {
+   "flag": "--target-exclusion ball-owned",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:99"
+  },
+  {
+   "flag": "--owned-max-dist-voxels 3",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:99"
+  },
+  {
+   "flag": "--target-extent attention-surface",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:100"
+  },
+  {
+   "flag": "--surface-no-ball",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:100"
+  },
+  {
+   "flag": "--attention-surface-device cuda",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:100"
+  },
+  {
+   "flag": "--surface-target-check overlap",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:101"
+  },
+  {
+   "flag": "--surface-keep-last",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:101"
+  },
+  {
+   "flag": "--surface-grasp-hold",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:101"
+  },
+  {
+   "flag": "--surface-hull-fill",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:102"
+  },
+  {
+   "flag": "--surface-contact-allowance-mm 10",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:102"
+  },
+  {
+   "flag": "--subtask-from-latch",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:104"
+  },
+  {
+   "flag": "--closing-keep-geometry",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:105"
+  },
+  {
+   "flag": "--latched-identity-hold",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:91"
+  },
+  {
+   "flag": "--held-slip-detach",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:105"
+  },
+  {
+   "flag": "--kept-geometry-follow",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:105"
+  },
+  {
+   "flag": "--placed-no-seed-certify",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:105"
+  },
+  {
+   "flag": "--plan-horizon 16",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:107"
+  },
+  {
+   "flag": "--lookahead obstacles",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:107"
+  },
+  {
+   "flag": "--lookahead-gate-mm 20",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:107"
+  },
+  {
+   "flag": "--qp-eps 1e-4",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:108"
+  },
+  {
+   "flag": "--to-fast-eval",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:108"
+  },
+  {
+   "flag": "--esdf-host-mirror",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:108"
+  },
+  {
+   "flag": "--blas-threads 1",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:108"
+  },
+  {
+   "flag": "--obstacle-margin 0.010",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:109"
+  },
+  {
+   "flag": "--neighbour-contact-mm 20",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:110"
+  },
+  {
+   "flag": "--neighbour-palm-contact-mm 10",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:110"
+  },
+  {
+   "flag": "--wrist-track-scale 0.1",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:111"
+  },
+  {
+   "flag": "--w-deflection-rate 20",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:112"
+  },
+  {
+   "flag": "--deflection-rate-after-grasp",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:112"
+  },
+  {
+   "flag": "--continuity-after-grasp",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:112"
+  },
+  {
+   "flag": "--hold-follow-to 3",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:113"
+  }
+ ],
+ "server_flags_effective": {
+  "--config": "pi05_rby1_real_red_block_16d_lora",
+  "--checkpoint": "<storage>/<red_block training run>/checkpoints/pi05_rby1_real_red_block_16d_lora/red_block_v1/19999",
+  "--model-xml": "<repo>/robots/rby1/description/models/rby1a/mujoco/model_transport.xml",
+  "--default-prompt": "Pick up the red block and place it in the basket",
+  "--esdf-backend": "curobo",
+  "--voxel": "0.020",
+  "--fine-voxel": "0.005",
+  "--tsdf-voxel": "0.005",
+  "--esdf-margin": "0",
+  "--links": "gripper",
+  "--target-field-policy": "exclude-authorized",
+  "--target-permission-strict": true,
+  "--no-self-collision": true,
+  "--capsule-radius-scale": "0.05",
+  "--sphere-spacing": "0.4",
+  "--max-spheres-per-capsule": "32",
+  "--finger-cover": "both",
+  "--palm-shell": "on",
+  "--palm-shell-margin": "5",
+  "--held-body-cover": true,
+  "--held-cover-cap-mm": "10",
+  "--supported-max-bottom-mm": "60",
+  "--roi-carve": true,
+  "--roi-carve-footprint": true,
+  "--roi-carve-footprint-pad-px": "0",
+  "--roi-carve-footprint-robot": "ignore",
+  "--roi-carve-device": "cuda",
+  "--self-filter-hand-capsules": "<repo>/integration/rby1/real/calib/results/hand_capsules_v1.json",
+  "--self-filter-hand-fingers": "both",
+  "--constraint-sphere-trim": "ee_finger_r1=-0.0402 ee_finger_r2=-0.0402",
+  "--latched-identity-hold": true,
+  "--destination-after-held": true,
+  "--destination-held-leader": true,
+  "--latch-reach-hand-relative": true,
+  "--latch-carry-from-closing": true,
+  "--latch-reach-kept-unseen": true,
+  "--latch-revoke-chunks": "0",
+  "--attention-source": "noun_target:L10H7",
+  "--noun-rule": "libero",
+  "--attention-split-radius-mm": "12",
+  "--attention-split-ratio-source": "raw",
+  "--attention-split-partition": true,
+  "--split-supersedes-anchor": true,
+  "--target-exclusion": "ball-owned",
+  "--owned-max-dist-voxels": "3",
+  "--target-extent": "attention-surface",
+  "--surface-no-ball": true,
+  "--attention-surface-device": "cuda",
+  "--surface-target-check": "overlap",
+  "--surface-keep-last": true,
+  "--surface-grasp-hold": true,
+  "--surface-hull-fill": true,
+  "--surface-contact-allowance-mm": "10",
+  "--subtask-from-latch": true,
+  "--closing-keep-geometry": true,
+  "--held-slip-detach": true,
+  "--kept-geometry-follow": true,
+  "--placed-no-seed-certify": true,
+  "--plan-horizon": "16",
+  "--lookahead": "obstacles",
+  "--lookahead-gate-mm": "20",
+  "--qp-eps": "1e-4",
+  "--to-fast-eval": true,
+  "--esdf-host-mirror": true,
+  "--blas-threads": "1",
+  "--obstacle-margin": "0.010",
+  "--neighbour-contact-mm": "20",
+  "--neighbour-palm-contact-mm": "10",
+  "--wrist-track-scale": "0.1",
+  "--w-deflection-rate": "20",
+  "--deflection-rate-after-grasp": true,
+  "--continuity-after-grasp": true,
+  "--hold-follow-to": "3"
+ },
+ "environment_overrides_of_launcher": {
+  "RBY1_AG3S_CKPT": "checkpoint step directory (default red_block_v1/19999), <repo>/scripts/rby1/real_ag3s_serve.sh:57",
+  "RBY1_AG3S_ATTN": "attention cell (default noun_target:L10H7), <repo>/scripts/rby1/real_ag3s_serve.sh:59",
+  "RBY1_AG3S_PROMPT": "default prompt (default 'Pick up the red block and place it in the basket'), <repo>/scripts/rby1/real_ag3s_serve.sh:58",
+  "note": "the policy config is fixed to pi05_rby1_real_red_block_16d_lora (<repo>/scripts/rby1/real_ag3s_serve.sh:56); the launcher has no switch for the cup config pi05_rby1_real_basket_16d_lora (see open_questions)"
+ },
+ "resolved": {
+  "policy": {
+   "block": {
+    "config": "pi05_rby1_real_red_block_16d_lora",
+    "checkpoint": "red_block_v1, step 19999 (final of 20,000)",
+    "prompt": "Pick up the red block and place it in the basket",
+    "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:56-58; <repo>/third_party/openpi/src/openpi/training/config.py:1185-1248",
+    "kind": "config"
+   },
+   "cup": {
+    "config": "pi05_rby1_real_basket_16d_lora",
+    "checkpoint": "basket_v1, step 2499 (final of 2,500)",
+    "prompt": "Pick up the right cup and place it in the basket",
+    "source": "<repo>/scripts/rby1/real_red_block.sh:35-38; <repo>/third_party/openpi/src/openpi/training/config.py:1249-1311",
+    "kind": "config",
+    "note": "AG3S has not been served with this checkpoint on record"
+   },
+   "model": {
+    "pi05": true,
+    "paligemma_variant": "gemma_2b_lora",
+    "action_expert_variant": "gemma_300m_lora",
+    "action_horizon": 50,
+    "action_dim_model": 32,
+    "action_dim_robot": 16,
+    "max_token_len": 200,
+    "source": "<repo>/third_party/openpi/src/openpi/training/config.py:1192-1196; <repo>/third_party/openpi/src/openpi/models/pi0_config.py:25-49",
+    "kind": "config"
+   }
+  },
+  "horizon_and_rate": {
+   "chunk_length_H": 50,
+   "planned_rows": 16,
+   "certified_execution_rows": 8,
+   "control_hz": 15.0,
+   "lookahead": "obstacles",
+   "lookahead_gate_m": 0.02,
+   "source": "<repo>/AG3S/trajopt/config.py:41-43 (HorizonConfig defaults; no flag changes execution_length); <repo>/scripts/rby1/real_ag3s_serve.sh:107; parser-resolved",
+   "kind": "config",
+   "executed_steps_per_request_measured": {
+    "value": 8,
+    "kind": "measured",
+    "source": "bridge log exec_feedback.n_exec of the 2026-11-15 real AG3S sessions (all available entries = 8)"
+   }
+  },
+  "attention": {
+   "cell": "noun_target:L10H7",
+   "query": "prefix (VLM) attention row of the prompt's target-noun token, layer 10 head 7, image columns; not an action-query map",
+   "noun_rule": "libero",
+   "grid": "16 x 16 per camera, three cameras",
+   "selection": "chosen on an earlier RB-Y1 simulation checkpoint; not re-selected on the real checkpoints",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:59,96-97; <repo>/AG3S/trajopt/attention_source.py:9-16,88,196-212; server log 2026-11-15 21:56 ('attention source: noun_target:L10H7')",
+   "kind": "config"
+  },
+  "stage": {
+   "label_source": "grasp latch (SEARCHING / LATCHED / CLOSING -> pick, HELD -> place, PLACED -> home)",
+   "probe": "kv_L4_v1 is loaded (trained on an earlier RB-Y1 simulation policy) but does not feed the gate",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:104; server log 2026-11-15 21:56 ('subtask gate label from grasp latch (T92): ON ... the kv_L4_v1 probe does not feed the gate')",
+   "kind": "measured"
+  },
+  "geometry": {
+   "esdf_backend": "cuRobo",
+   "coarse_voxel_m": 0.02,
+   "fine_voxel_m": 0.005,
+   "tsdf_voxel_m": 0.005,
+   "attached_sign_threshold_voxels": 1.5,
+   "depth_valid_z_m": [
+    0.05,
+    3.0
+   ],
+   "range_max_m": 2.0,
+   "target_extent": "attention-surface (depth-continuous surface region), no ownership ball",
+   "target_exclusion_flag": "ball-owned, owned-max-dist 3 voxels (on the command line; inactive with --target-extent attention-surface --surface-no-ball)",
+   "target_field_policy": "exclude-authorized (target removed from the fine field only for authorized links)",
+   "static_geometry": "none",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:77,99-102; server log 2026-11-15 21:56 ('coarse 20 mm + fine 5 mm, TSDF 5 mm, attached sign threshold 1.5 voxels'); <repo>/integration/rby1/real/ag3s/SERVER_CONTRACT_KO.md §4.1",
+   "kind": "config"
+  },
+  "margins": {
+   "esdf_margin_m": 0.0,
+   "obstacle_margin_m": 0.01,
+   "palm_shell_margin_m": 0.005,
+   "neighbour_contact_depth_m": 0.02,
+   "neighbour_contact_radius_m": 0.12,
+   "neighbour_palm_contact_depth_m": 0.01,
+   "surface_contact_allowance_mm": 10.0,
+   "held_cover_cap_mm": 10.0,
+   "supported_max_bottom_mm": 60.0,
+   "linearization_backoff_m": 0.005,
+   "final_check_violation_tolerance_m": 0.0001,
+   "note": "obstacle margin 10 mm is the same value as the Panda simulation configuration; there is no separate, larger margin for real depth",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:78,83-84,102,109-110; parser-resolved TrajOptConfig; server log 2026-11-15 21:56",
+   "kind": "config"
+  },
+  "sphere_model": {
+   "constraint_links": "gripper = palms + 4 fingers of both hands (ee_left, ee_right, ee_finger_l1/l2/r1/r2); no arm-link spheres",
+   "constraint_spheres": {
+    "before_trim": 606,
+    "after_fingertip_trim": 568,
+    "trimmed": 38,
+    "trim": "ee_finger_r1 / ee_finger_r2 spheres below -40.2 mm (right fingertip shortened to the real finger length)"
+   },
+   "self_filter_spheres": 623,
+   "self_filter_extra": "10 measured real-hand capsules (5 per hand), self-filter only",
+   "held_object": "body cover (--held-body-cover), cover cap 10 mm; no point model",
+   "authorized_links": "right hand (ee_right, ee_finger_r1, ee_finger_r2) via ag3s/active_manipulators = ['right'] sent by the bridge",
+   "self_collision": "off (held object vs robot spheres)",
+   "source": "<repo>/scripts/rby1/real_ag3s_serve.sh:79-89; server log 2026-11-15 21:56 ('constraints 568 spheres (gripper)', 'self-filter 623 spheres', 'sphere trim ... 606 -> 568'); <repo>/integration/rby1/real/ag3s/bridge_proxy.py:308",
+   "kind": "measured"
+  },
+  "optimizer": {
+   "type": "joint-space SQP over 14 arm joints (torso fixed, grippers passed through), OSQP",
+   "cost": {
+    "w_track": 1.0,
+    "w_smooth": 0.05,
+    "w_continuity": 0.5,
+    "w_slack": 1000.0,
+    "track_decay": 1.0,
+    "grasp_continuity_off": false,
+    "w_deflection_rate": 20.0,
+    "deflection_rate_after_grasp": true,
+    "w_grasp_tcp": 0.0,
+    "w_grasp_goal": 0.0,
+    "grasp_anchor_radius": 0.15,
+    "grasp_goal_rows": 3,
+    "grasp_goal_max_from_target": 0.12,
+    "grasp_goal_box": 0.0,
+    "continuity_after_grasp": true,
+    "wrist_track_scale": 0.1,
+    "wrist_track_radius": 0.15,
+    "wrist_track_joints": [
+     4,
+     5,
+     6
+    ]
+   },
+   "sqp": {
+    "max_iterations": 3,
+    "time_budget_ms": 50.0,
+    "minimal_intervention": null,
+    "min_iterations": 3,
+    "limit_projection_fallback": true,
+    "trust_radius": 0.15,
+    "trust_radius_min": 0.01,
+    "trust_radius_max": 0.6,
+    "trust_expand": 2.0,
+    "trust_shrink": 0.5,
+    "accept_ratio": 0.1,
+    "step_tolerance": 1e-05,
+    "warm_start": true,
+    "fast_eval": true,
+    "warm_start_lookahead": false,
+    "multi_seed": 0,
+    "gpu_seeds": "off",
+    "gpu_seeds_check": "all"
+   },
+   "qp": {
+    "solver": "osqp",
+    "eps_abs": 0.0001,
+    "eps_rel": 0.0001,
+    "max_iter": 4000,
+    "polish": false,
+    "adaptive_rho": true,
+    "verbose": false,
+    "warm_start_iterate": false,
+    "eps_after_first": null,
+    "accept_max_iter": false
+   },
+   "reduction": {
+    "activation_band": 0.35,
+    "temporal_stride": 1,
+    "rows_per_step": 24,
+    "linearization_backoff": 0.005,
+    "enabled": true,
+    "sweep_check": false,
+    "sweep_max_m": 0.012,
+    "sweep_max_samples": 16,
+    "sweep_rows_per_step": 24
+   },
+   "limits": {
+    "source": "model_xml",
+    "velocity_scale": 0.9,
+    "acceleration_scale": 0.9,
+    "position_margin": 0.02
+   },
+   "source": "<repo>/integration/rby1/real/AG3S_ON_REAL_RBY1_PLAN_KO.md §1 (planned joints); parser-resolved TrajOptConfig; server log 2026-11-15 21:56 ('TO objective: w_track=1 w_smooth=0.05 w_continuity=0.5 w_slack=1000', 'SQP budget: at least 3 ... at most 3')",
+   "kind": "config"
+  },
+  "parser_namespace_selected": {
+   "robot": "rby1",
+   "attention_source": "noun_target:L10H7",
+   "noun_rule": "libero",
+   "target_extent": "attention-surface",
+   "target_exclusion": "ball-owned",
+   "owned_max_dist_voxels": 3.0,
+   "surface_no_ball": true,
+   "surface_contact_allowance_mm": 10.0,
+   "esdf_backend": "curobo",
+   "voxel": 0.02,
+   "fine_voxel": 0.005,
+   "tsdf_voxel": 0.005,
+   "esdf_margin": 0.0,
+   "obstacle_margin": 0.01,
+   "palm_shell_margin": 5.0,
+   "neighbour_contact_mm": 20.0,
+   "neighbour_palm_contact_mm": 10.0,
+   "links": "gripper",
+   "finger_cover": "both",
+   "palm_shell": "on",
+   "capsule_radius_scale": 0.05,
+   "sphere_spacing": 0.4,
+   "max_spheres_per_capsule": 32,
+   "held_body_cover": true,
+   "held_cover_cap_mm": 10.0,
+   "supported_max_bottom_mm": 60.0,
+   "no_self_collision": true,
+   "subtask_from_latch": true,
+   "plan_horizon": "16",
+   "lookahead": "obstacles",
+   "lookahead_gate_mm": "20",
+   "hold_follow_to": 3,
+   "wrist_track_scale": 0.1,
+   "w_deflection_rate": 20.0,
+   "latch_revoke_chunks": 0,
+   "constraint_sphere_trim": [
+    "ee_finger_r1=-0.0402",
+    "ee_finger_r2=-0.0402"
+   ],
+   "self_filter_hand_fingers": "both",
+   "limits_source": "model_xml",
+   "range_max": 2.0,
+   "static_geometry": "none",
+   "shadow": false,
+   "allow_uncertified": false,
+   "violation_tolerance_mm": null
+  }
+ },
+ "cameras": {
+  "policy_inputs": {
+   "cam_high": "head ZED, left eye: 2560x720 side-by-side -> left 1280x720 -> crop x in [160,1120) -> 640x480",
+   "cam_left_wrist": "left wrist RealSense D435i color 640x480",
+   "cam_right_wrist": "right wrist RealSense D435i color 640x480",
+   "policy_resolution": "224x224, resize_with_pad (letterbox) on the client",
+   "frame_rate_training_data": 15,
+   "source": "<repo>/integration/rby1/real/REAL_ROBOT_INFERENCE_KO.md §1.1, §9; dataset meta/info.json (480x640, 15 fps)",
+   "kind": "document"
+  },
+  "ag3s_depth": {
+   "zed_left": "ZED raw stereo pair -> rectify -> SGBM (scale 0.5) on the server side, re-projected to an undistorted pinhole with the policy-crop K",
+   "wrist_cam_l / wrist_cam_r": "D435i depth aligned to color, 640x480, per-side depth scale correction (right 0.9941, left 1.0172)",
+   "letterbox": "depth placed on a 640x640 canvas (80 px top/bottom empty), cy + 80, so depth pixels match the policy image",
+   "workspace_crop_m": "x 0.15..1.3, y -0.8..0.8, z 0.65..1.6 (robot base frame)",
+   "head_dropped_if_torso_or_head_moved_deg": 1.0,
+   "bridge_depth_z_range_m": [
+    0.2,
+    2.5
+   ],
+   "source": "<repo>/integration/rby1/real/ag3s/obs_bridge.py:1-50,119-139; bridge_proxy.py:291-310; bridge console log 2026-11-15 ('sgbm scale 0.50 | letterbox True')",
+   "kind": "measured"
+  },
+  "camera_to_attention_mapping": {
+   "zed_left": "cam_high",
+   "wrist_cam_l": "cam_left_wrist",
+   "wrist_cam_r": "cam_right_wrist",
+   "source": "<repo>/integration/rby1/real/ag3s/SERVER_CONTRACT_KO.md §4.2",
+   "kind": "document"
+  },
+  "calibration": {
+   "version": "v4 (2026-11-15)",
+   "method": "hand-eye bundle adjustment on one fixed checkerboard; head fixed at torso [0,45,-90,55,0,0] deg, head [0,-40] deg",
+   "reprojection_median_px": {
+    "right_wrist": 5.39,
+    "left_wrist": 6.08,
+    "head": 0.19
+   },
+   "table_plane_offset_median_mm": {
+    "right_wrist": -0.23,
+    "left_wrist": -0.05
+   },
+   "source": "<repo>/integration/rby1/real/calib/results/calib_board1_1114_v4.json",
+   "kind": "measured"
+  }
+ },
+ "differences_from_panda_ag3s_config": {
+  "compared_with": "config/libero_panda_ag3s.json (server_flags_effective)",
+  "same_value": [
+   "--attention-split-partition",
+   "--attention-split-radius-mm",
+   "--attention-split-ratio-source",
+   "--blas-threads",
+   "--capsule-radius-scale",
+   "--closing-keep-geometry",
+   "--destination-after-held",
+   "--destination-held-leader",
+   "--esdf-backend",
+   "--esdf-host-mirror",
+   "--esdf-margin",
+   "--fine-voxel",
+   "--finger-cover",
+   "--held-body-cover",
+   "--held-cover-cap-mm",
+   "--held-slip-detach",
+   "--hold-follow-to",
+   "--kept-geometry-follow",
+   "--latched-identity-hold",
+   "--lookahead",
+   "--lookahead-gate-mm",
+   "--max-spheres-per-capsule",
+   "--model-xml",
+   "--no-self-collision",
+   "--obstacle-margin",
+   "--owned-max-dist-voxels",
+   "--palm-shell",
+   "--palm-shell-margin",
+   "--placed-no-seed-certify",
+   "--plan-horizon",
+   "--qp-eps",
+   "--roi-carve",
+   "--roi-carve-device",
+   "--roi-carve-footprint",
+   "--roi-carve-footprint-pad-px",
+   "--roi-carve-footprint-robot",
+   "--sphere-spacing",
+   "--split-supersedes-anchor",
+   "--subtask-from-latch",
+   "--supported-max-bottom-mm",
+   "--target-exclusion",
+   "--target-field-policy",
+   "--target-permission-strict",
+   "--to-fast-eval",
+   "--tsdf-voxel",
+   "--voxel",
+   "--wrist-track-scale"
+  ],
+  "different_value": {
+   "--checkpoint": {
+    "rby1_real": "<storage>/<red_block training run>/checkpoints/pi05_rby1_real_red_block_16d_lora/red_block_v1/19999",
+    "panda": "<storage>/checkpoints/panda/pi05_libero"
+   },
+   "--config": {
+    "rby1_real": "pi05_rby1_real_red_block_16d_lora",
+    "panda": "pi05_libero"
+   },
+   "--links": {
+    "rby1_real": "gripper",
+    "panda": "arms"
+   },
+   "--w-deflection-rate": {
+    "rby1_real": "20",
+    "panda": "0"
+   }
+  },
+  "only_rby1_real": [
+   "--attention-source",
+   "--attention-surface-device",
+   "--constraint-sphere-trim",
+   "--continuity-after-grasp",
+   "--deflection-rate-after-grasp",
+   "--latch-carry-from-closing",
+   "--latch-reach-hand-relative",
+   "--latch-reach-kept-unseen",
+   "--latch-revoke-chunks",
+   "--neighbour-contact-mm",
+   "--neighbour-palm-contact-mm",
+   "--noun-rule",
+   "--self-filter-hand-capsules",
+   "--self-filter-hand-fingers",
+   "--surface-contact-allowance-mm",
+   "--surface-grasp-hold",
+   "--surface-hull-fill",
+   "--surface-keep-last",
+   "--surface-no-ball",
+   "--surface-target-check",
+   "--target-extent"
+  ],
+  "only_panda": [
+   "--attention-inpass",
+   "--close-seed-grounding",
+   "--closing-hand-exempt",
+   "--destination-margin-mm",
+   "--ee-action-qp",
+   "--ee-action-qp-progress",
+   "--ee-action-qp-scaled",
+   "--ee-action-qp-translation-only",
+   "--grasp-drop-from-open",
+   "--grasp-opening-rule",
+   "--grasp-opening-rule-moved",
+   "--grasp-opening-rule-reach-sticky",
+   "--grasp-reach-sticky",
+   "--grasp-zone-mm",
+   "--grasp-zone-release",
+   "--graspable-hand-sized-attention-top",
+   "--graspable-hand-sized-mm",
+   "--held-beneath-contact",
+   "--held-hand-exempt",
+   "--held-point-model-mm",
+   "--latch-phase",
+   "--no-target-certify",
+   "--nontarget-evidence",
+   "--obstacle-hand-beneath",
+   "--obstacle-row-margin-mm",
+   "--obstacle-row-patience",
+   "--obstacle-row-priority",
+   "--obstacle-surface-tol-mm",
+   "--occluded-certify",
+   "--passthrough-limit-tolerance",
+   "--passthrough-obstacle-class-tests",
+   "--passthrough-obstacle-full-horizon",
+   "--passthrough-obstacle-tolerance-mm",
+   "--passthrough-when-clear",
+   "--reach-at-capture",
+   "--record-constraints-esdf",
+   "--robot",
+   "--scene-obstacle-held-exclude",
+   "--scene-obstacle-held-motion",
+   "--scene-obstacle-held-reach-mm",
+   "--scene-obstacle-objects",
+   "--scene-obstacle-target-cut",
+   "--violation-tolerance-mm",
+   "--w-continuity"
+  ],
+  "horizon": {
+   "rby1_real": {
+    "H": 50,
+    "planned": 16,
+    "certified_execution": 8,
+    "control_hz": 15.0
+   },
+   "panda": {
+    "H": 10,
+    "planned": 10,
+    "certified_execution": 5,
+    "control_hz": 20.0
+   }
+  },
+  "violation_tolerance_m": {
+   "rby1_real": 0.0001,
+   "panda": "0.100 (--violation-tolerance-mm 100)"
+  }
+ }
+}

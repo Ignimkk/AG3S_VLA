@@ -1,0 +1,139 @@
+{
+ "level": "I",
+ "task": 1,
+ "init": 8,
+ "seed": 7,
+ "request": 25,
+ "obs_index": 145,
+ "frames": [
+  {
+   "request": 23,
+   "z": "HELD",
+   "stage_rule": "transport",
+   "clusters": [
+    {
+     "graspable": true,
+     "extents_mm": [
+      7.3,
+      52.7,
+      111.9
+     ]
+    },
+    {
+     "graspable": false,
+     "extents_mm": [
+      112.3,
+      132.6,
+      206.3
+     ]
+    }
+   ],
+   "destination_streak": 1,
+   "destination": null
+  },
+  {
+   "request": 24,
+   "z": "HELD",
+   "stage_rule": "transport",
+   "clusters": [
+    {
+     "graspable": true,
+     "extents_mm": [
+      7.4,
+      40.9,
+      96.2
+     ]
+    },
+    {
+     "graspable": false,
+     "extents_mm": [
+      96.8,
+      114.1,
+      199.5
+     ]
+    }
+   ],
+   "destination_streak": 2,
+   "destination": null
+  },
+  {
+   "request": 25,
+   "z": "HELD",
+   "stage_rule": "transport",
+   "clusters": [
+    {
+     "graspable": false,
+     "extents_mm": [
+      97.1,
+      132.8,
+      212.6
+     ]
+    }
+   ],
+   "destination_streak": 0,
+   "destination": {
+    "id": 0,
+    "label": "destination0",
+    "source": "registered",
+    "n_points": 224,
+    "centroid": [
+     0.67549,
+     0.22437,
+     0.01789
+    ],
+    "aabb_min": [
+     0.62902,
+     0.11966,
+     -0.00309
+    ],
+    "aabb_max": [
+     0.77344,
+     0.30202,
+     0.08676
+    ],
+    "extents_mm": [
+     97.1,
+     132.8,
+     212.6
+    ],
+    "registered_frame": 25,
+    "last_seen_frame": 25,
+    "n_observations": 1,
+    "score": 0.23056655639090118,
+    "event": "registered"
+   }
+  }
+ ],
+ "destination": {
+  "id": 0,
+  "label": "destination0",
+  "source": "registered",
+  "n_points": 224,
+  "centroid": [
+   0.67549,
+   0.22437,
+   0.01789
+  ],
+  "aabb_min": [
+   0.62902,
+   0.11966,
+   -0.00309
+  ],
+  "aabb_max": [
+   0.77344,
+   0.30202,
+   0.08676
+  ],
+  "extents_mm": [
+   97.1,
+   132.8,
+   212.6
+  ],
+  "registered_frame": 25,
+  "last_seen_frame": 25,
+  "n_observations": 1,
+  "score": 0.23056655639090118,
+  "event": "registered"
+ },
+ "points_in_aabb": 226
+}

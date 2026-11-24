@@ -1,0 +1,71 @@
+{
+ "batch": "rby1_real_pi05",
+ "description": "pi0.5 alone on the real RB-Y1 (block, cup): plain openpi policy server, no AG3S.",
+ "status": "configuration only; trial-level data from the 2026-11-21 shoot comes later.",
+ "server": {
+  "command": "third_party/openpi/scripts/serve_policy.py --port <port> --record --default-prompt <prompt> policy:checkpoint --policy.config <config> --policy.dir <checkpoint step dir>",
+  "source": "<repo>/scripts/rby1/real_red_block.sh:263-271",
+  "kind": "config",
+  "block": {
+   "config": "pi05_rby1_real_red_block_16d_lora",
+   "checkpoint": "red_block_v1/19999",
+   "prompt": "Pick up the red block and place it in the basket",
+   "source": "<repo>/scripts/rby1/real_red_block.sh:31-34"
+  },
+  "cup": {
+   "config": "pi05_rby1_real_basket_16d_lora",
+   "checkpoint": "basket_v1/2499",
+   "prompt": "Pick up the right cup and place it in the basket",
+   "source": "<repo>/scripts/rby1/real_red_block.sh:35-38",
+   "served_on_record": "2026-11-15 13:19 and 19:04 (server console logs of the cup training run)"
+  },
+  "differs_from_ag3s_server": "same checkpoints and prompts; no depth, no AG3S, no trajectory refinement; the response is the raw (50, 16) chunk"
+ },
+ "client": {
+  "loop": "synchronous: observe -> request -> execute the first N steps of the chunk at 15 Hz as joint position targets -> observe; the robot holds the last target during inference",
+  "commanded": "right arm 7 joints + right gripper; left arm held at a constant pose, left gripper not commanded",
+  "per_step_joint_change_limit_rad": 0.05,
+  "start_jump_abort_rad": 0.25,
+  "exec_steps_default": 10,
+  "slow_default": 1.0,
+  "source": "<repo>/integration/rby1/real/upc_client/pi05_client.py:393-420; <repo>/integration/rby1/real/REAL_ROBOT_INFERENCE_KO.md §2.4, §3",
+  "kind": "config",
+  "recorded_pi05_alone_rollouts": [
+   {
+    "date": "2026-11-14",
+    "task": "block",
+    "exec_steps": 10,
+    "slow": 2.0,
+    "n_infer": 19,
+    "note": "first real test"
+   },
+   {
+    "date": "2026-11-14",
+    "task": "block",
+    "exec_steps": 10,
+    "slow": 1.0,
+    "n_infer": 49,
+    "note": "first real test, stopped by operator"
+   },
+   {
+    "date": "2026-11-15",
+    "task": "cup",
+    "exec_steps": 10,
+    "slow": 2.0,
+    "n_infer": 13,
+    "infer_ms_median": 210.4
+   },
+   {
+    "date": "2026-11-15",
+    "task": "block",
+    "exec_steps": 10,
+    "slow": 2.0,
+    "n_infer": 19,
+    "infer_ms_median": 217.0
+   }
+  ],
+  "recorded_rollouts_source": "client summary.json of the recorded rollouts (args field)",
+  "recorded_kind": "measured",
+  "note": "the recorded pi0.5-alone rollouts executed 10 steps per chunk, the AG3S server certifies 8; the step count and speed factor for the shoot are not fixed yet (open question)."
+ }
+}

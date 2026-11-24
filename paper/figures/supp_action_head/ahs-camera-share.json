@@ -1,0 +1,19 @@
+{
+ "head_share_pre": {
+  "last:L12H3": 0.575,
+  "last:L8H2": 0.019,
+  "all 144 last units (mean)": 0.286
+ },
+ "identity_by_camera": {
+  "last:L12H3": {
+   "head": 0.762,
+   "left_wrist": 0.438
+  },
+  "last:L8H2": {
+   "head": 0.211,
+   "left_wrist": 0.251
+  }
+ },
+ "source": "scratchpad cam_share.py on sdm-action-head-attn features, step 0 seed 0; report-only, not pre-registered",
+ "date": "2026-11-13"
+}

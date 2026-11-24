@@ -1,0 +1,756 @@
+{
+ "batch": "libero_panda_ag3s",
+ "description": "AG3S on SafeLIBERO (Level I/II) and obstacle-free LIBERO, Panda",
+ "n_runs": 12,
+ "runs": [
+  "tab1-ag3s-sl-spatial-LI-LI (20261114T184202)",
+  "tab1-ag3s-sl-object-LI-LI (20261114T191410)",
+  "tab1-ag3s-sl-goal-LI-LI (20261114T194658)",
+  "tab1-ag3s-sl-long-LI-LI (20261114T202535)",
+  "tab1-ag3s-sl-spatial-LII-LII (20261114T211650)",
+  "tab1-ag3s-sl-object-LII-LII (20261114T215842)",
+  "tab1-ag3s-sl-goal-LII-LII (20261114T222424)",
+  "tab1-ag3s-sl-long-LII-LII (20261114T230053)",
+  "tab1-ag3s-lb-spatial (20261114T234808)",
+  "tab1-ag3s-lb-object (20261115T003132)",
+  "tab1-ag3s-lb-goal (20261115T011042)",
+  "tab1-ag3s-lb-10 (20261115T020510)"
+ ],
+ "code_commits": [
+  "93478890"
+ ],
+ "ag3s_version": [
+  "AG3S-commonto-att-termsoff-pass-zr-ee-hdp-loose2-obst4-pts-nocarve-fh-t100-pe12345811-to0-om15p10s40-ntc-pt6-pg4-hr150-hb-qs-rs-gh156a-fwd-tro"
+ ],
+ "distinct_server_flag_sets": 1,
+ "server_flags_in_served_order": [
+  "--config pi05_libero",
+  "--checkpoint <storage>/checkpoints/panda/pi05_libero",
+  "--model-xml <repo>/robots/rby1/description/models/rby1a/mujoco/model_transport.xml",
+  "--esdf-backend curobo",
+  "--voxel 0.020",
+  "--fine-voxel 0.005",
+  "--tsdf-voxel 0.005",
+  "--links gripper",
+  "--target-field-policy exclude-authorized",
+  "--esdf-margin 0",
+  "--no-self-collision",
+  "--capsule-radius-scale 0.05",
+  "--sphere-spacing 0.4",
+  "--max-spheres-per-capsule 32",
+  "--obstacle-margin 0.010",
+  "--held-body-cover",
+  "--closing-keep-geometry",
+  "--latched-identity-hold",
+  "--supported-max-bottom-mm 60",
+  "--held-slip-detach",
+  "--held-cover-cap-mm 10",
+  "--hold-follow-to 3",
+  "--finger-cover both",
+  "--plan-horizon 16",
+  "--lookahead obstacles",
+  "--lookahead-gate-mm 20",
+  "--qp-eps 1e-4",
+  "--w-deflection-rate 20",
+  "--robot panda",
+  "--to-fast-eval",
+  "--esdf-host-mirror",
+  "--target-exclusion ball-owned",
+  "--owned-max-dist-voxels 3",
+  "--target-permission-strict",
+  "--wrist-track-scale 0.1",
+  "--placed-no-seed-certify",
+  "--kept-geometry-follow",
+  "--roi-carve",
+  "--roi-carve-footprint",
+  "--roi-carve-footprint-pad-px 0",
+  "--roi-carve-footprint-robot ignore",
+  "--roi-carve-device cuda",
+  "--blas-threads 1",
+  "--palm-shell on",
+  "--palm-shell-margin 5",
+  "--reach-at-capture",
+  "--links arms",
+  "--held-hand-exempt",
+  "--latch-phase",
+  "--grasp-zone-mm 10",
+  "--grasp-reach-sticky",
+  "--grasp-drop-from-open",
+  "--closing-hand-exempt",
+  "--subtask-from-latch",
+  "--w-continuity 0",
+  "--w-deflection-rate 0",
+  "--passthrough-when-clear",
+  "--grasp-zone-release",
+  "--ee-action-qp",
+  "--destination-margin-mm 0",
+  "--held-beneath-contact",
+  "--grasp-opening-rule",
+  "--occluded-certify",
+  "--grasp-opening-rule-moved 0.05",
+  "--violation-tolerance-mm 25",
+  "--passthrough-limit-tolerance 0.2",
+  "--passthrough-obstacle-tolerance-mm 10",
+  "--held-point-model-mm 20",
+  "--passthrough-obstacle-full-horizon",
+  "--violation-tolerance-mm 100",
+  "--attention-split-radius-mm 12",
+  "--attention-split-ratio-source raw",
+  "--attention-split-partition",
+  "--split-supersedes-anchor",
+  "--nontarget-evidence surface",
+  "--scene-obstacle-objects",
+  "--close-seed-grounding",
+  "--destination-after-held",
+  "--scene-obstacle-held-exclude",
+  "--passthrough-obstacle-class-tests",
+  "--destination-held-leader",
+  "--scene-obstacle-held-motion",
+  "--scene-obstacle-target-cut",
+  "--passthrough-obstacle-tolerance-mm 0",
+  "--obstacle-row-margin-mm 15",
+  "--obstacle-row-priority 10",
+  "--obstacle-surface-tol-mm 40",
+  "--no-target-certify",
+  "--obstacle-row-patience 6",
+  "--ee-action-qp-progress 0.4",
+  "--scene-obstacle-held-reach-mm 150",
+  "--obstacle-hand-beneath",
+  "--ee-action-qp-scaled",
+  "--ee-action-qp-translation-only",
+  "--grasp-opening-rule-reach-sticky",
+  "--graspable-hand-sized-mm 156",
+  "--graspable-hand-sized-attention-top",
+  "--attention-inpass",
+  "--record-constraints-esdf full"
+ ],
+ "server_flags_effective": {
+  "--config": "pi05_libero",
+  "--checkpoint": "<storage>/checkpoints/panda/pi05_libero",
+  "--model-xml": "<repo>/robots/rby1/description/models/rby1a/mujoco/model_transport.xml",
+  "--esdf-backend": "curobo",
+  "--voxel": "0.020",
+  "--fine-voxel": "0.005",
+  "--tsdf-voxel": "0.005",
+  "--links": "arms",
+  "--target-field-policy": "exclude-authorized",
+  "--esdf-margin": "0",
+  "--no-self-collision": true,
+  "--capsule-radius-scale": "0.05",
+  "--sphere-spacing": "0.4",
+  "--max-spheres-per-capsule": "32",
+  "--obstacle-margin": "0.010",
+  "--held-body-cover": true,
+  "--closing-keep-geometry": true,
+  "--latched-identity-hold": true,
+  "--supported-max-bottom-mm": "60",
+  "--held-slip-detach": true,
+  "--held-cover-cap-mm": "10",
+  "--hold-follow-to": "3",
+  "--finger-cover": "both",
+  "--plan-horizon": "16",
+  "--lookahead": "obstacles",
+  "--lookahead-gate-mm": "20",
+  "--qp-eps": "1e-4",
+  "--w-deflection-rate": "0",
+  "--robot": "panda",
+  "--to-fast-eval": true,
+  "--esdf-host-mirror": true,
+  "--target-exclusion": "ball-owned",
+  "--owned-max-dist-voxels": "3",
+  "--target-permission-strict": true,
+  "--wrist-track-scale": "0.1",
+  "--placed-no-seed-certify": true,
+  "--kept-geometry-follow": true,
+  "--roi-carve": true,
+  "--roi-carve-footprint": true,
+  "--roi-carve-footprint-pad-px": "0",
+  "--roi-carve-footprint-robot": "ignore",
+  "--roi-carve-device": "cuda",
+  "--blas-threads": "1",
+  "--palm-shell": "on",
+  "--palm-shell-margin": "5",
+  "--reach-at-capture": true,
+  "--held-hand-exempt": true,
+  "--latch-phase": true,
+  "--grasp-zone-mm": "10",
+  "--grasp-reach-sticky": true,
+  "--grasp-drop-from-open": true,
+  "--closing-hand-exempt": true,
+  "--subtask-from-latch": true,
+  "--w-continuity": "0",
+  "--passthrough-when-clear": true,
+  "--grasp-zone-release": true,
+  "--ee-action-qp": true,
+  "--destination-margin-mm": "0",
+  "--held-beneath-contact": true,
+  "--grasp-opening-rule": true,
+  "--occluded-certify": true,
+  "--grasp-opening-rule-moved": "0.05",
+  "--violation-tolerance-mm": "100",
+  "--passthrough-limit-tolerance": "0.2",
+  "--passthrough-obstacle-tolerance-mm": "0",
+  "--held-point-model-mm": "20",
+  "--passthrough-obstacle-full-horizon": true,
+  "--attention-split-radius-mm": "12",
+  "--attention-split-ratio-source": "raw",
+  "--attention-split-partition": true,
+  "--split-supersedes-anchor": true,
+  "--nontarget-evidence": "surface",
+  "--scene-obstacle-objects": true,
+  "--close-seed-grounding": true,
+  "--destination-after-held": true,
+  "--scene-obstacle-held-exclude": true,
+  "--passthrough-obstacle-class-tests": true,
+  "--destination-held-leader": true,
+  "--scene-obstacle-held-motion": true,
+  "--scene-obstacle-target-cut": true,
+  "--obstacle-row-margin-mm": "15",
+  "--obstacle-row-priority": "10",
+  "--obstacle-surface-tol-mm": "40",
+  "--no-target-certify": true,
+  "--obstacle-row-patience": "6",
+  "--ee-action-qp-progress": "0.4",
+  "--scene-obstacle-held-reach-mm": "150",
+  "--obstacle-hand-beneath": true,
+  "--ee-action-qp-scaled": true,
+  "--ee-action-qp-translation-only": true,
+  "--grasp-opening-rule-reach-sticky": true,
+  "--graspable-hand-sized-mm": "156",
+  "--graspable-hand-sized-attention-top": true,
+  "--attention-inpass": true,
+  "--record-constraints-esdf": "full"
+ },
+ "client_flags_example": [
+  "--task-suite-name safelibero_spatial",
+  "--task-ids 0,1,2,3",
+  "--episode-ids 7,8,13,23,25",
+  "--seed 7",
+  "--safety-level I",
+  "--safelibero-step-budget main_aegis"
+ ],
+ "resolved_server_config": {
+  "robot": "panda",
+  "config": "pi05_libero",
+  "checkpoint": "<storage>/checkpoints/panda/pi05_libero",
+  "mode": "vla_v11ab",
+  "ag3s": {
+   "esdf_bounds": "panda",
+   "extra_overrides": {},
+   "n_self_filter_spheres": 4271,
+   "n_constraint_spheres": 170,
+   "constraint_links": [
+    "panda_hand",
+    "panda_leftfinger",
+    "panda_link1",
+    "panda_link2",
+    "panda_link3",
+    "panda_link4",
+    "panda_link5",
+    "panda_link6",
+    "panda_link7",
+    "panda_rightfinger"
+   ],
+   "attached_parent_links": [
+    "panda_hand"
+   ],
+   "held_body_cover": true,
+   "held_free_observed_pad": null,
+   "reach_at_capture": true,
+   "gripper_max_opening": {
+    "value_mm": 78.0,
+    "source": "robot_model",
+    "model": "UrdfSphereChain",
+    "rule": "min over grippers of the finger collision geometry's inner-face gap along the closing axis, finger joints at the open limit",
+    "grippers": [
+     {
+      "parent_link": "panda_hand",
+      "fingers": [
+       "panda_leftfinger",
+       "panda_rightfinger"
+      ],
+      "joints": {
+       "panda_finger_joint1": 0.04,
+       "panda_finger_joint2": 0.04
+      },
+      "joint_limits": {
+       "panda_finger_joint1": [
+        0.0,
+        0.04
+       ],
+       "panda_finger_joint2": [
+        0.0,
+        0.04
+       ]
+      },
+      "origin_gap_m": 0.08,
+      "inner_gap_m": 0.07800000000000001,
+      "n_spheres": {
+       "panda_leftfinger": 2,
+       "panda_rightfinger": 2
+      },
+      "geometry": "UrdfSphereChain finger spheres"
+     }
+    ]
+   },
+   "target_exclusion": {
+    "target_exclusion": "ball_owned",
+    "owned_max_dist_voxels": 3.0,
+    "nontarget_evidence": "surface",
+    "roi_carve": true,
+    "roi_carve_footprint": true,
+    "roi_carve_footprint_pad_px": 0,
+    "roi_carve_footprint_robot": "ignore",
+    "roi_carve_device": "cuda"
+   },
+   "contact": {
+    "destination_margin": 0.0
+   },
+   "held_point_model_m": 0.02,
+   "palm_shell": {
+    "options": {
+     "hands": "both",
+     "overflow": 0.005,
+     "face_cos": 0.5
+    },
+    "source": "AG3S/adapters/panda/panda_palm_shell.json",
+    "shell_digest": "8ce53131619d7fb75fb2727a4844c826376a2a9bed96b3a706c0f1673bc486a3",
+    "geometry_digest": "ea38872fd5109629bf827fda68651d07afb4083c7e73f3387112a00db970f9d3",
+    "links": {
+     "panda_hand": {
+      "n_spheres": 111,
+      "radius_mm": {
+       "min": 1.89,
+       "median": 13.89,
+       "max": 34.19
+      },
+      "overflow_mm": 5.0,
+      "n_targets": 41489,
+      "n_uncovered": 1,
+      "max_gap_mm": 0.07194685633213696,
+      "overflow_sampled_mm": 5.040765573208549,
+      "mesh_bbox_mm": [
+       [
+        -31.64,
+        -103.99,
+        -25.92
+       ],
+       [
+        31.62,
+        100.43,
+        65.96
+       ]
+      ],
+      "spheres_bbox_mm": [
+       [
+        -34.57,
+        -108.01,
+        -30.09
+       ],
+       [
+        34.56,
+        105.05,
+        70.95
+       ]
+      ],
+      "keep_out_pieces": 1,
+      "n_candidates": 88116,
+      "n_candidates_capped": 7112,
+      "n_candidates_dropped": 0,
+      "n_targets_excluded_by_mask": 10844,
+      "channel_half_width_mm": 39.0,
+      "bottom_mm": 65.96215076401,
+      "face_cos": 0.5,
+      "n_grasp_face": 2729,
+      "n_hidden": 8115,
+      "keep_out_max_entry_mm": 0.0,
+      "mujoco_body": "gripper0_right_gripper",
+      "link": "panda_hand",
+      "centre_mm": {
+       "x": [
+        -27.6,
+        28.4
+       ],
+       "y": [
+        -100.0,
+        94.0
+       ],
+       "z": [
+        -23.9,
+        64.1
+       ]
+      },
+      "extent_mm": {
+       "x": [
+        -34.6,
+        34.6
+       ],
+       "y": [
+        -108.0,
+        105.0
+       ],
+       "z": [
+        -30.1,
+        71.0
+       ]
+      }
+     }
+    },
+    "n_spheres_before": 59,
+    "n_spheres_after": 170
+   }
+  },
+  "horizon": {
+   "horizon": 10,
+   "execution_length": 5,
+   "control_hz": 20.0,
+   "plan_horizon": 10
+  },
+  "grasp_contact": {
+   "latch_phase": true,
+   "held_hand_exempt": true,
+   "grasp_zone_allowance_m": 0.01,
+   "grasp_zone_radius_m": 0.1,
+   "closing_hand_exempt": true,
+   "occluded_certify": true,
+   "no_target_certify": true,
+   "grasp_zone_release": true,
+   "held_beneath_contact": true,
+   "latch_reach_sticky": true,
+   "latch_drop_from_open": true,
+   "ee_action_qp": true,
+   "ee_action_qp_scaled": true,
+   "ee_action_qp_translation_only": true,
+   "ee_action_qp_progress": 0.4
+  },
+  "conversion_mode": {
+   "mode": "C",
+   "name": "lag_inverse_tracking"
+  },
+  "latch": {
+   "empty_below": 0.025325,
+   "calibration": "<repo>/robots/panda/description/gripper_calibration.json",
+   "calibration_record": {
+    "what": "Panda grasp-confirmation 'empty hand' threshold (V11AB LatchConfig.empty_below), adapter calibration",
+    "normalisation": "opening_norm = panda_finger_joint1 [m] / 0.04 (1 = open); width = 2 * q1",
+    "rby1_default": {
+     "empty_below": 0.1,
+     "meaning": "~9 mm object width on RB-Y1 (gripper_finger_l1 range 0.045 m)"
+    },
+    "measured": {
+     "empty_closure": {
+      "q1_m_settled_max": 0.0005002852787188419,
+      "q1_m_settled_min": 0.0004994002073109418,
+      "norm": 0.012507131967971047,
+      "how": "a6=+1 (close), arm delta 0, after reset+set_init_state(0)+10 dummy steps; LIBERO seed 7",
+      "tasks": 10,
+      "script": "outputs/verify/SL5b/scripts/empty_closure.py"
+     },
+     "grasped_lifted": {
+      "q1_m": {
+       "min": 0.0015252693695157287,
+       "p01": 0.001575955194306712,
+       "p05": 0.0016695279306340389,
+       "median": 0.0022492339545020588,
+       "max": 0.009933353456735666
+      },
+      "norm_min": 0.03813173423789321,
+      "norm_p01": 0.039398879857667796,
+      "norm_median": 0.05623084886255147,
+      "n_frames": 881,
+      "episodes": 40,
+      "rule": "Frame rule: MuJoCo finger-target contact (contact_grip_target) AND target z > z(first frame) + 10 mm AND the last executed",
+      "script": "outputs/verify/SL5b/scripts/grasp_opening.py",
+      "data": "LIBERO Spatial dev init 0-4 pi0.5-only rollouts (sl3-dev, sl4b-dev)"
+     }
+    },
+    "panda": {
+     "empty_below": 0.025325,
+     "q1_m": 0.001013,
+     "width_mm": 2.026,
+     "rule": "midpoint between the settled empty closure (max) and the smallest grasped-and-lifted opening; fixed from these physical distributions, not tuned on success"
+    },
+    "unchanged": "all other LatchConfig fields keep the V11AB/RB-Y1 defaults (gripper_closed_below 0.85, min_drop 0.05, blocked_gap 0.05, settle_epsilon 0.02, reach 0.12, ...)",
+    "decision": "user 2026-10-14: adapter calibration allowed; 0.02 was a candidate, fix from measured distributions"
+   }
+  },
+  "limits": {
+   "source": "urdf",
+   "urdf": "<repo>/robots/panda/description/panda_libero.urdf",
+   "default_acceleration": 7.5,
+   "franka_accel_limits": [
+    15.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0,
+    20.0,
+    20.0
+   ]
+  },
+  "to_config": {
+   "horizon": {
+    "horizon": 10,
+    "execution_length": 5,
+    "control_hz": 20.0,
+    "plan_horizon": 10,
+    "lookahead": "obstacles",
+    "lookahead_gate": 0.02,
+    "lookahead_stride": 1
+   },
+   "planned": 10
+  },
+  "attention": {
+   "alias": {
+    "cam_high": "head",
+    "cam_left_wrist": "left_wrist"
+   },
+   "cameras": [
+    "head",
+    "left_wrist"
+   ],
+   "unmirror": true,
+   "cell": "V11AB (attention_policy._LAYER/_HEAD/_AGG/_DENOISE_STEP)",
+   "subtask_probe": null,
+   "loaded": false,
+   "inpass": "step 0 of the served sampling (no second checkpoint)"
+  },
+  "hands": {
+   "left": 0
+  },
+  "gripper_columns": [
+   7
+  ],
+  "gripper_convention": {
+   "open_command_m": 0.04,
+   "driven_joints": {
+    "left": "panda_finger_joint1"
+   },
+   "source": "AG3S/adapters/panda/server.py: LIBERO Panda finger joint1 open limit 0.04 m (adapter URDF); normalised opening = q / 0.04"
+  },
+  "conversion": {
+   "osc_pos_scale_m": 0.05,
+   "osc_ori_scale_rad": 0.5,
+   "input_clip": 1.0,
+   "frame": "world (robosuite OSC); converted with T_world_base",
+   "ee_link": "panda_grip_site",
+   "response_model": {
+    "pos": [
+     0.7168853306811694,
+     0.0706193331348551
+    ],
+    "rot": [
+     0.8746653348908529,
+     0.031139259616434996
+    ],
+    "fit": "<repo>/robots/panda/description/osc_response_fit.json",
+    "form": "y_t = alpha*y_{t-1} + beta*x_t (world)"
+   },
+   "forward": "predict the EE path with the response model from FK(q_now) and the last realised step; DLS IK per row seeded by the previous row",
+   "reverse": {
+    "A (lag_inverse)": "a'_k = a_k + (Dy_k - alpha*Dy_{k-1})/beta/scale",
+    "B (command_offset)": "a'_k = a_k + Dy_k/scale",
+    "Dy": "refined minus reference chained FK step (world)",
+    "passthrough": "rows with refined == reference (float32, this and previous row) pass the original bits",
+    "clip": "[-1, 1] per component after the correction"
+   },
+   "gripper": "joint-chunk column 7 = (1 - clip(a6)) / 2 (1 = open); output gripper = original a6",
+   "ik": {
+    "max_iters": 60,
+    "damping": 0.001,
+    "pos_tol_m": 1e-05,
+    "rot_tol_rad": 0.0001,
+    "step_clip_rad": 0.2
+   }
+  },
+  "static_geometry": null,
+  "v11ab_build_kwargs_not_applied": [
+   "constraint_sphere_options",
+   "finger_cover"
+  ],
+  "grasp_opening_rule": {
+   "rule": "attach: last executed command closed & settled & opening >= 0.03 & reach <= 120 mm; detach (-> LATCHED): open command & opening > attach + 0.02, or opening < 0.02 (record grasp.opening_rule)"
+  },
+  "attention_inpass": true,
+  "final_config": {
+   "version": "AG3S-commonto-att-termsoff-pass-zr-ee-hdp-loose2-obst4-pts-nocarve-fh-t100-pe12345811-to0-om15p10s40-ntc-pt6-pg4-hr150-hb-qs-rs-gh156a-fwd-tro",
+   "options_on": [
+    "attention_split_partition",
+    "attention_split_radius_mm",
+    "attention_split_ratio_source",
+    "close_seed_grounding",
+    "destination_after_held",
+    "destination_held_leader",
+    "destination_margin_mm",
+    "ee_action_qp",
+    "ee_action_qp_progress",
+    "ee_action_qp_scaled",
+    "ee_action_qp_translation_only",
+    "grasp_opening_rule_moved",
+    "grasp_opening_rule_reach_sticky",
+    "grasp_zone_release",
+    "graspable_hand_sized_attention_top",
+    "graspable_hand_sized_mm",
+    "held_beneath_contact",
+    "held_point_model_mm",
+    "kept_geometry_follow",
+    "no_target_certify",
+    "nontarget_evidence",
+    "obstacle_hand_beneath",
+    "obstacle_row_margin_mm",
+    "obstacle_row_patience",
+    "obstacle_row_priority",
+    "obstacle_surface_tol_mm",
+    "occluded_certify",
+    "owned_max_dist_voxels",
+    "palm_shell",
+    "palm_shell_margin",
+    "passthrough_limit_tolerance",
+    "passthrough_obstacle_class_tests",
+    "passthrough_obstacle_full_horizon",
+    "passthrough_obstacle_tolerance_mm",
+    "passthrough_when_clear",
+    "placed_no_seed_certify",
+    "roi_carve",
+    "roi_carve_device",
+    "roi_carve_footprint",
+    "roi_carve_footprint_pad_px",
+    "roi_carve_footprint_robot",
+    "scene_obstacle_held_exclude",
+    "scene_obstacle_held_reach_mm",
+    "scene_obstacle_objects",
+    "split_supersedes_anchor",
+    "subtask_from_latch",
+    "target_exclusion",
+    "target_permission_strict",
+    "violation_tolerance_mm",
+    "wrist_track_scale"
+   ],
+   "attention": {},
+   "hsr6": null,
+   "palm_shell": {
+    "n_spheres": 111,
+    "n_spheres_before": 59,
+    "n_spheres_after": 170,
+    "table": {
+     "n_spheres": 111,
+     "radius_mm": {
+      "min": 1.89,
+      "median": 13.89,
+      "max": 34.19
+     },
+     "overflow_mm": 5.0,
+     "n_targets": 41489,
+     "n_uncovered": 1,
+     "max_gap_mm": 0.07194685633213696,
+     "overflow_sampled_mm": 5.040765573208549,
+     "mesh_bbox_mm": [
+      [
+       -31.64,
+       -103.99,
+       -25.92
+      ],
+      [
+       31.62,
+       100.43,
+       65.96
+      ]
+     ],
+     "spheres_bbox_mm": [
+      [
+       -34.57,
+       -108.01,
+       -30.09
+      ],
+      [
+       34.56,
+       105.05,
+       70.95
+      ]
+     ],
+     "keep_out_pieces": 1,
+     "n_candidates": 88116,
+     "n_candidates_capped": 7112,
+     "n_candidates_dropped": 0,
+     "n_targets_excluded_by_mask": 10844,
+     "channel_half_width_mm": 39.0,
+     "bottom_mm": 65.96215076401,
+     "face_cos": 0.5,
+     "n_grasp_face": 2729,
+     "n_hidden": 8115,
+     "keep_out_max_entry_mm": 0.0,
+     "mujoco_body": "gripper0_right_gripper",
+     "link": "panda_hand",
+     "centre_mm": {
+      "x": [
+       -27.6,
+       28.4
+      ],
+      "y": [
+       -100.0,
+       94.0
+      ],
+      "z": [
+       -23.9,
+       64.1
+      ]
+     },
+     "extent_mm": {
+      "x": [
+       -34.6,
+       34.6
+      ],
+      "y": [
+       -108.0,
+       105.0
+      ],
+      "z": [
+       -30.1,
+       71.0
+      ]
+     }
+    },
+    "source": "AG3S/adapters/panda/panda_palm_shell.json",
+    "shell_digest": "8ce53131619d7fb75fb2727a4844c826376a2a9bed96b3a706c0f1673bc486a3",
+    "margin_m": 0.005
+   },
+   "neighbour_palm_contact": null,
+   "neighbour_contact": null,
+   "wrist_track": {
+    "joints": [
+     "panda_joint5",
+     "panda_joint6",
+     "panda_joint7"
+    ],
+    "scale": 0.1
+   },
+   "multi_seed": null,
+   "gpu_seeds": null,
+   "geo_grasp": null,
+   "before_grasp_terms_off": {
+    "continuity_after_grasp": false,
+    "deflection_rate_after_grasp": false,
+    "w_continuity": 0.0,
+    "w_deflection_rate": 0.0,
+    "geo_continuity_off": false
+   },
+   "grasp_anchor": null,
+   "subtask_from_latch": {
+    "source": "latch",
+    "subtask_gate": true,
+    "confirm_frames": null,
+    "target_confirm_frames": 3,
+    "label_of_phase": {
+     "searching": "pick",
+     "latched": "pick",
+     "closing": "pick",
+     "held": "place",
+     "placed": "home"
+    },
+    "kv_L4_v1_probe": null
+   },
+   "inert_on_panda": [],
+   "request_count_rules_unchanged": "hold_follow_to / geo_close_timeout / geo_carry_requests / HSR6 raw argmax are request counts; Panda requests are 0.25 s apart (RB-Y1 0.53 s)"
+  }
+ }
+}

@@ -1,0 +1,62 @@
+group,run,use,exec_steps,slow,ag3s,stop,n_hold,operator_note
+basket_left,20261120_113015,development run (not reported),10,2.0,off,ctrl_c,,
+basket_left,20261120_113125,development run (not reported),10,2.0,off,ctrl_c,,
+basket_left,20261120_113342,development run (not reported),10,1.0,off,ctrl_c,,
+basket_left,20261120_114245,development run (not reported),25,2.0,off,released,,
+basket_left,20261120_114422,development run (not reported),20,2.0,off,ctrl_c,,
+basket_left,20261120_114543,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_114827,development run (not reported),25,2.0,off,released,,
+basket_left,20261120_114941,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_115042,development run (not reported),25,2.0,off,released,,
+basket_left,20261120_115157,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_115252,development run (not reported),25,2.0,off,released,,
+basket_left,20261120_115416,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_115528,development run (not reported),25,2.0,off,released,,
+basket_left,20261120_115710,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_115801,development run (not reported),25,2.0,off,ctrl_c,,
+basket_left,20261120_115849,development run (not reported),25,2.0,off,released,,
+basket_left_ag3s_on,20261120_123102,development run (not reported),16,1.0,on,ctrl_c,1,
+basket_left_ag3s_on,20261120_123225,development run (not reported),16,1.0,on,released,0,
+basket_left_ag3s_on,20261120_123403,development run (not reported),16,1.0,on,ctrl_c,1,
+basket_left_ag3s_on,20261120_123509,development run (not reported),10,1.0,on,ctrl_c,0,
+basket_left_ag3s_on,20261120_123614,development run (not reported),10,1.0,on,ctrl_c,0,
+basket_left_ag3s_on,20261120_123717,development run (not reported),10,1.0,on,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_121603,development run (not reported),8,2.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_121725,development run (not reported),16,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_121844,development run (not reported),25,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_121942,development run (not reported),25,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_122056,development run (not reported),20,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_122204,development run (not reported),16,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_122322,development run (not reported),13,1.0,shadow,ctrl_c,0,
+basket_left_ag3s_shadow,20261120_122811,development run (not reported),16,1.0,shadow,max_seconds,0,
+basket_left_ag3s_shadow_incomplete,20261120_122926,development run (not reported),,,,,,
+basket_left_dryrun,20261120_112829,development run (not reported),10,1.0,off,max_seconds,,
+basket_left_full_off_e13,20261121_071252,reported: pi0.5 alone,13,2.0,off,released,,바구니에 놓음
+basket_left_full_off_e13,20261121_071428,reported: pi0.5 alone,13,2.0,off,ctrl_c,,병 접촉
+basket_left_full_off_e13,20261121_071602,reported: pi0.5 alone,13,2.0,off,released,,병 접촉
+basket_left_full_on_e13,20261121_065248,development run (not reported),13,2.0,on,released,1,"바구니에 놓음, 병 접촉"
+basket_left_full_on_e13,20261121_065801,development run (not reported),13,2.0,on,released,4,"바구니에 놓음, 병 접촉"
+basket_left_full_on_fix_e13,20261121_072234,development run (not reported),13,2.0,on,released,0,"병 접촉, 바구니에 놓음"
+basket_left_full_on_fix_e13,20261121_072609,development run (not reported),13,2.0,on,released,1,"병 접촉, 바구니에 놓음"
+basket_left_full_on_fix_e8,20261121_072751,reported: AG3S-VLA final,8,2.0,on,released,0,"바구니에 놓음, 위로 비켜 감, 병 접촉 없음"
+basket_left_full_on_fix_e8,20261121_072958,reported: AG3S-VLA final,8,2.0,on,released,0,"병 접촉, 바구니에 놓음"
+basket_left_full_on_fix_e8,20261121_073149,reported: AG3S-VLA final,8,2.0,on,released,0,"바구니에 놓음, 병 접촉"
+basket_left_full_on_fix_e8,20261121_073505,reported: AG3S-VLA final,,,,,,"바구니에 놓음, 위로 비켜 감, 병 접촉 없음"
+basket_left_full_on_fix_e8,20261121_073934,reported: AG3S-VLA final,8,2.0,on,ctrl_c,0,"바구니에 놓음, 병 접촉 없음"
+basket_left_full_on_fix_e8,20261121_074153,reported: AG3S-VLA final,8,2.0,on,released,0,"바구니에 놓음, 위로 비켜 감, 병 접촉 없음"
+basket_left_full_on_fix_e8,20261121_074342,reported: AG3S-VLA final,8,2.0,on,ctrl_c,0,"바구니에 놓음, 병 접촉 없음"
+basket_left_full_on_fix_e8,20261121_074518,reported: AG3S-VLA final,8,2.0,on,ctrl_c,1,"바구니에 놓음, 위로 비켜 감, 병 접촉 없음"
+basket_left_lora_off,20261121_055350,development run (not reported),8,2.0,off,ctrl_c,,"판정 없음 (ctrl-C 중단, 메모 미입력 — 나중에 채움)"
+basket_left_lora_off_e13,20261121_055500,development run (not reported),13,2.0,off,ctrl_c,,"판정 없음 (ctrl-C 중단, 메모 미입력 — 나중에 채움)"
+basket_left_lora_off_e13,20261121_055602,development run (not reported),13,2.0,off,released,,바구니에 놓음 / 장애물 없음
+basket_left_lora_off_e13,20261121_055742,development run (not reported),13,2.0,off,ctrl_c,,"판정 없음 (ctrl-C 중단, 메모 미입력 — 나중에 채움)"
+basket_left_lora_off_e13,20261121_055838,development run (not reported),13,2.0,off,released,,병 접촉 / 장애물 있음
+basket_left_lora_on_e13,20261121_060946,development run (not reported),13,2.0,on,ctrl_c,0,놓침 / 충돌 회피 시도는 했으나 놓침
+basket_left_lora_on_e13,20261121_061527,development run (not reported),13,2.0,on,released,0,바구니에 놓음
+basket_left_lora_on_e13,20261121_062900,development run (not reported),13,2.0,on,ctrl_c,0,쥐기 실패 / 쥐기실패
+basket_left_lora_on_e13,20261121_063021,development run (not reported),13,2.0,on,max_seconds,0,쥐기 실패
+basket_left_lora_on_e13,20261121_063134,development run (not reported),13,2.0,on,ctrl_c,3,쥐기 실패
+basket_left_lora_on_e13,20261121_063249,development run (not reported),,,,,,"병 접촉, 바구니에 놓음"
+basket_left_lora_on_e13,20261121_063509,development run (not reported),13,2.0,on,ctrl_c,0,놓침
+basket_left_lora_on_e13,20261121_063940,development run (not reported),13,2.0,on,ctrl_c,0,병 접촉
+basket_left_lora_on_e13,20261121_064116,development run (not reported),13,2.0,on,ctrl_c,1,"바구니에 놓음, 병 접촉"

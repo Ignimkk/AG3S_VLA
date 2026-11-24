@@ -1,0 +1,26 @@
+{
+ "episode": "libero_spatial_t4_e0_s7",
+ "memory_request_t": 10,
+ "shown_request_t": 15,
+ "target": "akita_black_bowl_1",
+ "twin": "akita_black_bowl_2",
+ "rule": "first eval episode, first request after the memory with both bowls valid",
+ "V0": {
+  "cos_target": 0.9980058036315665,
+  "cos_twin": 0.965541560854821,
+  "patch_sim_min": 0.9309455424745483,
+  "patch_sim_max": 0.9963172853383667
+ },
+ "V1": {
+  "cos_target": 0.9624752749149681,
+  "cos_twin": 0.3471941994796963,
+  "patch_sim_min": -0.5031854549937458,
+  "patch_sim_max": 0.9287533572556139
+ },
+ "V2": {
+  "cos_target": 0.9625054731761556,
+  "cos_twin": 0.4544782927817005,
+  "patch_sim_min": -0.4076084302603272,
+  "patch_sim_max": 0.9368443041635991
+ }
+}

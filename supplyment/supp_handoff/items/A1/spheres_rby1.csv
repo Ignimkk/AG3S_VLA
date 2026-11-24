@@ -1,0 +1,21 @@
+robot,config,link,group,source,n_spheres,radius_min_mm,radius_median_mm,radius_max_mm
+RB-Y1,simulation (606 spheres),ee_left,contact: palm,palm axis chain (gap-filling capsules x 0.05),23,5.70,6.13,6.22
+RB-Y1,simulation (606 spheres),ee_left,contact: palm,palm shell (fitted to hand mesh),168,2.00,7.21,28.97
+RB-Y1,simulation (606 spheres),ee_left,contact: palm,all sources (link total),191,2.00,6.22,28.97
+RB-Y1,simulation (606 spheres),ee_right,contact: palm,palm axis chain (gap-filling capsules x 0.05),23,5.70,6.13,6.22
+RB-Y1,simulation (606 spheres),ee_right,contact: palm,palm shell (fitted to hand mesh),168,2.00,7.21,28.97
+RB-Y1,simulation (606 spheres),ee_right,contact: palm,all sources (link total),191,2.00,6.22,28.97
+RB-Y1,simulation (606 spheres),ee_finger_r1,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44
+RB-Y1,simulation (606 spheres),ee_finger_r2,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44
+RB-Y1,simulation (606 spheres),ee_finger_l1,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44
+RB-Y1,simulation (606 spheres),ee_finger_l2,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44
+RB-Y1,real robot (568 spheres),ee_left,contact: palm,palm axis chain (gap-filling capsules x 0.05),23,5.70,6.13,6.22
+RB-Y1,real robot (568 spheres),ee_left,contact: palm,palm shell (fitted to hand mesh),168,2.00,7.21,28.97
+RB-Y1,real robot (568 spheres),ee_left,contact: palm,all sources (link total),191,2.00,6.22,28.97
+RB-Y1,real robot (568 spheres),ee_right,contact: palm,palm axis chain (gap-filling capsules x 0.05),23,5.70,6.13,6.22
+RB-Y1,real robot (568 spheres),ee_right,contact: palm,palm shell (fitted to hand mesh),168,2.00,7.21,28.97
+RB-Y1,real robot (568 spheres),ee_right,contact: palm,all sources (link total),191,2.00,6.22,28.97
+RB-Y1,real robot (568 spheres),ee_finger_r1,contact: finger,finger body spheres (fitted to finger mesh),37,2.62,6.69,8.44
+RB-Y1,real robot (568 spheres),ee_finger_r2,contact: finger,finger body spheres (fitted to finger mesh),37,2.62,6.69,8.44
+RB-Y1,real robot (568 spheres),ee_finger_l1,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44
+RB-Y1,real robot (568 spheres),ee_finger_l2,contact: finger,finger body spheres (fitted to finger mesh),56,2.54,6.84,8.44

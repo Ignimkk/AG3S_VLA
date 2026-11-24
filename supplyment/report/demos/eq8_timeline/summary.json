@@ -1,0 +1,28 @@
+{
+ "episodes": 40,
+ "requests": 2172,
+ "requests_attached": 437,
+ "requests_not_attached": 1735,
+ "requests_not_attached_before_first_attach": 1394,
+ "requests_not_attached_after_release": 341,
+ "exemption_on": 1434,
+ "exemption_on_by_stage": {
+  "approach": 1380,
+  "grasp": 54
+ },
+ "exemption_off_not_attached_stage_outside": {
+  "before_first_attach": 189,
+  "after_release": 112,
+  "by_stage": {
+   "lift": 188,
+   "transport": 89,
+   "placement": 24
+  }
+ },
+ "exemption_on_after_release": 229,
+ "exemption_on_while_z_closing": 408,
+ "requests_z_closing_not_attached": 662,
+ "episodes_with_destination_registered": 13,
+ "episodes_with_attach": 21,
+ "rule_level_only": true
+}

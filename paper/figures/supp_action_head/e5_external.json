@@ -1,0 +1,34 @@
+{
+ "n_episodes": 40,
+ "n_rows": 742,
+ "nan_rule": "source marks float16-underflow cells NaN; rows averaged over valid entries",
+ "valid_fraction_min": 0.057951482479784364,
+ "all_cells": {
+  "n_cells": 144,
+  "rho_R4L_vs_mass_target": 0.7643919299091713,
+  "rho_R4S_vs_mass_target": 0.7398721967687485,
+  "external_best_mass_target": "L12H3",
+  "L8H2_rank_mass_target": 2,
+  "R4L_best_rank_mass_target": 1,
+  "rho_R4L_vs_target_minus_twin": 0.7395747930230689,
+  "rho_R4S_vs_target_minus_twin": 0.7359416445623341,
+  "external_best_target_minus_twin": "L12H3",
+  "L8H2_rank_target_minus_twin": 2,
+  "R4L_best_rank_target_minus_twin": 1
+ },
+ "cells_valid_ge_0.5": {
+  "n_cells": 143,
+  "rho_R4L_vs_mass_target": 0.7594430217669653,
+  "rho_R4S_vs_mass_target": 0.7344052660954069,
+  "external_best_mass_target": "L12H3",
+  "L8H2_rank_mass_target": 2,
+  "R4L_best_rank_mass_target": 1,
+  "rho_R4L_vs_target_minus_twin": 0.734745887914902,
+  "rho_R4S_vs_target_minus_twin": 0.7310934370793525,
+  "external_best_target_minus_twin": "L12H3",
+  "L8H2_rank_target_minus_twin": 2,
+  "R4L_best_rank_target_minus_twin": 1
+ },
+ "R4L_best_last": "L12H3",
+ "valid_fraction_R4L_best": 1.0
+}

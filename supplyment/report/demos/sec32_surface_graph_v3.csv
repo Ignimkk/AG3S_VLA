@@ -1,0 +1,4 @@
+params,category,cell,stem,call,grasp_state,seed_mass_on_target,n_selected,why,iou_R,precision_R,recall_R,target_voxels,pred_voxels_R,ms_build,ms_solve
+"{""attention"": ""last:L12H3"", ""lam"": 0.01}",occluded,long-LII,safelibero_long_t2_e18,4,latched,0.809,837,,0.552,0.971,0.561,1449.1305130013418,837,140.338,34.529
+"{""attention"": ""last:L12H3"", ""lam"": 0.01}",similar,spatial-LII,safelibero_spatial_t3_e24,18,latched,0.583,4351,,0.23,0.23,0.992,1009.3466155424484,4351,120.12,17.965
+"{""attention"": ""last:L12H3"", ""lam"": 0.01}",obstacle_near,long-LI,safelibero_long_t2_e27,8,searching,0.606,843,,0.525,0.989,0.529,1577.236311267679,843,143.667,31.491

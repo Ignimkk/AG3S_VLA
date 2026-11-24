@@ -1,0 +1,42 @@
+[
+ {
+  "cell": "long-LII",
+  "stem": "safelibero_long_t2_e5",
+  "request": 34,
+  "precision": 0.4825301372921085,
+  "top_other": "yellow_book_obstacle_1",
+  "top_other_share": 0.725398313027179,
+  "target_share": 0.27165617887267374,
+  "is_touching_neighbour": false
+ },
+ {
+  "cell": "spatial-LI",
+  "stem": "safelibero_spatial_t2_e8",
+  "request": 7,
+  "precision": 0.5286343612334802,
+  "top_other": "flat_stove_1",
+  "top_other_share": 0.44647836101345617,
+  "target_share": 0.547702751848709,
+  "is_touching_neighbour": true
+ },
+ {
+  "cell": "long-LII",
+  "stem": "safelibero_long_t3_e6",
+  "request": 46,
+  "precision": 0.75,
+  "top_other": "living_room_table",
+  "top_other_share": 0.5,
+  "target_share": 0.5,
+  "is_touching_neighbour": false
+ },
+ {
+  "cell": "spatial-LI",
+  "stem": "safelibero_spatial_t2_e7",
+  "request": 3,
+  "precision": 0.7587419078422538,
+  "top_other": "flat_stove_1",
+  "top_other_share": 0.27702231520223153,
+  "target_share": 0.7224546722454672,
+  "is_touching_neighbour": true
+ }
+]

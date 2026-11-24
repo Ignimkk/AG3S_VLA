@@ -1,0 +1,28 @@
+{
+ "pi05": {
+  "trials": 3,
+  "task_success": 2,
+  "bottle_contact": 2,
+  "collision_free_success": 1
+ },
+ "ag3s": {
+  "trials": 8,
+  "task_success": 8,
+  "bottle_contact": 2,
+  "collision_free_success": 6,
+  "requests": 186,
+  "hold": 1,
+  "policy_chunk_into_obstacle": 34,
+  "corrected_and_executed": 33,
+  "avoidance_seen_by_operator": 4
+ },
+ "ag3s_timing_ms": {
+  "n": 221,
+  "bridge_conversion": 117.7,
+  "server_round_trip": 791.6,
+  "server_infer": 175.6,
+  "server_ag3s": 337.7,
+  "server_trajopt": 241.7,
+  "server_total": 762.8
+ }
+}

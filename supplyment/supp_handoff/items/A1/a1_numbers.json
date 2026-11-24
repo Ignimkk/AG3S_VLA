@@ -1,0 +1,281 @@
+{
+ "panda": {
+  "n_spheres": 170,
+  "fk_vs_record_max_abs_mm": 6.082140013852211e-05,
+  "record_vs_observed_state_max_abs_mm": 2.7546030309115177,
+  "open_request_seq": 0,
+  "open_request_obs_index": 20,
+  "finger_joints_open_request": {
+   "panda_finger_joint1": 0.03923429748833585,
+   "panda_finger_joint2": 0.03923429748833585
+  },
+  "gripper_max_opening_mm": 78.0,
+  "per_link": {
+   "panda_link1": 4,
+   "panda_link2": 4,
+   "panda_link3": 4,
+   "panda_link4": 4,
+   "panda_link5": 13,
+   "panda_link6": 3,
+   "panda_link7": 5,
+   "panda_hand": 129,
+   "panda_leftfinger": 2,
+   "panda_rightfinger": 2
+  },
+  "channel": {
+   "open_finger_joints_m": {
+    "panda_finger_joint1": 0.04,
+    "panda_finger_joint2": 0.04
+   },
+   "closing_axis_palm_frame": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "tip_axis_palm_frame": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "half_width_mm": 39.0,
+   "inner_gap_mm": 78.0,
+   "palm_bottom_face_mm": 65.96215076401,
+   "shell_max_entry_mm": 8.326672684688674e-14,
+   "palm_axis_max_entry_mm": 1.0378492359900335,
+   "palm_axis_n_entering": 4,
+   "finger_max_entry_mm": -1.0408340855860843e-14,
+   "finger_inner_face_abs_u_mm": 39.00000000000001,
+   "shell_report": {
+    "n_targets": 41489,
+    "n_targets_excluded_by_mask": 10844,
+    "n_grasp_face": 2729,
+    "n_hidden": 8115,
+    "channel_half_width_mm": 39.0,
+    "face_cos": 0.5,
+    "keep_out_max_entry_mm": 0.0,
+    "overflow_mm": 5.0,
+    "overflow_sampled_mm": 5.040765573208549,
+    "n_uncovered": 1,
+    "max_gap_mm": 0.07194685633213696
+   }
+  }
+ },
+ "held_example": {
+  "request_seq": 14,
+  "obs_index": 90,
+  "parent_link": "panda_hand",
+  "fk_vs_record_max_abs_mm": 4.3988356068780377e-05,
+  "record_vs_observed_state_max_abs_mm": 12.80200061173642,
+  "finger_joints": {
+   "panda_finger_joint1": 0.0023366690956026365,
+   "panda_finger_joint2": 0.0023366690956026365
+  },
+  "n_spheres": 71,
+  "radius_mm": [
+   17.321
+  ],
+  "point_model_record": {
+   "applied": true,
+   "spacing_mm": 20.0,
+   "radius_mm": 17.321,
+   "n_points": 155,
+   "n_voxels": 71,
+   "n_spheres": 71,
+   "n_holes_filled": 7,
+   "filled_to_support": true,
+   "extent_mm": [
+    108.5,
+    107.5,
+    49.5
+   ],
+   "lift_max_mm": 7.321
+  },
+  "n_target_points": 112,
+  "manipulated_last_seen_frame": 12,
+  "body_cover_spheres_recorded": 2,
+  "body_cover_radius_mm": [
+   62.94,
+   44.0
+  ]
+ },
+ "held_stats": {
+  "n_attach_events": 44,
+  "n_spheres_min": 34,
+  "n_spheres_median": 74.0,
+  "n_spheres_max": 135,
+  "radius_mm_values": [
+   "17.321"
+  ]
+ },
+ "rby1": {
+  "n_spheres_sim": 606,
+  "n_spheres_real": 568,
+  "trim_m": {
+   "ee_finger_r1": -0.0402,
+   "ee_finger_r2": -0.0402
+  },
+  "per_link_sim": {
+   "ee_left": 191,
+   "ee_right": 191,
+   "ee_finger_r1": 56,
+   "ee_finger_r2": 56,
+   "ee_finger_l1": 56,
+   "ee_finger_l2": 56
+  },
+  "per_link_real": {
+   "ee_left": 191,
+   "ee_right": 191,
+   "ee_finger_r1": 37,
+   "ee_finger_r2": 37,
+   "ee_finger_l1": 56,
+   "ee_finger_l2": 56
+  },
+  "finger_cover_report": {
+   "ee_finger_l1": {
+    "n_spheres": 56,
+    "radius_mm": [
+     2.5364404053166574,
+     8.44165711358702
+    ],
+    "overflow_mm": 2.5,
+    "n_targets": 20774,
+    "n_uncovered": 0,
+    "overflow_sampled_mm": 2.5483546630841203
+   },
+   "ee_finger_l2": {
+    "n_spheres": 56,
+    "radius_mm": [
+     2.5364404053166574,
+     8.44165711358702
+    ],
+    "overflow_mm": 2.5,
+    "n_targets": 20774,
+    "n_uncovered": 0,
+    "overflow_sampled_mm": 2.5483546630841203
+   },
+   "ee_finger_r1": {
+    "n_spheres": 56,
+    "radius_mm": [
+     2.5364404053166574,
+     8.44165711358702
+    ],
+    "overflow_mm": 2.5,
+    "n_targets": 20774,
+    "n_uncovered": 0,
+    "overflow_sampled_mm": 2.5483546630841203
+   },
+   "ee_finger_r2": {
+    "n_spheres": 56,
+    "radius_mm": [
+     2.5364404053166574,
+     8.44165711358702
+    ],
+    "overflow_mm": 2.5,
+    "n_targets": 20774,
+    "n_uncovered": 0,
+    "overflow_sampled_mm": 2.5483546630841203
+   }
+  },
+  "palm_shell_report": {
+   "ee_left": {
+    "n_spheres": 168,
+    "radius_mm": [
+     1.9999999999689848,
+     28.965807088528997
+    ],
+    "overflow_mm": 5.0,
+    "n_targets": 24862,
+    "n_uncovered": 24,
+    "overflow_sampled_mm": 5.061085215223289,
+    "n_targets_excluded_by_mask": 10425,
+    "channel_half_width_mm": 47.15899989081384,
+    "bottom_mm": 73.69039997175398,
+    "face_cos": 0.5,
+    "n_grasp_face": 11085,
+    "n_hidden": 5647,
+    "keep_out_max_entry_mm": 0.0
+   },
+   "ee_right": {
+    "n_spheres": 168,
+    "radius_mm": [
+     1.9999999999689848,
+     28.965807088528997
+    ],
+    "overflow_mm": 5.0,
+    "n_targets": 24862,
+    "n_uncovered": 24,
+    "overflow_sampled_mm": 5.061085215223289,
+    "n_targets_excluded_by_mask": 10425,
+    "channel_half_width_mm": 47.15899989081384,
+    "bottom_mm": 73.69039997175398,
+    "face_cos": 0.5,
+    "n_grasp_face": 11085,
+    "n_hidden": 5647,
+    "keep_out_max_entry_mm": 0.0
+   }
+  },
+  "real_record_check": {
+   "n_request_records": 175,
+   "n_spheres_recorded": 568,
+   "link_order_equal": true,
+   "radii_equal": true
+  },
+  "real_held_query_spheres": [
+   {
+    "parent_link": "ee_right",
+    "n_spheres": 2,
+    "radius_mm": [
+     37.6,
+     34.7
+    ],
+    "n_requests": 11
+   },
+   {
+    "parent_link": "ee_right",
+    "n_spheres": 2,
+    "radius_mm": [
+     42.9,
+     42.9
+    ],
+    "n_requests": 8
+   },
+   {
+    "parent_link": "ee_right",
+    "n_spheres": 2,
+    "radius_mm": [
+     40.7,
+     40.7
+    ],
+    "n_requests": 4
+   }
+  ],
+  "figure_pose": {
+   "keyframe": "teleop",
+   "n_context_spheres": 587,
+   "finger_parameters_drawn": {
+    "gripper_finger_l1": -0.05,
+    "gripper_finger_l2": 0.05,
+    "gripper_finger_r1": -0.05,
+    "gripper_finger_r2": 0.05
+   },
+   "finger_parameters_keyframe": {
+    "gripper_finger_l1": 0.0,
+    "gripper_finger_l2": 0.0,
+    "gripper_finger_r1": 0.0,
+    "gripper_finger_r2": 0.0
+   }
+  },
+  "channel_ee_right": {
+   "half_width_mm": 47.15899989081384,
+   "inner_gap_mm": 94.31799978162768,
+   "palm_bottom_face_mm": 73.69039997175398,
+   "shell_max_entry_mm": 2.498001805406602e-13,
+   "palm_axis_max_entry_mm": -4.451935985742982,
+   "palm_axis_n_entering": 0,
+   "finger_max_entry_mm": 7.039126226349168e-10,
+   "finger_n_entering": 0,
+   "finger_inner_face_abs_u_mm": 47.158999890109925,
+   "n_trimmed_shown": 38
+  }
+ }
+}

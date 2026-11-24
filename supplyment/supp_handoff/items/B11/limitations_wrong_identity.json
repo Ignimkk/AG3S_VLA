@@ -1,0 +1,15 @@
+{
+ "cell": "long-LI",
+ "stem": "safelibero_long_t3_e26",
+ "run": 110,
+ "frames": 110,
+ "selected": "moka_pot_small_obstacle_1",
+ "selected_frames": 107,
+ "task_object": "porcelain_mug_1",
+ "requests": [
+  0,
+  36,
+  73,
+  109
+ ]
+}

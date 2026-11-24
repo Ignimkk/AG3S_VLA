@@ -1,0 +1,25 @@
+{
+ "episode": "gtto-pkgFrssdm-libero9s7-vla_v11ab-AG3S-commonto-att-termsoff-pass-zr-ee-hdp-loose2-obst4-pts-nocarve-fh-t100-pe12345811-to0-om15p10s40-ntc-pt6-pg4-hr150-hb-qs-rs-tro-C/libero_spatial_t4_e0",
+ "t": 10,
+ "grasp_patch": [
+  8,
+  12
+ ],
+ "rule": "ahs-example         attention of R0 vs the selected unit on a held-out request, with the projected grasp point and the\n                       target outline (example rule fixed before looking: first eval episode in sort order, its first\n                       pre-grasp call whose target has >= 64 px in the head view)",
+ "R0": {
+  "unit": "last:L8H2",
+  "top_patch": [
+   7,
+   14
+  ],
+  "mass_3x3_grasp": 0.010533561849853344
+ },
+ "R4": {
+  "unit": "last:L12H3",
+  "top_patch": [
+   6,
+   13
+  ],
+  "mass_3x3_grasp": 0.008238652708750962
+ }
+}

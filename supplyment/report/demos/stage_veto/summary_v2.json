@@ -1,0 +1,45 @@
+{
+ "episodes": 40,
+ "requests": 2172,
+ "attempts": 84,
+ "attempts_attached": 32,
+ "attempts_with_held_feedback": 35,
+ "episodes_success": 2,
+ "episodes_visiting_all_5_stages": 8,
+ "R1": {
+  "fired": 15,
+  "fired_not_attached": 13,
+  "fired_attached": 2,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_in_carry": 6,
+  "episodes_with_veto": 13,
+  "episodes_with_veto_success": 0
+ },
+ "R2": {
+  "fired": 39,
+  "fired_not_attached": 35,
+  "fired_attached": 4,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_in_carry": 5,
+  "episodes_with_veto": 25,
+  "episodes_with_veto_success": 1
+ },
+ "R1G": {
+  "fired": 9,
+  "fired_not_attached": 7,
+  "fired_attached": 2,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_in_carry": 1,
+  "episodes_with_veto": 8,
+  "episodes_with_veto_success": 0
+ },
+ "R2G": {
+  "fired": 33,
+  "fired_not_attached": 29,
+  "fired_attached": 4,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_in_carry": 2,
+  "episodes_with_veto": 22,
+  "episodes_with_veto_success": 1
+ }
+}

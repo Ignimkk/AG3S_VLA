@@ -1,0 +1,1497 @@
+panel,kind,index,link,source,x_m,y_m,z_m,radius_m,frame,in_real_robot_config
+a,"context (self-filter model, not a constraint)",0,link_torso_0,,-0.230000,0.000000,0.280500,0.111779,robot base,
+a,"context (self-filter model, not a constraint)",1,link_torso_0,,-0.153333,0.000000,0.280500,0.111779,robot base,
+a,"context (self-filter model, not a constraint)",2,link_torso_0,,-0.076667,0.000000,0.280500,0.111779,robot base,
+a,"context (self-filter model, not a constraint)",3,link_torso_0,,-0.000000,0.000000,0.280500,0.111779,robot base,
+a,"context (self-filter model, not a constraint)",4,link_torso_1,,0.010000,0.000000,0.410500,0.127475,robot base,
+a,"context (self-filter model, not a constraint)",5,link_torso_1,,0.010000,0.000000,0.520500,0.127475,robot base,
+a,"context (self-filter model, not a constraint)",6,link_torso_1,,0.010000,0.000000,0.630500,0.127475,robot base,
+a,"context (self-filter model, not a constraint)",7,link_torso_2,,0.025000,0.000000,0.780500,0.103078,robot base,
+a,"context (self-filter model, not a constraint)",8,link_torso_2,,0.025000,0.000000,0.860500,0.103078,robot base,
+a,"context (self-filter model, not a constraint)",9,link_torso_2,,0.025000,0.000000,0.940500,0.103078,robot base,
+a,"context (self-filter model, not a constraint)",10,link_torso_4,,-0.170000,0.000000,1.019000,0.116297,robot base,
+a,"context (self-filter model, not a constraint)",11,link_torso_4,,-0.070000,0.000000,1.019000,0.116297,robot base,
+a,"context (self-filter model, not a constraint)",12,link_torso_4,,0.030000,0.000000,1.019000,0.116297,robot base,
+a,"context (self-filter model, not a constraint)",13,link_torso_5,,0.000000,0.000000,1.229927,0.169060,robot base,
+a,"context (self-filter model, not a constraint)",14,link_torso_5,,0.000000,0.000000,1.364927,0.169060,robot base,
+a,"context (self-filter model, not a constraint)",15,link_right_arm_0,,-0.045403,-0.210753,1.342777,0.082765,robot base,
+a,"context (self-filter model, not a constraint)",16,link_right_arm_0,,0.021471,-0.203678,1.362216,0.082765,robot base,
+a,"context (self-filter model, not a constraint)",17,link_right_arm_1,,0.059033,-0.276053,1.187317,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",18,link_right_arm_1,,0.044275,-0.262039,1.232987,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",19,link_right_arm_1,,0.029516,-0.248026,1.278658,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",20,link_right_arm_1,,0.014758,-0.234013,1.324329,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",21,link_right_arm_1,,0.000000,-0.220000,1.370000,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",22,link_right_arm_2,,0.105724,-0.256541,1.113214,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",23,link_right_arm_2,,0.106304,-0.294725,1.125117,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",24,link_right_arm_2,,0.106884,-0.332908,1.137020,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",25,link_right_arm_3,,0.258948,-0.268519,1.201744,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",26,link_right_arm_3,,0.229117,-0.276096,1.178894,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",27,link_right_arm_3,,0.199285,-0.283672,1.156043,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",28,link_right_arm_3,,0.169454,-0.291248,1.133193,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",29,link_right_arm_4,,0.360687,-0.281763,1.276301,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",30,link_right_arm_4,,0.336044,-0.288021,1.257425,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",31,link_right_arm_4,,0.311401,-0.294280,1.238548,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",32,link_right_arm_4,,0.286758,-0.300538,1.219672,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",33,link_left_arm_0,,-0.045403,0.210753,1.342777,0.082765,robot base,
+a,"context (self-filter model, not a constraint)",34,link_left_arm_0,,0.021471,0.203678,1.362216,0.082765,robot base,
+a,"context (self-filter model, not a constraint)",35,link_left_arm_1,,0.059033,0.276053,1.187317,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",36,link_left_arm_1,,0.044275,0.262039,1.232987,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",37,link_left_arm_1,,0.029516,0.248026,1.278658,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",38,link_left_arm_1,,0.014758,0.234013,1.324329,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",39,link_left_arm_1,,0.000000,0.220000,1.370000,0.055902,robot base,
+a,"context (self-filter model, not a constraint)",40,link_left_arm_2,,0.106884,0.332908,1.137020,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",41,link_left_arm_2,,0.106304,0.294725,1.125117,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",42,link_left_arm_2,,0.105724,0.256541,1.113214,0.053852,robot base,
+a,"context (self-filter model, not a constraint)",43,link_left_arm_3,,0.258948,0.268519,1.201744,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",44,link_left_arm_3,,0.229117,0.276096,1.178894,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",45,link_left_arm_3,,0.199285,0.283672,1.156043,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",46,link_left_arm_3,,0.169454,0.291248,1.133193,0.044355,robot base,
+a,"context (self-filter model, not a constraint)",47,link_left_arm_4,,0.360687,0.281763,1.276301,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",48,link_left_arm_4,,0.336044,0.288021,1.257425,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",49,link_left_arm_4,,0.311401,0.294280,1.238548,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",50,link_left_arm_4,,0.286758,0.300538,1.219672,0.038415,robot base,
+a,"context (self-filter model, not a constraint)",51,base,,0.231317,-0.263661,0.162028,0.168319,robot base,
+a,"context (self-filter model, not a constraint)",52,base,,0.232017,-0.132105,0.163171,0.168319,robot base,
+a,"context (self-filter model, not a constraint)",53,base,,0.232716,-0.000549,0.164314,0.168319,robot base,
+a,"context (self-filter model, not a constraint)",54,base,,0.233415,0.131008,0.165456,0.168319,robot base,
+a,"context (self-filter model, not a constraint)",55,base,,0.234114,0.262564,0.166599,0.168319,robot base,
+a,"context (self-filter model, not a constraint)",56,base,,-0.092104,-0.233877,0.106419,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",57,base,,-0.083583,-0.140452,0.097984,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",58,base,,-0.075061,-0.047026,0.089549,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",59,base,,-0.066540,0.046399,0.081113,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",60,base,,-0.058019,0.139824,0.072678,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",61,base,,-0.049498,0.233249,0.064243,0.112598,robot base,
+a,"context (self-filter model, not a constraint)",62,base,,-0.193675,0.242932,0.027167,0.319295,robot base,
+a,"context (self-filter model, not a constraint)",63,base,,-0.240710,0.079261,0.162441,0.319295,robot base,
+a,"context (self-filter model, not a constraint)",64,base,,-0.287745,-0.084409,0.297715,0.319295,robot base,
+a,"context (self-filter model, not a constraint)",65,wheel_r,,0.278243,-0.265083,0.207003,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",66,wheel_r,,0.236294,-0.265150,0.185184,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",67,wheel_r,,0.194345,-0.265218,0.163364,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",68,wheel_r,,0.152396,-0.265285,0.141545,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",69,wheel_r,,0.110448,-0.265353,0.119726,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",70,wheel_r,,0.316724,-0.264928,0.148103,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",71,wheel_r,,0.281318,-0.265055,0.128676,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",72,wheel_r,,0.245912,-0.265183,0.109249,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",73,wheel_r,,0.210506,-0.265311,0.089822,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",74,wheel_r,,0.175100,-0.265438,0.070395,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",75,wheel_r,,0.139694,-0.265566,0.050968,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",76,wheel_r,,0.345623,-0.266129,0.081796,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",77,wheel_r,,0.312412,-0.265827,0.063831,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",78,wheel_r,,0.279202,-0.265525,0.045866,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",79,wheel_r,,0.245991,-0.265223,0.027901,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",80,wheel_r,,0.212781,-0.264921,0.009936,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",81,wheel_r,,0.179570,-0.264619,-0.008028,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",82,wheel_l,,0.278243,0.264917,0.207003,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",83,wheel_l,,0.236294,0.264850,0.185184,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",84,wheel_l,,0.194345,0.264782,0.163364,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",85,wheel_l,,0.152396,0.264715,0.141545,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",86,wheel_l,,0.110448,0.264647,0.119726,0.053035,robot base,
+a,"context (self-filter model, not a constraint)",87,wheel_l,,0.316724,0.265072,0.148103,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",88,wheel_l,,0.281318,0.264945,0.128676,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",89,wheel_l,,0.245912,0.264817,0.109249,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",90,wheel_l,,0.210506,0.264689,0.089822,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",91,wheel_l,,0.175100,0.264562,0.070395,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",92,wheel_l,,0.139694,0.264434,0.050968,0.047305,robot base,
+a,"context (self-filter model, not a constraint)",93,wheel_l,,0.345623,0.263871,0.081796,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",94,wheel_l,,0.312412,0.264173,0.063831,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",95,wheel_l,,0.279202,0.264475,0.045866,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",96,wheel_l,,0.245991,0.264777,0.027901,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",97,wheel_l,,0.212781,0.265079,0.009936,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",98,wheel_l,,0.179570,0.265381,-0.008028,0.049822,robot base,
+a,"context (self-filter model, not a constraint)",99,link_torso_3,,0.065842,0.046088,0.977739,0.072297,robot base,
+a,"context (self-filter model, not a constraint)",100,link_torso_3,,0.020393,0.051463,0.979714,0.072297,robot base,
+a,"context (self-filter model, not a constraint)",101,link_torso_3,,-0.025056,0.056838,0.981690,0.072297,robot base,
+a,"context (self-filter model, not a constraint)",102,link_torso_3,,-0.070505,0.062213,0.983665,0.072297,robot base,
+a,"context (self-filter model, not a constraint)",103,link_torso_3,,0.066399,-0.020126,0.978527,0.071942,robot base,
+a,"context (self-filter model, not a constraint)",104,link_torso_3,,0.018687,-0.004872,0.979673,0.071942,robot base,
+a,"context (self-filter model, not a constraint)",105,link_torso_3,,-0.029026,0.010381,0.980818,0.071942,robot base,
+a,"context (self-filter model, not a constraint)",106,link_torso_3,,-0.076738,0.025635,0.981964,0.071942,robot base,
+a,"context (self-filter model, not a constraint)",107,link_torso_3,,0.059565,-0.053630,0.980176,0.078693,robot base,
+a,"context (self-filter model, not a constraint)",108,link_torso_3,,-0.006067,-0.052961,0.980853,0.078693,robot base,
+a,"context (self-filter model, not a constraint)",109,link_torso_3,,-0.071698,-0.052291,0.981529,0.078693,robot base,
+a,"context (self-filter model, not a constraint)",110,link_right_arm_6,,0.394299,-0.295158,1.178307,0.025980,robot base,
+a,"context (self-filter model, not a constraint)",111,link_right_arm_6,,0.383596,-0.277960,1.171901,0.025980,robot base,
+a,"context (self-filter model, not a constraint)",112,link_right_arm_6,,0.372894,-0.260763,1.165494,0.025980,robot base,
+a,"context (self-filter model, not a constraint)",113,link_right_arm_6,,0.362191,-0.243566,1.159087,0.025980,robot base,
+a,"context (self-filter model, not a constraint)",114,link_right_arm_6,,0.351488,-0.226369,1.152680,0.025980,robot base,
+a,"context (self-filter model, not a constraint)",115,link_right_arm_6,,0.416842,-0.277063,1.197395,0.027713,robot base,
+a,"context (self-filter model, not a constraint)",116,link_right_arm_6,,0.405961,-0.259144,1.189876,0.027713,robot base,
+a,"context (self-filter model, not a constraint)",117,link_right_arm_6,,0.395081,-0.241225,1.182358,0.027713,robot base,
+a,"context (self-filter model, not a constraint)",118,link_right_arm_6,,0.384200,-0.223306,1.174839,0.027713,robot base,
+a,"context (self-filter model, not a constraint)",119,link_right_arm_6,,0.373320,-0.205387,1.167321,0.027713,robot base,
+a,"context (self-filter model, not a constraint)",120,link_right_arm_6,,0.432128,-0.253097,1.220361,0.028657,robot base,
+a,"context (self-filter model, not a constraint)",121,link_right_arm_6,,0.421486,-0.237347,1.213207,0.028657,robot base,
+a,"context (self-filter model, not a constraint)",122,link_right_arm_6,,0.410844,-0.221596,1.206053,0.028657,robot base,
+a,"context (self-filter model, not a constraint)",123,link_right_arm_6,,0.400202,-0.205845,1.198900,0.028657,robot base,
+a,"context (self-filter model, not a constraint)",124,link_right_arm_6,,0.389560,-0.190095,1.191746,0.028657,robot base,
+a,"context (self-filter model, not a constraint)",125,link_left_arm_6,,0.370724,0.193452,1.175019,0.029217,robot base,
+a,"context (self-filter model, not a constraint)",126,link_left_arm_6,,0.366913,0.212987,1.169418,0.029217,robot base,
+a,"context (self-filter model, not a constraint)",127,link_left_arm_6,,0.363102,0.232521,1.163816,0.029217,robot base,
+a,"context (self-filter model, not a constraint)",128,link_left_arm_6,,0.359292,0.252056,1.158215,0.029217,robot base,
+a,"context (self-filter model, not a constraint)",129,link_left_arm_6,,0.355481,0.271590,1.152613,0.029217,robot base,
+a,"context (self-filter model, not a constraint)",130,link_left_arm_6,,0.400289,0.199419,1.191209,0.027577,robot base,
+a,"context (self-filter model, not a constraint)",131,link_left_arm_6,,0.396796,0.220762,1.185939,0.027577,robot base,
+a,"context (self-filter model, not a constraint)",132,link_left_arm_6,,0.393303,0.242104,1.180670,0.027577,robot base,
+a,"context (self-filter model, not a constraint)",133,link_left_arm_6,,0.389810,0.263447,1.175400,0.027577,robot base,
+a,"context (self-filter model, not a constraint)",134,link_left_arm_6,,0.386317,0.284790,1.170131,0.027577,robot base,
+a,"context (self-filter model, not a constraint)",135,link_left_arm_6,,0.421317,0.210215,1.213507,0.025953,robot base,
+a,"context (self-filter model, not a constraint)",136,link_left_arm_6,,0.418556,0.230478,1.208412,0.025953,robot base,
+a,"context (self-filter model, not a constraint)",137,link_left_arm_6,,0.415795,0.250741,1.203317,0.025953,robot base,
+a,"context (self-filter model, not a constraint)",138,link_left_arm_6,,0.413035,0.271004,1.198223,0.025953,robot base,
+a,"context (self-filter model, not a constraint)",139,link_left_arm_6,,0.410274,0.291267,1.193128,0.025953,robot base,
+a,"context (self-filter model, not a constraint)",140,ee_left,,0.465358,0.173814,1.078450,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",141,ee_left,,0.451391,0.187140,1.098734,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",142,ee_left,,0.437424,0.200465,1.119017,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",143,ee_left,,0.423458,0.213791,1.139300,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",144,ee_left,,0.457237,0.232347,1.157835,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",145,ee_left,,0.441072,0.236774,1.143428,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",146,ee_left,,0.424907,0.241201,1.129021,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",147,ee_left,,0.408742,0.245628,1.114614,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",148,ee_left,,0.434489,0.263837,1.142595,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",149,ee_left,,0.453291,0.272164,1.124244,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",150,ee_left,,0.472093,0.280491,1.105892,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",151,ee_left,,0.490896,0.288817,1.087541,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",152,ee_right,,0.489017,-0.289844,1.086034,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",153,ee_right,,0.470448,-0.280598,1.104842,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",154,ee_right,,0.451879,-0.271352,1.123650,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",155,ee_right,,0.433309,-0.262106,1.142458,0.035833,robot base,
+a,"context (self-filter model, not a constraint)",156,ee_right,,0.456695,-0.229688,1.157662,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",157,ee_right,,0.440456,-0.233753,1.143231,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",158,ee_right,,0.424218,-0.237818,1.128800,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",159,ee_right,,0.407979,-0.241884,1.114369,0.030437,robot base,
+a,"context (self-filter model, not a constraint)",160,ee_right,,0.423865,-0.211734,1.139190,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",161,ee_right,,0.438393,-0.199100,1.119468,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",162,ee_right,,0.452921,-0.186465,1.099747,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",163,ee_right,,0.467449,-0.173831,1.080025,0.035567,robot base,
+a,"context (self-filter model, not a constraint)",164,ee_finger_r1,,0.480301,-0.291574,1.073382,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",165,ee_finger_r1,,0.488290,-0.289451,1.080486,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",166,ee_finger_r1,,0.496279,-0.287327,1.087591,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",167,ee_finger_r1,,0.504269,-0.285204,1.094695,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",168,ee_finger_r1,,0.494768,-0.286488,1.057622,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",169,ee_finger_r1,,0.502110,-0.284557,1.064135,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",170,ee_finger_r1,,0.509451,-0.282626,1.070648,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",171,ee_finger_r1,,0.516793,-0.280695,1.077162,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",172,ee_finger_r1,,0.534891,-0.277687,1.052078,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",173,ee_finger_r1,,0.525691,-0.280106,1.043916,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",174,ee_finger_r1,,0.516492,-0.282526,1.035754,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",175,ee_finger_r2,,0.480908,-0.170951,1.087131,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",176,ee_finger_r2,,0.472905,-0.173076,1.080043,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",177,ee_finger_r2,,0.464902,-0.175201,1.072954,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",178,ee_finger_r2,,0.456899,-0.177326,1.065866,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",179,ee_finger_r2,,0.494649,-0.172433,1.070027,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",180,ee_finger_r2,,0.487308,-0.174364,1.063514,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",181,ee_finger_r2,,0.479966,-0.176295,1.057001,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",182,ee_finger_r2,,0.472624,-0.178225,1.050487,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",183,ee_finger_r2,,0.494723,-0.176098,1.028741,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",184,ee_finger_r2,,0.503923,-0.173679,1.036903,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",185,ee_finger_r2,,0.513123,-0.171259,1.045064,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",186,ee_finger_l1,,0.456982,0.177216,1.065908,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",187,ee_finger_l1,,0.464983,0.175150,1.073016,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",188,ee_finger_l1,,0.472984,0.173085,1.080124,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",189,ee_finger_l1,,0.480986,0.171019,1.087232,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",190,ee_finger_l1,,0.472684,0.178185,1.050543,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",191,ee_finger_l1,,0.480029,0.176270,1.057058,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",192,ee_finger_l1,,0.487374,0.174355,1.063572,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",193,ee_finger_l1,,0.494719,0.172439,1.070086,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",194,ee_finger_l1,,0.513190,0.171262,1.045122,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",195,ee_finger_l1,,0.503987,0.173662,1.036959,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",196,ee_finger_l1,,0.494783,0.176062,1.028796,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",197,ee_finger_l2,,0.504226,0.285308,1.094605,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",198,ee_finger_l2,,0.496211,0.287376,1.087513,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",199,ee_finger_l2,,0.488197,0.289444,1.080421,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",200,ee_finger_l2,,0.480182,0.291512,1.073329,0.015426,robot base,
+a,"context (self-filter model, not a constraint)",201,ee_finger_l2,,0.516733,0.280736,1.077106,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",202,ee_finger_l2,,0.509388,0.282651,1.070591,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",203,ee_finger_l2,,0.502043,0.284566,1.064077,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",204,ee_finger_l2,,0.494699,0.286482,1.057563,0.013896,robot base,
+a,"context (self-filter model, not a constraint)",205,ee_finger_l2,,0.516424,0.282523,1.035696,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",206,ee_finger_l2,,0.525628,0.280123,1.043860,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",207,ee_finger_l2,,0.534831,0.277723,1.052023,0.018698,robot base,
+a,"context (self-filter model, not a constraint)",208,base,,0.111782,-0.229436,0.048010,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",209,base,,0.088082,-0.228854,0.046675,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",210,base,,0.064382,-0.228272,0.045339,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",211,base,,0.040681,-0.227690,0.044004,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",212,base,,0.016981,-0.227108,0.042668,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",213,base,,-0.006719,-0.226526,0.041333,0.029184,robot base,
+a,"context (self-filter model, not a constraint)",214,base,,0.091627,-0.227189,0.080378,0.036229,robot base,
+a,"context (self-filter model, not a constraint)",215,base,,0.065837,-0.227682,0.081902,0.036229,robot base,
+a,"context (self-filter model, not a constraint)",216,base,,0.040046,-0.228176,0.083426,0.036229,robot base,
+a,"context (self-filter model, not a constraint)",217,base,,0.014256,-0.228669,0.084950,0.036229,robot base,
+a,"context (self-filter model, not a constraint)",218,base,,0.069395,-0.227153,0.136369,0.033130,robot base,
+a,"context (self-filter model, not a constraint)",219,base,,0.042874,-0.227561,0.132001,0.033130,robot base,
+a,"context (self-filter model, not a constraint)",220,base,,0.016352,-0.227970,0.127633,0.033130,robot base,
+a,"context (self-filter model, not a constraint)",221,base,,0.079934,-0.218682,0.177799,0.034776,robot base,
+a,"context (self-filter model, not a constraint)",222,base,,0.057881,-0.223800,0.168016,0.034776,robot base,
+a,"context (self-filter model, not a constraint)",223,base,,0.035827,-0.228918,0.158233,0.034776,robot base,
+a,"context (self-filter model, not a constraint)",224,base,,0.013773,-0.234037,0.148450,0.034776,robot base,
+a,"context (self-filter model, not a constraint)",225,base,,0.064905,-0.222044,0.173084,0.045173,robot base,
+a,"context (self-filter model, not a constraint)",226,base,,0.025772,-0.219851,0.170778,0.045173,robot base,
+a,"context (self-filter model, not a constraint)",227,base,,-0.013361,-0.217658,0.168473,0.045173,robot base,
+a,"context (self-filter model, not a constraint)",228,base,,0.124266,-0.221920,0.038017,0.039369,robot base,
+a,"context (self-filter model, not a constraint)",229,base,,0.114326,-0.191298,0.037889,0.039369,robot base,
+a,"context (self-filter model, not a constraint)",230,base,,0.104387,-0.160675,0.037762,0.039369,robot base,
+a,"context (self-filter model, not a constraint)",231,base,,0.094448,-0.130053,0.037634,0.039369,robot base,
+a,"context (self-filter model, not a constraint)",232,base,,0.124563,-0.217745,0.037453,0.038283,robot base,
+a,"context (self-filter model, not a constraint)",233,base,,0.093927,-0.210754,0.037601,0.038283,robot base,
+a,"context (self-filter model, not a constraint)",234,base,,0.063292,-0.203762,0.037749,0.038283,robot base,
+a,"context (self-filter model, not a constraint)",235,base,,0.032656,-0.196771,0.037898,0.038283,robot base,
+a,"context (self-filter model, not a constraint)",236,base,,0.123275,-0.228008,0.041118,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",237,base,,0.109144,-0.226782,0.040264,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",238,base,,0.095013,-0.225557,0.039411,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",239,base,,0.080882,-0.224332,0.038558,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",240,base,,0.066751,-0.223107,0.037705,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",241,base,,0.052620,-0.221882,0.036852,0.019100,robot base,
+a,"context (self-filter model, not a constraint)",242,base,,0.112498,-0.145372,0.039098,0.042372,robot base,
+a,"context (self-filter model, not a constraint)",243,base,,0.076617,-0.139569,0.038199,0.042372,robot base,
+a,"context (self-filter model, not a constraint)",244,base,,0.040736,-0.133766,0.037300,0.042372,robot base,
+a,"context (self-filter model, not a constraint)",245,base,,0.004855,-0.127963,0.036401,0.042372,robot base,
+a,"context (self-filter model, not a constraint)",246,base,,0.044181,-0.135656,0.037307,0.041783,robot base,
+a,"context (self-filter model, not a constraint)",247,base,,0.034496,-0.162708,0.037576,0.041783,robot base,
+a,"context (self-filter model, not a constraint)",248,base,,0.024811,-0.189759,0.037844,0.041783,robot base,
+a,"context (self-filter model, not a constraint)",249,base,,0.015127,-0.216810,0.038113,0.041783,robot base,
+a,"context (self-filter model, not a constraint)",250,base,,0.029939,-0.113733,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",251,base,,0.024113,-0.132842,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",252,base,,0.018287,-0.151951,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",253,base,,0.012460,-0.171060,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",254,base,,0.006634,-0.190169,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",255,base,,0.000808,-0.209278,0.040000,0.024325,robot base,
+a,"context (self-filter model, not a constraint)",256,base,,0.041420,-0.120717,0.039363,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",257,base,,0.041484,-0.119352,0.065440,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",258,base,,0.041548,-0.117987,0.091518,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",259,base,,0.041612,-0.116622,0.117595,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",260,base,,0.041677,-0.115257,0.143673,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",261,base,,0.041741,-0.113892,0.169750,0.029259,robot base,
+a,"context (self-filter model, not a constraint)",262,base,,0.040333,-0.124135,0.169200,0.021157,robot base,
+a,"context (self-filter model, not a constraint)",263,base,,0.039122,-0.139166,0.169200,0.021157,robot base,
+a,"context (self-filter model, not a constraint)",264,base,,0.037912,-0.154197,0.169200,0.021157,robot base,
+a,"context (self-filter model, not a constraint)",265,base,,0.036702,-0.169228,0.169200,0.021157,robot base,
+a,"context (self-filter model, not a constraint)",266,base,,0.035491,-0.184259,0.169200,0.021157,robot base,
+a,"context (self-filter model, not a constraint)",267,base,,0.015654,-0.101342,0.173582,0.026911,robot base,
+a,"context (self-filter model, not a constraint)",268,base,,0.014539,-0.122307,0.172519,0.026911,robot base,
+a,"context (self-filter model, not a constraint)",269,base,,0.013424,-0.143272,0.171456,0.026911,robot base,
+a,"context (self-filter model, not a constraint)",270,base,,0.012309,-0.164236,0.170393,0.026911,robot base,
+a,"context (self-filter model, not a constraint)",271,base,,0.011194,-0.185201,0.169330,0.026911,robot base,
+a,"context (self-filter model, not a constraint)",272,base,,0.048510,-0.197548,0.171644,0.048061,robot base,
+a,"context (self-filter model, not a constraint)",273,base,,0.045158,-0.165493,0.172683,0.048061,robot base,
+a,"context (self-filter model, not a constraint)",274,base,,0.041805,-0.133438,0.173722,0.048061,robot base,
+a,"context (self-filter model, not a constraint)",275,base,,0.038453,-0.101383,0.174760,0.048061,robot base,
+a,"context (self-filter model, not a constraint)",276,base,,0.143837,-0.058034,0.038441,0.037113,robot base,
+a,"context (self-filter model, not a constraint)",277,base,,0.113432,-0.052880,0.038045,0.037113,robot base,
+a,"context (self-filter model, not a constraint)",278,base,,0.083026,-0.047726,0.037650,0.037113,robot base,
+a,"context (self-filter model, not a constraint)",279,base,,0.052621,-0.042572,0.037254,0.037113,robot base,
+a,"context (self-filter model, not a constraint)",280,base,,0.144512,-0.078272,0.038389,0.037318,robot base,
+a,"context (self-filter model, not a constraint)",281,base,,0.115984,-0.087939,0.038030,0.037318,robot base,
+a,"context (self-filter model, not a constraint)",282,base,,0.087456,-0.097606,0.037671,0.037318,robot base,
+a,"context (self-filter model, not a constraint)",283,base,,0.058928,-0.107273,0.037312,0.037318,robot base,
+a,"context (self-filter model, not a constraint)",284,base,,0.045383,-0.016783,0.037597,0.032803,robot base,
+a,"context (self-filter model, not a constraint)",285,base,,0.041682,-0.040860,0.037612,0.032803,robot base,
+a,"context (self-filter model, not a constraint)",286,base,,0.037982,-0.064937,0.037626,0.032803,robot base,
+a,"context (self-filter model, not a constraint)",287,base,,0.034281,-0.089015,0.037641,0.032803,robot base,
+a,"context (self-filter model, not a constraint)",288,base,,0.030581,-0.113092,0.037656,0.032803,robot base,
+a,"context (self-filter model, not a constraint)",289,base,,0.061024,-0.115296,0.040000,0.019619,robot base,
+a,"context (self-filter model, not a constraint)",290,base,,0.060434,-0.100268,0.040000,0.019619,robot base,
+a,"context (self-filter model, not a constraint)",291,base,,0.059844,-0.085241,0.040000,0.019619,robot base,
+a,"context (self-filter model, not a constraint)",292,base,,0.059255,-0.070214,0.040000,0.019619,robot base,
+a,"context (self-filter model, not a constraint)",293,base,,0.058665,-0.055187,0.040000,0.019619,robot base,
+a,"context (self-filter model, not a constraint)",294,base,,0.058829,-0.020036,0.040000,0.015559,robot base,
+a,"context (self-filter model, not a constraint)",295,base,,0.059388,-0.031825,0.040000,0.015559,robot base,
+a,"context (self-filter model, not a constraint)",296,base,,0.059948,-0.043613,0.040000,0.015559,robot base,
+a,"context (self-filter model, not a constraint)",297,base,,0.060507,-0.055402,0.040000,0.015559,robot base,
+a,"context (self-filter model, not a constraint)",298,base,,0.069546,-0.054023,0.039902,0.049325,robot base,
+a,"context (self-filter model, not a constraint)",299,base,,0.067101,-0.056494,0.083656,0.049325,robot base,
+a,"context (self-filter model, not a constraint)",300,base,,0.064656,-0.058964,0.127410,0.049325,robot base,
+a,"context (self-filter model, not a constraint)",301,base,,0.062212,-0.061435,0.171164,0.049325,robot base,
+a,"context (self-filter model, not a constraint)",302,base,,0.074147,-0.017157,0.175564,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",303,base,,0.067990,-0.035053,0.174900,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",304,base,,0.061833,-0.052948,0.174236,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",305,base,,0.055677,-0.070843,0.173571,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",306,base,,0.049520,-0.088739,0.172907,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",307,base,,0.043363,-0.106634,0.172243,0.024783,robot base,
+a,"context (self-filter model, not a constraint)",308,base,,0.134825,0.227775,0.037932,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",309,base,,0.131372,0.209924,0.037902,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",310,base,,0.127919,0.192072,0.037872,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",311,base,,0.124465,0.174220,0.037842,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",312,base,,0.121012,0.156368,0.037812,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",313,base,,0.117559,0.138516,0.037782,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",314,base,,0.114106,0.120664,0.037752,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",315,base,,0.110652,0.102812,0.037722,0.022023,robot base,
+a,"context (self-filter model, not a constraint)",316,base,,0.144715,0.069003,0.037730,0.034711,robot base,
+a,"context (self-filter model, not a constraint)",317,base,,0.120048,0.071959,0.037897,0.034711,robot base,
+a,"context (self-filter model, not a constraint)",318,base,,0.095381,0.074915,0.038065,0.034711,robot base,
+a,"context (self-filter model, not a constraint)",319,base,,0.070715,0.077871,0.038232,0.034711,robot base,
+a,"context (self-filter model, not a constraint)",320,base,,0.112619,0.059430,0.038082,0.032858,robot base,
+a,"context (self-filter model, not a constraint)",321,base,,0.092958,0.042670,0.038049,0.032858,robot base,
+a,"context (self-filter model, not a constraint)",322,base,,0.073297,0.025909,0.038016,0.032858,robot base,
+a,"context (self-filter model, not a constraint)",323,base,,0.053636,0.009148,0.037983,0.032858,robot base,
+a,"context (self-filter model, not a constraint)",324,base,,0.033975,-0.007613,0.037950,0.032858,robot base,
+a,"context (self-filter model, not a constraint)",325,base,,0.110778,0.043790,0.037965,0.030115,robot base,
+a,"context (self-filter model, not a constraint)",326,base,,0.111133,0.017394,0.037899,0.030115,robot base,
+a,"context (self-filter model, not a constraint)",327,base,,0.111487,-0.009001,0.037833,0.030115,robot base,
+a,"context (self-filter model, not a constraint)",328,base,,0.111841,-0.035397,0.037767,0.030115,robot base,
+a,"context (self-filter model, not a constraint)",329,base,,0.122083,-0.023458,0.038048,0.026501,robot base,
+a,"context (self-filter model, not a constraint)",330,base,,0.104060,-0.018272,0.038052,0.026501,robot base,
+a,"context (self-filter model, not a constraint)",331,base,,0.086037,-0.013086,0.038055,0.026501,robot base,
+a,"context (self-filter model, not a constraint)",332,base,,0.068015,-0.007899,0.038058,0.026501,robot base,
+a,"context (self-filter model, not a constraint)",333,base,,0.049992,-0.002713,0.038062,0.026501,robot base,
+a,"context (self-filter model, not a constraint)",334,link_left_arm_2,,0.058188,0.218942,1.142247,0.076855,robot base,
+a,"context (self-filter model, not a constraint)",335,link_left_arm_2,,0.047209,0.279194,1.153749,0.076855,robot base,
+a,"context (self-filter model, not a constraint)",336,link_left_arm_2,,0.036229,0.339445,1.165251,0.076855,robot base,
+a,"context (self-filter model, not a constraint)",337,link_left_arm_2,,0.017402,0.232301,1.188609,0.073416,robot base,
+a,"context (self-filter model, not a constraint)",338,link_left_arm_2,,0.057779,0.277716,1.199573,0.073416,robot base,
+a,"context (self-filter model, not a constraint)",339,link_left_arm_2,,0.098156,0.323131,1.210537,0.073416,robot base,
+a,"context (self-filter model, not a constraint)",340,link_left_arm_2,,0.012493,0.211353,1.248841,0.063359,robot base,
+a,"context (self-filter model, not a constraint)",341,link_left_arm_2,,0.037471,0.252418,1.262288,0.063359,robot base,
+a,"context (self-filter model, not a constraint)",342,link_left_arm_2,,0.062450,0.293482,1.275735,0.063359,robot base,
+a,"context (self-filter model, not a constraint)",343,link_right_arm_2,,0.057233,-0.218025,1.139398,0.081667,robot base,
+a,"context (self-filter model, not a constraint)",344,link_right_arm_2,,0.044899,-0.280031,1.146758,0.081667,robot base,
+a,"context (self-filter model, not a constraint)",345,link_right_arm_2,,0.032565,-0.342037,1.154117,0.081667,robot base,
+a,"context (self-filter model, not a constraint)",346,link_right_arm_2,,0.051276,-0.328129,1.211078,0.070478,robot base,
+a,"context (self-filter model, not a constraint)",347,link_right_arm_2,,0.051312,-0.275731,1.200245,0.070478,robot base,
+a,"context (self-filter model, not a constraint)",348,link_right_arm_2,,0.051348,-0.223334,1.189411,0.070478,robot base,
+a,"context (self-filter model, not a constraint)",349,link_right_arm_2,,0.039424,-0.298672,1.274715,0.063913,robot base,
+a,"context (self-filter model, not a constraint)",350,link_right_arm_2,,0.037220,-0.252703,1.262985,0.063913,robot base,
+a,"context (self-filter model, not a constraint)",351,link_right_arm_2,,0.035016,-0.206734,1.251255,0.063913,robot base,
+a,"context (self-filter model, not a constraint)",352,link_left_arm_3,,0.096890,0.247539,1.151911,0.061263,robot base,
+a,"context (self-filter model, not a constraint)",353,link_left_arm_3,,0.108983,0.259104,1.110289,0.061263,robot base,
+a,"context (self-filter model, not a constraint)",354,link_left_arm_3,,0.121075,0.270669,1.068666,0.061263,robot base,
+a,"context (self-filter model, not a constraint)",355,link_left_arm_3,,0.084747,0.280381,1.159003,0.065966,robot base,
+a,"context (self-filter model, not a constraint)",356,link_left_arm_3,,0.099110,0.290022,1.115187,0.065966,robot base,
+a,"context (self-filter model, not a constraint)",357,link_left_arm_3,,0.113474,0.299662,1.071370,0.065966,robot base,
+a,"context (self-filter model, not a constraint)",358,link_left_arm_3,,0.082187,0.316233,1.163028,0.057446,robot base,
+a,"context (self-filter model, not a constraint)",359,link_left_arm_3,,0.111379,0.328185,1.124621,0.057446,robot base,
+a,"context (self-filter model, not a constraint)",360,link_left_arm_3,,0.140571,0.340137,1.086213,0.057446,robot base,
+a,"context (self-filter model, not a constraint)",361,link_right_arm_3,,0.081059,-0.318271,1.162554,0.057982,robot base,
+a,"context (self-filter model, not a constraint)",362,link_right_arm_3,,0.111942,-0.328220,1.123559,0.057982,robot base,
+a,"context (self-filter model, not a constraint)",363,link_right_arm_3,,0.142826,-0.338169,1.084565,0.057982,robot base,
+a,"context (self-filter model, not a constraint)",364,link_right_arm_3,,0.084213,-0.282807,1.160660,0.064429,robot base,
+a,"context (self-filter model, not a constraint)",365,link_right_arm_3,,0.099363,-0.289748,1.115421,0.064429,robot base,
+a,"context (self-filter model, not a constraint)",366,link_right_arm_3,,0.114513,-0.296690,1.070182,0.064429,robot base,
+a,"context (self-filter model, not a constraint)",367,link_right_arm_3,,0.100317,-0.247783,1.153465,0.063494,robot base,
+a,"context (self-filter model, not a constraint)",368,link_right_arm_3,,0.107809,-0.258584,1.112091,0.063494,robot base,
+a,"context (self-filter model, not a constraint)",369,link_right_arm_3,,0.115301,-0.269385,1.070717,0.063494,robot base,
+a,"context (self-filter model, not a constraint)",370,link_left_arm_4,,0.245326,0.235742,1.216119,0.028547,robot base,
+a,"context (self-filter model, not a constraint)",371,link_left_arm_4,,0.245704,0.257912,1.221164,0.028547,robot base,
+a,"context (self-filter model, not a constraint)",372,link_left_arm_4,,0.246081,0.280082,1.226208,0.028547,robot base,
+a,"context (self-filter model, not a constraint)",373,link_left_arm_4,,0.246459,0.302251,1.231252,0.028547,robot base,
+a,"context (self-filter model, not a constraint)",374,link_left_arm_4,,0.260703,0.233058,1.202404,0.026122,robot base,
+a,"context (self-filter model, not a constraint)",375,link_left_arm_4,,0.258343,0.256056,1.200204,0.026122,robot base,
+a,"context (self-filter model, not a constraint)",376,link_left_arm_4,,0.255983,0.279054,1.198004,0.026122,robot base,
+a,"context (self-filter model, not a constraint)",377,link_left_arm_4,,0.253624,0.302053,1.195804,0.026122,robot base,
+a,"context (self-filter model, not a constraint)",378,link_left_arm_4,,0.270243,0.234220,1.188716,0.029292,robot base,
+a,"context (self-filter model, not a constraint)",379,link_left_arm_4,,0.275765,0.255327,1.185391,0.029292,robot base,
+a,"context (self-filter model, not a constraint)",380,link_left_arm_4,,0.281287,0.276434,1.182067,0.029292,robot base,
+a,"context (self-filter model, not a constraint)",381,link_left_arm_4,,0.286809,0.297540,1.178743,0.029292,robot base,
+a,"context (self-filter model, not a constraint)",382,link_left_arm_4,,0.346647,0.302442,1.223365,0.002094,robot base,
+a,"context (self-filter model, not a constraint)",383,link_left_arm_4,,0.346584,0.301939,1.223191,0.002094,robot base,
+a,"context (self-filter model, not a constraint)",384,link_left_arm_4,,0.345429,0.301329,1.222092,0.002000,robot base,
+a,"context (self-filter model, not a constraint)",385,link_left_arm_4,,0.321926,0.309554,1.204889,0.002858,robot base,
+a,"context (self-filter model, not a constraint)",386,link_left_arm_4,,0.320719,0.309719,1.203923,0.002858,robot base,
+a,"context (self-filter model, not a constraint)",387,link_left_arm_4,,0.321455,0.308474,1.204051,0.002019,robot base,
+a,"context (self-filter model, not a constraint)",388,link_left_arm_4,,0.321018,0.308583,1.203741,0.002019,robot base,
+a,"context (self-filter model, not a constraint)",389,link_left_arm_4,,0.321443,0.307400,1.203759,0.002353,robot base,
+a,"context (self-filter model, not a constraint)",390,link_left_arm_4,,0.320992,0.306712,1.203257,0.002353,robot base,
+a,"context (self-filter model, not a constraint)",391,link_left_arm_4,,0.306837,0.305288,1.275469,0.002000,robot base,
+a,"context (self-filter model, not a constraint)",392,link_left_arm_4,,0.307620,0.306461,1.275559,0.002091,robot base,
+a,"context (self-filter model, not a constraint)",393,link_left_arm_4,,0.307846,0.306949,1.275511,0.002091,robot base,
+a,"context (self-filter model, not a constraint)",394,link_left_arm_4,,0.281921,0.311293,1.256480,0.002010,robot base,
+a,"context (self-filter model, not a constraint)",395,link_left_arm_4,,0.281582,0.311271,1.256253,0.002010,robot base,
+a,"context (self-filter model, not a constraint)",396,link_left_arm_4,,0.282605,0.312983,1.256263,0.002000,robot base,
+a,"context (self-filter model, not a constraint)",397,link_left_arm_4,,0.282414,0.313951,1.255749,0.002540,robot base,
+a,"context (self-filter model, not a constraint)",398,link_left_arm_4,,0.283542,0.314531,1.255634,0.002540,robot base,
+a,"context (self-filter model, not a constraint)",399,link_right_arm_4,,0.345371,-0.301345,1.222039,0.002000,robot base,
+a,"context (self-filter model, not a constraint)",400,link_right_arm_4,,0.321908,-0.309566,1.204880,0.002891,robot base,
+a,"context (self-filter model, not a constraint)",401,link_right_arm_4,,0.320748,-0.309634,1.203852,0.002891,robot base,
+a,"context (self-filter model, not a constraint)",402,link_right_arm_4,,0.321454,-0.307866,1.203870,0.002067,robot base,
+a,"context (self-filter model, not a constraint)",403,link_right_arm_4,,0.320755,-0.308554,1.203507,0.002067,robot base,
+a,"context (self-filter model, not a constraint)",404,link_right_arm_4,,0.321503,-0.307392,1.203772,0.002314,robot base,
+a,"context (self-filter model, not a constraint)",405,link_right_arm_4,,0.321127,-0.306034,1.203264,0.002314,robot base,
+a,"context (self-filter model, not a constraint)",406,link_right_arm_4,,0.241785,-0.237196,1.216323,0.027663,robot base,
+a,"context (self-filter model, not a constraint)",407,link_right_arm_4,,0.243284,-0.259130,1.220819,0.027663,robot base,
+a,"context (self-filter model, not a constraint)",408,link_right_arm_4,,0.244783,-0.281065,1.225315,0.027663,robot base,
+a,"context (self-filter model, not a constraint)",409,link_right_arm_4,,0.246282,-0.303000,1.229811,0.027663,robot base,
+a,"context (self-filter model, not a constraint)",410,link_right_arm_4,,0.252287,-0.301803,1.194092,0.029393,robot base,
+a,"context (self-filter model, not a constraint)",411,link_right_arm_4,,0.252598,-0.278853,1.196153,0.029393,robot base,
+a,"context (self-filter model, not a constraint)",412,link_right_arm_4,,0.252909,-0.255903,1.198213,0.029393,robot base,
+a,"context (self-filter model, not a constraint)",413,link_right_arm_4,,0.253220,-0.232952,1.200274,0.029393,robot base,
+a,"context (self-filter model, not a constraint)",414,link_right_arm_4,,0.265648,-0.234495,1.184699,0.027491,robot base,
+a,"context (self-filter model, not a constraint)",415,link_right_arm_4,,0.271855,-0.255859,1.182446,0.027491,robot base,
+a,"context (self-filter model, not a constraint)",416,link_right_arm_4,,0.278062,-0.277223,1.180192,0.027491,robot base,
+a,"context (self-filter model, not a constraint)",417,link_right_arm_4,,0.284269,-0.298588,1.177938,0.027491,robot base,
+a,"context (self-filter model, not a constraint)",418,link_right_arm_4,,0.306957,-0.305687,1.275439,0.002024,robot base,
+a,"context (self-filter model, not a constraint)",419,link_right_arm_4,,0.306445,-0.305710,1.275079,0.002024,robot base,
+a,"context (self-filter model, not a constraint)",420,link_right_arm_4,,0.308268,-0.308407,1.274543,0.002307,robot base,
+a,"context (self-filter model, not a constraint)",421,link_right_arm_4,,0.307858,-0.308736,1.273958,0.002307,robot base,
+a,"context (self-filter model, not a constraint)",422,link_right_arm_4,,0.282191,-0.311990,1.256434,0.002338,robot base,
+a,"context (self-filter model, not a constraint)",423,link_right_arm_4,,0.281570,-0.310854,1.256387,0.002338,robot base,
+a,"context (self-filter model, not a constraint)",424,link_right_arm_4,,0.281890,-0.313066,1.255741,0.002067,robot base,
+a,"context (self-filter model, not a constraint)",425,link_right_arm_4,,0.282385,-0.312401,1.256378,0.002067,robot base,
+a,"context (self-filter model, not a constraint)",426,link_right_arm_4,,0.283345,-0.314070,1.256119,0.002318,robot base,
+a,"context (self-filter model, not a constraint)",427,link_right_arm_4,,0.282304,-0.314088,1.255528,0.002318,robot base,
+a,"context (self-filter model, not a constraint)",428,link_left_arm_5,,0.412976,0.232109,1.271733,0.059718,robot base,
+a,"context (self-filter model, not a constraint)",429,link_left_arm_5,,0.393175,0.243078,1.237092,0.059718,robot base,
+a,"context (self-filter model, not a constraint)",430,link_left_arm_5,,0.373375,0.254047,1.202451,0.059718,robot base,
+a,"context (self-filter model, not a constraint)",431,link_left_arm_5,,0.353575,0.265017,1.167809,0.059718,robot base,
+a,"context (self-filter model, not a constraint)",432,link_left_arm_5,,0.379997,0.247687,1.311286,0.073494,robot base,
+a,"context (self-filter model, not a constraint)",433,link_left_arm_5,,0.361721,0.244622,1.268549,0.073494,robot base,
+a,"context (self-filter model, not a constraint)",434,link_left_arm_5,,0.343444,0.241557,1.225812,0.073494,robot base,
+a,"context (self-filter model, not a constraint)",435,link_left_arm_5,,0.325168,0.238491,1.183076,0.073494,robot base,
+a,"context (self-filter model, not a constraint)",436,link_left_arm_5,,0.311038,0.184663,1.256090,0.077092,robot base,
+a,"context (self-filter model, not a constraint)",437,link_left_arm_5,,0.314076,0.240828,1.266510,0.077092,robot base,
+a,"context (self-filter model, not a constraint)",438,link_left_arm_5,,0.317115,0.296994,1.276930,0.077092,robot base,
+a,"context (self-filter model, not a constraint)",439,link_right_arm_5,,0.410281,-0.232207,1.277727,0.058389,robot base,
+a,"context (self-filter model, not a constraint)",440,link_right_arm_5,,0.393583,-0.242105,1.239857,0.058389,robot base,
+a,"context (self-filter model, not a constraint)",441,link_right_arm_5,,0.376885,-0.252004,1.201988,0.058389,robot base,
+a,"context (self-filter model, not a constraint)",442,link_right_arm_5,,0.360188,-0.261903,1.164118,0.058389,robot base,
+a,"context (self-filter model, not a constraint)",443,link_right_arm_5,,0.327001,-0.237455,1.177979,0.071304,robot base,
+a,"context (self-filter model, not a constraint)",444,link_right_arm_5,,0.343257,-0.241200,1.223135,0.071304,robot base,
+a,"context (self-filter model, not a constraint)",445,link_right_arm_5,,0.359513,-0.244945,1.268291,0.071304,robot base,
+a,"context (self-filter model, not a constraint)",446,link_right_arm_5,,0.375769,-0.248689,1.313448,0.071304,robot base,
+a,"context (self-filter model, not a constraint)",447,link_right_arm_5,,0.309208,-0.185886,1.256225,0.069149,robot base,
+a,"context (self-filter model, not a constraint)",448,link_right_arm_5,,0.313309,-0.241796,1.264779,0.069149,robot base,
+a,"context (self-filter model, not a constraint)",449,link_right_arm_5,,0.317411,-0.297706,1.273333,0.069149,robot base,
+a,"context (self-filter model, not a constraint)",450,link_left_arm_6,,0.418604,0.198255,1.149078,0.036377,robot base,
+a,"context (self-filter model, not a constraint)",451,link_left_arm_6,,0.429097,0.218059,1.155935,0.036377,robot base,
+a,"context (self-filter model, not a constraint)",452,link_left_arm_6,,0.439589,0.237862,1.162793,0.036377,robot base,
+a,"context (self-filter model, not a constraint)",453,link_left_arm_6,,0.450082,0.257666,1.169650,0.036377,robot base,
+a,"context (self-filter model, not a constraint)",454,link_left_arm_6,,0.399218,0.214635,1.132596,0.034628,robot base,
+a,"context (self-filter model, not a constraint)",455,link_left_arm_6,,0.410500,0.234476,1.139340,0.034628,robot base,
+a,"context (self-filter model, not a constraint)",456,link_left_arm_6,,0.421782,0.254317,1.146085,0.034628,robot base,
+a,"context (self-filter model, not a constraint)",457,link_left_arm_6,,0.433064,0.274158,1.152829,0.034628,robot base,
+a,"context (self-filter model, not a constraint)",458,link_left_arm_6,,0.409977,0.234637,1.115160,0.033309,robot base,
+a,"context (self-filter model, not a constraint)",459,link_left_arm_6,,0.405469,0.251124,1.127831,0.033309,robot base,
+a,"context (self-filter model, not a constraint)",460,link_left_arm_6,,0.400961,0.267612,1.140501,0.033309,robot base,
+a,"context (self-filter model, not a constraint)",461,link_left_arm_6,,0.396452,0.284100,1.153172,0.033309,robot base,
+a,"context (self-filter model, not a constraint)",462,link_right_arm_6,,0.437040,-0.278063,1.180870,0.031724,robot base,
+a,"context (self-filter model, not a constraint)",463,link_right_arm_6,,0.441249,-0.258353,1.173624,0.031724,robot base,
+a,"context (self-filter model, not a constraint)",464,link_right_arm_6,,0.445458,-0.238643,1.166377,0.031724,robot base,
+a,"context (self-filter model, not a constraint)",465,link_right_arm_6,,0.449667,-0.218932,1.159131,0.031724,robot base,
+a,"context (self-filter model, not a constraint)",466,link_right_arm_6,,0.428351,-0.274869,1.145532,0.038123,robot base,
+a,"context (self-filter model, not a constraint)",467,link_right_arm_6,,0.430215,-0.250779,1.149938,0.038123,robot base,
+a,"context (self-filter model, not a constraint)",468,link_right_arm_6,,0.432079,-0.226689,1.154343,0.038123,robot base,
+a,"context (self-filter model, not a constraint)",469,link_right_arm_6,,0.433943,-0.202599,1.158749,0.038123,robot base,
+a,"context (self-filter model, not a constraint)",470,link_right_arm_6,,0.407380,-0.270547,1.129158,0.041173,robot base,
+a,"context (self-filter model, not a constraint)",471,link_right_arm_6,,0.409201,-0.236003,1.133360,0.041173,robot base,
+a,"context (self-filter model, not a constraint)",472,link_right_arm_6,,0.411022,-0.201460,1.137562,0.041173,robot base,
+a,"context (self-filter model, not a constraint)",473,link_left_arm_6,,0.475292,0.192196,1.186275,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",474,link_left_arm_6,,0.479554,0.213422,1.187543,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",475,link_left_arm_6,,0.483816,0.234648,1.188812,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",476,link_left_arm_6,,0.488078,0.255874,1.190080,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",477,link_left_arm_6,,0.437786,0.197286,1.153367,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",478,link_left_arm_6,,0.441212,0.215579,1.154642,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",479,link_left_arm_6,,0.444638,0.233873,1.155917,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",480,link_left_arm_6,,0.448064,0.252166,1.157191,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",481,link_left_arm_6,,0.451491,0.270459,1.158466,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",482,link_left_arm_6,,0.408431,0.204138,1.128435,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",483,link_left_arm_6,,0.412017,0.222543,1.129264,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",484,link_left_arm_6,,0.415603,0.240947,1.130094,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",485,link_left_arm_6,,0.419188,0.259352,1.130924,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",486,link_left_arm_6,,0.422774,0.277757,1.131753,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",487,link_right_arm_6,,0.488246,-0.255724,1.190427,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",488,link_right_arm_6,,0.483860,-0.234539,1.188923,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",489,link_right_arm_6,,0.479474,-0.213353,1.187420,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",490,link_right_arm_6,,0.475088,-0.192168,1.185917,0.032051,robot base,
+a,"context (self-filter model, not a constraint)",491,link_right_arm_6,,0.452575,-0.269818,1.158108,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",492,link_right_arm_6,,0.448564,-0.251634,1.156998,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",493,link_right_arm_6,,0.444552,-0.233449,1.155889,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",494,link_right_arm_6,,0.440540,-0.215265,1.154779,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",495,link_right_arm_6,,0.436528,-0.197080,1.153670,0.025632,robot base,
+a,"context (self-filter model, not a constraint)",496,link_right_arm_6,,0.423519,-0.278130,1.133271,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",497,link_right_arm_6,,0.419622,-0.259837,1.131702,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",498,link_right_arm_6,,0.415724,-0.241544,1.130133,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",499,link_right_arm_6,,0.411827,-0.223251,1.128564,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",500,link_right_arm_6,,0.407930,-0.204959,1.126995,0.025991,robot base,
+a,"context (self-filter model, not a constraint)",501,link_left_arm_6,,0.483841,0.178802,1.171645,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",502,link_left_arm_6,,0.487288,0.193592,1.173077,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",503,link_left_arm_6,,0.490735,0.208383,1.174509,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",504,link_left_arm_6,,0.490633,0.206830,1.173157,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",505,link_left_arm_6,,0.492894,0.222782,1.175562,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",506,link_left_arm_6,,0.495155,0.238734,1.177968,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",507,link_left_arm_6,,0.495492,0.235142,1.177231,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",508,link_left_arm_6,,0.499291,0.250262,1.176079,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",509,link_left_arm_6,,0.503089,0.265382,1.174928,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",510,link_right_arm_6,,0.501711,-0.266439,1.177373,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",511,link_right_arm_6,,0.499080,-0.251422,1.176857,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",512,link_right_arm_6,,0.496449,-0.236405,1.176341,0.021028,robot base,
+a,"context (self-filter model, not a constraint)",513,link_right_arm_6,,0.496995,-0.238030,1.175196,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",514,link_right_arm_6,,0.492795,-0.222295,1.175531,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",515,link_right_arm_6,,0.488594,-0.206560,1.175865,0.021577,robot base,
+a,"context (self-filter model, not a constraint)",516,link_right_arm_6,,0.490324,-0.209797,1.175574,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",517,link_right_arm_6,,0.487954,-0.194666,1.172445,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",518,link_right_arm_6,,0.485584,-0.179534,1.169317,0.021988,robot base,
+a,"context (self-filter model, not a constraint)",519,ee_left,,0.479139,0.190021,1.102639,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",520,ee_left,,0.483052,0.213636,1.107023,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",521,ee_left,,0.486966,0.237251,1.111406,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",522,ee_left,,0.490879,0.260866,1.115790,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",523,ee_left,,0.468223,0.206652,1.083458,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",524,ee_left,,0.471568,0.223043,1.087391,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",525,ee_left,,0.474913,0.239434,1.091325,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",526,ee_left,,0.478257,0.255825,1.095258,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",527,ee_left,,0.443920,0.204568,1.076560,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",528,ee_left,,0.451252,0.227774,1.076544,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",529,ee_left,,0.458585,0.250980,1.076527,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",530,ee_left,,0.465917,0.274186,1.076510,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",531,ee_right,,0.494767,-0.266662,1.107648,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",532,ee_right,,0.489049,-0.243044,1.108945,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",533,ee_right,,0.483331,-0.219425,1.110241,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",534,ee_right,,0.477613,-0.195807,1.111538,0.032596,robot base,
+a,"context (self-filter model, not a constraint)",535,ee_right,,0.478723,-0.258143,1.086823,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",536,ee_right,,0.475310,-0.241393,1.088590,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",537,ee_right,,0.471897,-0.224643,1.090358,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",538,ee_right,,0.468484,-0.207893,1.092126,0.026848,robot base,
+a,"context (self-filter model, not a constraint)",539,ee_right,,0.457340,-0.270383,1.080862,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",540,ee_right,,0.455041,-0.246355,1.077758,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",541,ee_right,,0.452742,-0.222326,1.074654,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",542,ee_right,,0.450443,-0.198298,1.071550,0.036845,robot base,
+a,"context (self-filter model, not a constraint)",543,ee_finger_l2,,0.508442,0.288573,1.051870,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",544,ee_finger_l2,,0.506498,0.283733,1.050920,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",545,ee_finger_l2,,0.504555,0.278892,1.049970,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",546,ee_finger_l2,,0.515664,0.276190,1.060116,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",547,ee_finger_l2,,0.514365,0.276605,1.058883,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",548,ee_finger_l2,,0.513067,0.277021,1.057649,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",549,ee_finger_l2,,0.511768,0.277437,1.056416,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",550,ee_finger_l2,,0.510470,0.277852,1.055182,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",551,ee_finger_l2,,0.521711,0.285345,1.063614,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",552,ee_finger_l2,,0.521425,0.279962,1.064193,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",553,ee_finger_l2,,0.521138,0.274579,1.064773,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",554,ee_finger_l1,,0.497918,0.168183,1.056040,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",555,ee_finger_l1,,0.499678,0.173047,1.057204,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",556,ee_finger_l1,,0.501438,0.177911,1.058368,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",557,ee_finger_l1,,0.490020,0.180653,1.048582,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",558,ee_finger_l1,,0.491390,0.180228,1.049732,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",559,ee_finger_l1,,0.492761,0.179803,1.050881,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",560,ee_finger_l1,,0.494131,0.179378,1.052031,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",561,ee_finger_l1,,0.495502,0.178953,1.053180,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",562,ee_finger_l1,,0.484649,0.171411,1.044296,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",563,ee_finger_l1,,0.484705,0.176824,1.043986,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",564,ee_finger_l1,,0.484761,0.182236,1.043675,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",565,ee_finger_r1,,0.521756,-0.285087,1.063681,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",566,ee_finger_r1,,0.521449,-0.279817,1.064183,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",567,ee_finger_r1,,0.521142,-0.274548,1.064684,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",568,ee_finger_r1,,0.509813,-0.277722,1.054926,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",569,ee_finger_r1,,0.511211,-0.277431,1.056085,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",570,ee_finger_r1,,0.512609,-0.277141,1.057243,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",571,ee_finger_r1,,0.514007,-0.276851,1.058401,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",572,ee_finger_r1,,0.515405,-0.276560,1.059560,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",573,ee_finger_r1,,0.508582,-0.288784,1.051968,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",574,ee_finger_r1,,0.506531,-0.283863,1.050982,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",575,ee_finger_r1,,0.504480,-0.278942,1.049995,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",576,ee_finger_r2,,0.484604,-0.171669,1.044230,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",577,ee_finger_r2,,0.484727,-0.176962,1.043942,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",578,ee_finger_r2,,0.484850,-0.182256,1.043654,0.008900,robot base,
+a,"context (self-filter model, not a constraint)",579,ee_finger_r2,,0.495871,-0.179121,1.053772,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",580,ee_finger_r2,,0.494545,-0.179402,1.052530,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",581,ee_finger_r2,,0.493219,-0.179683,1.051288,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",582,ee_finger_r2,,0.491893,-0.179965,1.050045,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",583,ee_finger_r2,,0.490567,-0.180246,1.048803,0.002612,robot base,
+a,"context (self-filter model, not a constraint)",584,ee_finger_r2,,0.497778,-0.167973,1.055943,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",585,ee_finger_r2,,0.499599,-0.172923,1.057197,0.008824,robot base,
+a,"context (self-filter model, not a constraint)",586,ee_finger_r2,,0.501419,-0.177874,1.058452,0.008824,robot base,
+a,constraint,0,ee_left,palm axis chain (gap-filling capsules x 0.05),0.465358,0.173814,1.078450,0.006223,robot base,1
+a,constraint,1,ee_left,palm axis chain (gap-filling capsules x 0.05),0.459372,0.179525,1.087143,0.006223,robot base,1
+a,constraint,2,ee_left,palm axis chain (gap-filling capsules x 0.05),0.453386,0.185236,1.095836,0.006223,robot base,1
+a,constraint,3,ee_left,palm axis chain (gap-filling capsules x 0.05),0.447401,0.190947,1.104529,0.006223,robot base,1
+a,constraint,4,ee_left,palm axis chain (gap-filling capsules x 0.05),0.441415,0.196658,1.113222,0.006223,robot base,1
+a,constraint,5,ee_left,palm axis chain (gap-filling capsules x 0.05),0.435429,0.202369,1.121914,0.006223,robot base,1
+a,constraint,6,ee_left,palm axis chain (gap-filling capsules x 0.05),0.429443,0.208080,1.130607,0.006223,robot base,1
+a,constraint,7,ee_left,palm axis chain (gap-filling capsules x 0.05),0.423458,0.213791,1.139300,0.006223,robot base,1
+a,constraint,8,ee_left,palm axis chain (gap-filling capsules x 0.05),0.457237,0.232347,1.157835,0.005704,robot base,1
+a,constraint,9,ee_left,palm axis chain (gap-filling capsules x 0.05),0.449155,0.234561,1.150632,0.005704,robot base,1
+a,constraint,10,ee_left,palm axis chain (gap-filling capsules x 0.05),0.441072,0.236774,1.143428,0.005704,robot base,1
+a,constraint,11,ee_left,palm axis chain (gap-filling capsules x 0.05),0.432990,0.238988,1.136225,0.005704,robot base,1
+a,constraint,12,ee_left,palm axis chain (gap-filling capsules x 0.05),0.424907,0.241201,1.129021,0.005704,robot base,1
+a,constraint,13,ee_left,palm axis chain (gap-filling capsules x 0.05),0.416825,0.243415,1.121817,0.005704,robot base,1
+a,constraint,14,ee_left,palm axis chain (gap-filling capsules x 0.05),0.408742,0.245628,1.114614,0.005704,robot base,1
+a,constraint,15,ee_left,palm axis chain (gap-filling capsules x 0.05),0.434489,0.263837,1.142595,0.006129,robot base,1
+a,constraint,16,ee_left,palm axis chain (gap-filling capsules x 0.05),0.442547,0.267406,1.134730,0.006129,robot base,1
+a,constraint,17,ee_left,palm axis chain (gap-filling capsules x 0.05),0.450605,0.270974,1.126865,0.006129,robot base,1
+a,constraint,18,ee_left,palm axis chain (gap-filling capsules x 0.05),0.458663,0.274543,1.119000,0.006129,robot base,1
+a,constraint,19,ee_left,palm axis chain (gap-filling capsules x 0.05),0.466721,0.278112,1.111135,0.006129,robot base,1
+a,constraint,20,ee_left,palm axis chain (gap-filling capsules x 0.05),0.474779,0.281680,1.103271,0.006129,robot base,1
+a,constraint,21,ee_left,palm axis chain (gap-filling capsules x 0.05),0.482838,0.285249,1.095406,0.006129,robot base,1
+a,constraint,22,ee_left,palm axis chain (gap-filling capsules x 0.05),0.490896,0.288817,1.087541,0.006129,robot base,1
+a,constraint,23,ee_right,palm axis chain (gap-filling capsules x 0.05),0.489017,-0.289844,1.086034,0.006223,robot base,1
+a,constraint,24,ee_right,palm axis chain (gap-filling capsules x 0.05),0.481059,-0.285882,1.094094,0.006223,robot base,1
+a,constraint,25,ee_right,palm axis chain (gap-filling capsules x 0.05),0.473101,-0.281919,1.102155,0.006223,robot base,1
+a,constraint,26,ee_right,palm axis chain (gap-filling capsules x 0.05),0.465142,-0.277956,1.110216,0.006223,robot base,1
+a,constraint,27,ee_right,palm axis chain (gap-filling capsules x 0.05),0.457184,-0.273994,1.118276,0.006223,robot base,1
+a,constraint,28,ee_right,palm axis chain (gap-filling capsules x 0.05),0.449226,-0.270031,1.126337,0.006223,robot base,1
+a,constraint,29,ee_right,palm axis chain (gap-filling capsules x 0.05),0.441268,-0.266068,1.134397,0.006223,robot base,1
+a,constraint,30,ee_right,palm axis chain (gap-filling capsules x 0.05),0.433309,-0.262106,1.142458,0.006223,robot base,1
+a,constraint,31,ee_right,palm axis chain (gap-filling capsules x 0.05),0.456695,-0.229688,1.157662,0.005704,robot base,1
+a,constraint,32,ee_right,palm axis chain (gap-filling capsules x 0.05),0.448576,-0.231721,1.150446,0.005704,robot base,1
+a,constraint,33,ee_right,palm axis chain (gap-filling capsules x 0.05),0.440456,-0.233753,1.143231,0.005704,robot base,1
+a,constraint,34,ee_right,palm axis chain (gap-filling capsules x 0.05),0.432337,-0.235786,1.136015,0.005704,robot base,1
+a,constraint,35,ee_right,palm axis chain (gap-filling capsules x 0.05),0.424218,-0.237818,1.128800,0.005704,robot base,1
+a,constraint,36,ee_right,palm axis chain (gap-filling capsules x 0.05),0.416098,-0.239851,1.121584,0.005704,robot base,1
+a,constraint,37,ee_right,palm axis chain (gap-filling capsules x 0.05),0.407979,-0.241884,1.114369,0.005704,robot base,1
+a,constraint,38,ee_right,palm axis chain (gap-filling capsules x 0.05),0.423865,-0.211734,1.139190,0.006129,robot base,1
+a,constraint,39,ee_right,palm axis chain (gap-filling capsules x 0.05),0.430091,-0.206320,1.130738,0.006129,robot base,1
+a,constraint,40,ee_right,palm axis chain (gap-filling capsules x 0.05),0.436318,-0.200905,1.122286,0.006129,robot base,1
+a,constraint,41,ee_right,palm axis chain (gap-filling capsules x 0.05),0.442544,-0.195490,1.113834,0.006129,robot base,1
+a,constraint,42,ee_right,palm axis chain (gap-filling capsules x 0.05),0.448770,-0.190075,1.105382,0.006129,robot base,1
+a,constraint,43,ee_right,palm axis chain (gap-filling capsules x 0.05),0.454996,-0.184660,1.096930,0.006129,robot base,1
+a,constraint,44,ee_right,palm axis chain (gap-filling capsules x 0.05),0.461223,-0.179245,1.088477,0.006129,robot base,1
+a,constraint,45,ee_right,palm axis chain (gap-filling capsules x 0.05),0.467449,-0.173831,1.080025,0.006129,robot base,1
+a,constraint,46,ee_finger_r1,finger body spheres (fitted to finger mesh),0.520512,-0.281579,1.041221,0.007183,robot base,0
+a,constraint,47,ee_finger_r1,finger body spheres (fitted to finger mesh),0.528995,-0.279304,1.049413,0.007183,robot base,0
+a,constraint,48,ee_finger_r1,finger body spheres (fitted to finger mesh),0.489544,-0.286792,1.081511,0.008442,robot base,1
+a,constraint,49,ee_finger_r1,finger body spheres (fitted to finger mesh),0.503706,-0.284024,1.056282,0.007194,robot base,0
+a,constraint,50,ee_finger_r1,finger body spheres (fitted to finger mesh),0.494491,-0.285350,1.064757,0.007194,robot base,1
+a,constraint,51,ee_finger_r1,finger body spheres (fitted to finger mesh),0.511946,-0.282822,1.048940,0.007190,robot base,0
+a,constraint,52,ee_finger_r1,finger body spheres (fitted to finger mesh),0.501552,-0.282264,1.089670,0.007182,robot base,1
+a,constraint,53,ee_finger_r1,finger body spheres (fitted to finger mesh),0.512416,-0.281075,1.074000,0.007195,robot base,1
+a,constraint,54,ee_finger_r1,finger body spheres (fitted to finger mesh),0.521333,-0.280134,1.060598,0.007192,robot base,0
+a,constraint,55,ee_finger_r1,finger body spheres (fitted to finger mesh),0.493831,-0.290213,1.086139,0.007683,robot base,1
+a,constraint,56,ee_finger_r1,finger body spheres (fitted to finger mesh),0.487267,-0.286373,1.071668,0.007195,robot base,1
+a,constraint,57,ee_finger_r1,finger body spheres (fitted to finger mesh),0.506984,-0.281670,1.081835,0.007195,robot base,1
+a,constraint,58,ee_finger_r1,finger body spheres (fitted to finger mesh),0.501267,-0.283393,1.073432,0.007207,robot base,1
+a,constraint,59,ee_finger_r1,finger body spheres (fitted to finger mesh),0.516183,-0.280742,1.067351,0.007197,robot base,0
+a,constraint,60,ee_finger_r1,finger body spheres (fitted to finger mesh),0.506657,-0.282853,1.064894,0.007200,robot base,1
+a,constraint,61,ee_finger_r1,finger body spheres (fitted to finger mesh),0.482581,-0.286519,1.076225,0.006281,robot base,1
+a,constraint,62,ee_finger_r1,finger body spheres (fitted to finger mesh),0.513514,-0.281927,1.057657,0.007194,robot base,0
+a,constraint,63,ee_finger_r1,finger body spheres (fitted to finger mesh),0.494315,-0.285538,1.085744,0.008369,robot base,1
+a,constraint,64,ee_finger_r1,finger body spheres (fitted to finger mesh),0.521106,-0.280808,1.051072,0.007187,robot base,0
+a,constraint,65,ee_finger_r1,finger body spheres (fitted to finger mesh),0.490529,-0.291082,1.083208,0.007687,robot base,1
+a,constraint,66,ee_finger_r1,finger body spheres (fitted to finger mesh),0.525352,-0.278617,1.055619,0.006500,robot base,0
+a,constraint,67,ee_finger_r1,finger body spheres (fitted to finger mesh),0.498795,-0.284701,1.061249,0.007196,robot base,1
+a,constraint,68,ee_finger_r1,finger body spheres (fitted to finger mesh),0.495452,-0.284483,1.074934,0.007210,robot base,1
+a,constraint,69,ee_finger_r1,finger body spheres (fitted to finger mesh),0.500253,-0.282430,1.091182,0.006689,robot base,1
+a,constraint,70,ee_finger_r1,finger body spheres (fitted to finger mesh),0.525732,-0.279264,1.044633,0.006500,robot base,0
+a,constraint,71,ee_finger_r1,finger body spheres (fitted to finger mesh),0.515965,-0.281306,1.043961,0.006500,robot base,0
+a,constraint,72,ee_finger_r1,finger body spheres (fitted to finger mesh),0.499744,-0.283091,1.082738,0.007212,robot base,1
+a,constraint,73,ee_finger_r1,finger body spheres (fitted to finger mesh),0.507400,-0.282549,1.051680,0.006500,robot base,0
+a,constraint,74,ee_finger_r1,finger body spheres (fitted to finger mesh),0.494401,-0.291948,1.089082,0.005683,robot base,1
+a,constraint,75,ee_finger_r1,finger body spheres (fitted to finger mesh),0.503496,-0.283157,1.070082,0.007204,robot base,1
+a,constraint,76,ee_finger_r1,finger body spheres (fitted to finger mesh),0.501080,-0.292352,1.085513,0.003392,robot base,1
+a,constraint,77,ee_finger_r1,finger body spheres (fitted to finger mesh),0.487489,-0.295180,1.084778,0.004513,robot base,1
+a,constraint,78,ee_finger_r1,finger body spheres (fitted to finger mesh),0.492724,-0.294462,1.079432,0.004500,robot base,1
+a,constraint,79,ee_finger_r1,finger body spheres (fitted to finger mesh),0.509762,-0.280863,1.077696,0.007000,robot base,1
+a,constraint,80,ee_finger_r1,finger body spheres (fitted to finger mesh),0.489620,-0.285118,1.067875,0.006394,robot base,1
+a,constraint,81,ee_finger_r1,finger body spheres (fitted to finger mesh),0.499499,-0.279318,1.094182,0.004057,robot base,1
+a,constraint,82,ee_finger_r1,finger body spheres (fitted to finger mesh),0.505188,-0.280245,1.085739,0.006000,robot base,1
+a,constraint,83,ee_finger_r1,finger body spheres (fitted to finger mesh),0.479454,-0.284207,1.074457,0.004000,robot base,1
+a,constraint,84,ee_finger_r1,finger body spheres (fitted to finger mesh),0.481740,-0.289184,1.077195,0.004708,robot base,1
+a,constraint,85,ee_finger_r1,finger body spheres (fitted to finger mesh),0.517900,-0.278318,1.067769,0.005500,robot base,1
+a,constraint,86,ee_finger_r1,finger body spheres (fitted to finger mesh),0.494488,-0.280505,1.091734,0.003312,robot base,1
+a,constraint,87,ee_finger_r1,finger body spheres (fitted to finger mesh),0.531625,-0.275358,1.046814,0.004000,robot base,0
+a,constraint,88,ee_finger_r1,finger body spheres (fitted to finger mesh),0.513854,-0.280489,1.070670,0.007000,robot base,1
+a,constraint,89,ee_finger_r1,finger body spheres (fitted to finger mesh),0.484782,-0.285940,1.078179,0.006374,robot base,1
+a,constraint,90,ee_finger_r1,finger body spheres (fitted to finger mesh),0.520943,-0.279066,1.039222,0.005000,robot base,0
+a,constraint,91,ee_finger_r1,finger body spheres (fitted to finger mesh),0.512116,-0.281604,1.059138,0.007000,robot base,0
+a,constraint,92,ee_finger_r1,finger body spheres (fitted to finger mesh),0.496967,-0.282223,1.057968,0.004408,robot base,1
+a,constraint,93,ee_finger_r1,finger body spheres (fitted to finger mesh),0.495035,-0.282073,1.066244,0.004500,robot base,1
+a,constraint,94,ee_finger_r1,finger body spheres (fitted to finger mesh),0.522344,-0.277249,1.062443,0.004965,robot base,0
+a,constraint,95,ee_finger_r1,finger body spheres (fitted to finger mesh),0.490894,-0.295654,1.090294,0.002668,robot base,1
+a,constraint,96,ee_finger_r1,finger body spheres (fitted to finger mesh),0.499865,-0.284889,1.093885,0.004199,robot base,1
+a,constraint,97,ee_finger_r1,finger body spheres (fitted to finger mesh),0.486517,-0.285967,1.072392,0.007000,robot base,1
+a,constraint,98,ee_finger_r1,finger body spheres (fitted to finger mesh),0.520090,-0.280988,1.051503,0.007188,robot base,0
+a,constraint,99,ee_finger_r1,finger body spheres (fitted to finger mesh),0.530467,-0.274105,1.053891,0.002536,robot base,0
+a,constraint,100,ee_finger_r1,finger body spheres (fitted to finger mesh),0.494772,-0.287039,1.092584,0.002616,robot base,1
+a,constraint,101,ee_finger_r1,finger body spheres (fitted to finger mesh),0.508860,-0.279601,1.045322,0.003315,robot base,0
+a,constraint,102,ee_finger_r2,finger body spheres (fitted to finger mesh),0.507225,-0.172446,1.041785,0.007183,robot base,0
+a,constraint,103,ee_finger_r2,finger body spheres (fitted to finger mesh),0.498093,-0.174804,1.034349,0.007183,robot base,0
+a,constraint,104,ee_finger_r2,finger body spheres (fitted to finger mesh),0.471988,-0.175691,1.078626,0.008442,robot base,1
+a,constraint,105,ee_finger_r2,finger body spheres (fitted to finger mesh),0.494823,-0.173733,1.060752,0.007194,robot base,0
+a,constraint,106,ee_finger_r2,finger body spheres (fitted to finger mesh),0.487811,-0.174480,1.071182,0.007194,robot base,1
+a,constraint,107,ee_finger_r2,finger body spheres (fitted to finger mesh),0.500862,-0.173110,1.051457,0.007190,robot base,0
+a,constraint,108,ee_finger_r2,finger body spheres (fitted to finger mesh),0.462576,-0.179887,1.067442,0.007182,robot base,1
+a,constraint,109,ee_finger_r2,finger body spheres (fitted to finger mesh),0.476377,-0.177926,1.054377,0.007195,robot base,1
+a,constraint,110,ee_finger_r2,finger body spheres (fitted to finger mesh),0.488230,-0.176213,1.043580,0.007192,robot base,0
+a,constraint,111,ee_finger_r2,finger body spheres (fitted to finger mesh),0.466402,-0.172436,1.075511,0.007683,robot base,1
+a,constraint,112,ee_finger_r2,finger body spheres (fitted to finger mesh),0.482054,-0.175116,1.079395,0.007195,robot base,1
+a,constraint,113,ee_finger_r2,finger body spheres (fitted to finger mesh),0.469476,-0.178907,1.060910,0.007195,robot base,1
+a,constraint,114,ee_finger_r2,finger body spheres (fitted to finger mesh),0.478439,-0.176769,1.065531,0.007207,robot base,1
+a,constraint,115,ee_finger_r2,finger body spheres (fitted to finger mesh),0.482346,-0.177014,1.049682,0.007197,robot base,0
+a,constraint,116,ee_finger_r2,finger body spheres (fitted to finger mesh),0.486031,-0.175650,1.058946,0.007200,robot base,1
+a,constraint,117,ee_finger_r2,finger body spheres (fitted to finger mesh),0.478302,-0.176047,1.084668,0.006281,robot base,1
+a,constraint,118,ee_finger_r2,finger body spheres (fitted to finger mesh),0.492154,-0.174917,1.051058,0.007194,robot base,0
+a,constraint,119,ee_finger_r2,finger body spheres (fitted to finger mesh),0.467217,-0.176946,1.074393,0.008369,robot base,1
+a,constraint,120,ee_finger_r2,finger body spheres (fitted to finger mesh),0.497544,-0.174378,1.042520,0.007187,robot base,0
+a,constraint,121,ee_finger_r2,finger body spheres (fitted to finger mesh),0.469705,-0.171568,1.078441,0.007687,robot base,1
+a,constraint,122,ee_finger_r2,finger body spheres (fitted to finger mesh),0.492649,-0.176652,1.038730,0.006500,robot base,0
+a,constraint,123,ee_finger_r2,finger body spheres (fitted to finger mesh),0.490647,-0.174217,1.066371,0.007196,robot base,1
+a,constraint,124,ee_finger_r2,finger body spheres (fitted to finger mesh),0.477762,-0.176508,1.071591,0.007210,robot base,1
+a,constraint,125,ee_finger_r2,finger body spheres (fitted to finger mesh),0.461278,-0.180053,1.068955,0.006689,robot base,1
+a,constraint,126,ee_finger_r2,finger body spheres (fitted to finger mesh),0.503304,-0.174595,1.036860,0.006500,robot base,0
+a,constraint,127,ee_finger_r2,finger body spheres (fitted to finger mesh),0.505281,-0.173549,1.046607,0.006500,robot base,0
+a,constraint,128,ee_finger_r2,finger body spheres (fitted to finger mesh),0.469576,-0.178398,1.068325,0.007212,robot base,1
+a,constraint,129,ee_finger_r2,finger body spheres (fitted to finger mesh),0.498918,-0.174213,1.056280,0.006500,robot base,0
+a,constraint,130,ee_finger_r2,finger body spheres (fitted to finger mesh),0.463236,-0.171033,1.075592,0.005683,robot base,1
+a,constraint,131,ee_finger_r2,finger body spheres (fitted to finger mesh),0.481402,-0.176341,1.062832,0.007204,robot base,1
+a,constraint,132,ee_finger_r2,finger body spheres (fitted to finger mesh),0.465645,-0.169468,1.068574,0.003392,robot base,1
+a,constraint,133,ee_finger_r2,finger body spheres (fitted to finger mesh),0.468201,-0.168050,1.082164,0.004513,robot base,1
+a,constraint,134,ee_finger_r2,finger body spheres (fitted to finger mesh),0.472702,-0.167525,1.076167,0.004500,robot base,1
+a,constraint,135,ee_finger_r2,finger body spheres (fitted to finger mesh),0.473189,-0.178884,1.057487,0.007000,robot base,1
+a,constraint,136,ee_finger_r2,finger body spheres (fitted to finger mesh),0.485542,-0.175624,1.076382,0.006394,robot base,1
+a,constraint,137,ee_finger_r2,finger body spheres (fitted to finger mesh),0.458787,-0.183580,1.069736,0.004057,robot base,1
+a,constraint,138,ee_finger_r2,finger body spheres (fitted to finger mesh),0.466079,-0.180994,1.063054,0.006000,robot base,1
+a,constraint,139,ee_finger_r2,finger body spheres (fitted to finger mesh),0.480779,-0.178443,1.087193,0.004000,robot base,1
+a,constraint,140,ee_finger_r2,finger body spheres (fitted to finger mesh),0.477195,-0.173631,1.085966,0.004708,robot base,1
+a,constraint,141,ee_finger_r2,finger body spheres (fitted to finger mesh),0.481927,-0.179273,1.047753,0.005500,robot base,1
+a,constraint,142,ee_finger_r2,finger body spheres (fitted to finger mesh),0.461851,-0.182642,1.074452,0.003312,robot base,1
+a,constraint,143,ee_finger_r2,finger body spheres (fitted to finger mesh),0.500655,-0.178087,1.030898,0.004000,robot base,0
+a,constraint,144,ee_finger_r2,finger body spheres (fitted to finger mesh),0.479482,-0.177931,1.052414,0.007000,robot base,1
+a,constraint,145,ee_finger_r2,finger body spheres (fitted to finger mesh),0.476100,-0.176626,1.082714,0.006374,robot base,1
+a,constraint,146,ee_finger_r2,finger body spheres (fitted to finger mesh),0.509391,-0.174628,1.040759,0.005000,robot base,0
+a,constraint,147,ee_finger_r2,finger body spheres (fitted to finger mesh),0.490956,-0.175572,1.052603,0.007000,robot base,0
+a,constraint,148,ee_finger_r2,finger body spheres (fitted to finger mesh),0.494422,-0.176446,1.067384,0.004408,robot base,1
+a,constraint,149,ee_finger_r2,finger body spheres (fitted to finger mesh),0.486618,-0.177840,1.070451,0.004500,robot base,1
+a,constraint,150,ee_finger_r2,finger body spheres (fitted to finger mesh),0.486570,-0.179181,1.042492,0.004965,robot base,0
+a,constraint,151,ee_finger_r2,finger body spheres (fitted to finger mesh),0.462199,-0.167908,1.079673,0.002668,robot base,1
+a,constraint,152,ee_finger_r2,finger body spheres (fitted to finger mesh),0.458422,-0.178009,1.070033,0.004199,robot base,1
+a,constraint,153,ee_finger_r2,finger body spheres (fitted to finger mesh),0.481505,-0.175688,1.080183,0.007000,robot base,1
+a,constraint,154,ee_finger_r2,finger body spheres (fitted to finger mesh),0.497262,-0.174364,1.043601,0.007188,robot base,0
+a,constraint,155,ee_finger_r2,finger body spheres (fitted to finger mesh),0.494025,-0.180334,1.032895,0.002536,robot base,0
+a,constraint,156,ee_finger_r2,finger body spheres (fitted to finger mesh),0.460269,-0.176274,1.075115,0.002616,robot base,1
+a,constraint,157,ee_finger_r2,finger body spheres (fitted to finger mesh),0.505247,-0.176166,1.053564,0.003315,robot base,0
+a,constraint,158,ee_finger_l1,finger body spheres (fitted to finger mesh),0.498713,0.174675,1.034234,0.007183,robot base,1
+a,constraint,159,ee_finger_l1,finger body spheres (fitted to finger mesh),0.507200,0.172419,1.042427,0.007183,robot base,1
+a,constraint,160,ee_finger_l1,finger body spheres (fitted to finger mesh),0.467148,0.176959,1.074333,0.008442,robot base,1
+a,constraint,161,ee_finger_l1,finger body spheres (fitted to finger mesh),0.481906,0.177115,1.049294,0.007194,robot base,1
+a,constraint,162,ee_finger_l1,finger body spheres (fitted to finger mesh),0.472691,0.178439,1.057770,0.007194,robot base,1
+a,constraint,163,ee_finger_l1,finger body spheres (fitted to finger mesh),0.490147,0.175916,1.041953,0.007190,robot base,1
+a,constraint,164,ee_finger_l1,finger body spheres (fitted to finger mesh),0.479759,0.175388,1.082684,0.007182,robot base,1
+a,constraint,165,ee_finger_l1,finger body spheres (fitted to finger mesh),0.490622,0.174195,1.067014,0.007195,robot base,1
+a,constraint,166,ee_finger_l1,finger body spheres (fitted to finger mesh),0.499539,0.173251,1.053613,0.007192,robot base,1
+a,constraint,167,ee_finger_l1,finger body spheres (fitted to finger mesh),0.469643,0.171588,1.078385,0.007683,robot base,1
+a,constraint,168,ee_finger_l1,finger body spheres (fitted to finger mesh),0.465466,0.179460,1.064680,0.007195,robot base,1
+a,constraint,169,ee_finger_l1,finger body spheres (fitted to finger mesh),0.485191,0.174791,1.074849,0.007195,robot base,1
+a,constraint,170,ee_finger_l1,finger body spheres (fitted to finger mesh),0.479470,0.176499,1.066446,0.007207,robot base,1
+a,constraint,171,ee_finger_l1,finger body spheres (fitted to finger mesh),0.494389,0.173860,1.060366,0.007197,robot base,1
+a,constraint,172,ee_finger_l1,finger body spheres (fitted to finger mesh),0.484860,0.175957,1.057907,0.007200,robot base,1
+a,constraint,173,ee_finger_l1,finger body spheres (fitted to finger mesh),0.460980,0.180584,1.069302,0.006281,robot base,1
+a,constraint,174,ee_finger_l1,finger body spheres (fitted to finger mesh),0.491718,0.175032,1.050671,0.007194,robot base,1
+a,constraint,175,ee_finger_l1,finger body spheres (fitted to finger mesh),0.471921,0.175714,1.078566,0.008369,robot base,1
+a,constraint,176,ee_finger_l1,finger body spheres (fitted to finger mesh),0.499310,0.173915,1.044086,0.007187,robot base,1
+a,constraint,177,ee_finger_l1,finger body spheres (fitted to finger mesh),0.466339,0.172449,1.075455,0.007687,robot base,1
+a,constraint,178,ee_finger_l1,finger body spheres (fitted to finger mesh),0.503957,0.173690,1.048761,0.006500,robot base,1
+a,constraint,179,ee_finger_l1,finger body spheres (fitted to finger mesh),0.476996,0.177792,1.054262,0.007196,robot base,1
+a,constraint,180,ee_finger_l1,finger body spheres (fitted to finger mesh),0.473655,0.177584,1.067948,0.007210,robot base,1
+a,constraint,181,ee_finger_l1,finger body spheres (fitted to finger mesh),0.478460,0.175554,1.084197,0.006689,robot base,1
+a,constraint,182,ee_finger_l1,finger body spheres (fitted to finger mesh),0.504334,0.174326,1.037774,0.006500,robot base,1
+a,constraint,183,ee_finger_l1,finger body spheres (fitted to finger mesh),0.494565,0.176355,1.037101,0.006500,robot base,1
+a,constraint,184,ee_finger_l1,finger body spheres (fitted to finger mesh),0.477949,0.176205,1.075752,0.007212,robot base,1
+a,constraint,185,ee_finger_l1,finger body spheres (fitted to finger mesh),0.485999,0.177596,1.044820,0.006500,robot base,1
+a,constraint,186,ee_finger_l1,finger body spheres (fitted to finger mesh),0.469416,0.169415,1.081074,0.005683,robot base,1
+a,constraint,187,ee_finger_l1,finger body spheres (fitted to finger mesh),0.481700,0.176263,1.063096,0.007204,robot base,1
+a,constraint,188,ee_finger_l1,finger body spheres (fitted to finger mesh),0.475497,0.166888,1.077313,0.003392,robot base,1
+a,constraint,189,ee_finger_l1,finger body spheres (fitted to finger mesh),0.461902,0.169699,1.076577,0.004513,robot base,1
+a,constraint,190,ee_finger_l1,finger body spheres (fitted to finger mesh),0.467138,0.168982,1.071231,0.004500,robot base,1
+a,constraint,191,ee_finger_l1,finger body spheres (fitted to finger mesh),0.488168,0.174961,1.070774,0.007000,robot base,1
+a,constraint,192,ee_finger_l1,finger body spheres (fitted to finger mesh),0.468219,0.180161,1.061015,0.006394,robot base,1
+a,constraint,193,ee_finger_l1,finger body spheres (fitted to finger mesh),0.478903,0.178312,1.087580,0.004057,robot base,1
+a,constraint,194,ee_finger_l1,finger body spheres (fitted to finger mesh),0.483994,0.176303,1.078946,0.006000,robot base,1
+a,constraint,195,ee_finger_l1,finger body spheres (fitted to finger mesh),0.459049,0.184134,1.067916,0.004000,robot base,1
+a,constraint,196,ee_finger_l1,finger body spheres (fitted to finger mesh),0.459142,0.178359,1.069952,0.004708,robot base,1
+a,constraint,197,ee_finger_l1,finger body spheres (fitted to finger mesh),0.496904,0.175350,1.061039,0.005500,robot base,1
+a,constraint,198,ee_finger_l1,finger body spheres (fitted to finger mesh),0.473891,0.179489,1.085132,0.003312,robot base,1
+a,constraint,199,ee_finger_l1,finger body spheres (fitted to finger mesh),0.511227,0.175319,1.040275,0.004000,robot base,1
+a,constraint,200,ee_finger_l1,finger body spheres (fitted to finger mesh),0.492259,0.174585,1.063748,0.007000,robot base,1
+a,constraint,201,ee_finger_l1,finger body spheres (fitted to finger mesh),0.463182,0.180009,1.071255,0.006374,robot base,1
+a,constraint,202,ee_finger_l1,finger body spheres (fitted to finger mesh),0.500141,0.177050,1.032554,0.005000,robot base,1
+a,constraint,203,ee_finger_l1,finger body spheres (fitted to finger mesh),0.490519,0.175687,1.052215,0.007000,robot base,1
+a,constraint,204,ee_finger_l1,finger body spheres (fitted to finger mesh),0.476363,0.181176,1.051364,0.004408,robot base,1
+a,constraint,205,ee_finger_l1,finger body spheres (fitted to finger mesh),0.474432,0.181032,1.059640,0.004500,robot base,1
+a,constraint,206,ee_finger_l1,finger body spheres (fitted to finger mesh),0.501547,0.175259,1.055777,0.004965,robot base,1
+a,constraint,207,ee_finger_l1,finger body spheres (fitted to finger mesh),0.464712,0.167250,1.081902,0.002668,robot base,1
+a,constraint,208,ee_finger_l1,finger body spheres (fitted to finger mesh),0.477075,0.173124,1.086580,0.004199,robot base,1
+a,constraint,209,ee_finger_l1,finger body spheres (fitted to finger mesh),0.464917,0.180032,1.065468,0.007000,robot base,1
+a,constraint,210,ee_finger_l1,finger body spheres (fitted to finger mesh),0.498294,0.174094,1.044516,0.007188,robot base,1
+a,constraint,211,ee_finger_l1,finger body spheres (fitted to finger mesh),0.510468,0.176028,1.047481,0.002536,robot base,1
+a,constraint,212,ee_finger_l1,finger body spheres (fitted to finger mesh),0.471582,0.173311,1.085151,0.002616,robot base,1
+a,constraint,213,ee_finger_l1,finger body spheres (fitted to finger mesh),0.488655,0.180511,1.038845,0.003315,robot base,1
+a,constraint,214,ee_finger_l2,finger body spheres (fitted to finger mesh),0.529024,0.279350,1.048772,0.007183,robot base,1
+a,constraint,215,ee_finger_l2,finger body spheres (fitted to finger mesh),0.519888,0.281689,1.041334,0.007183,robot base,1
+a,constraint,216,ee_finger_l2,finger body spheres (fitted to finger mesh),0.494384,0.285525,1.085804,0.008442,robot base,1
+a,constraint,217,ee_finger_l2,finger body spheres (fitted to finger mesh),0.516623,0.280641,1.067740,0.007194,robot base,1
+a,constraint,218,ee_finger_l2,finger body spheres (fitted to finger mesh),0.509611,0.281391,1.078169,0.007194,robot base,1
+a,constraint,219,ee_finger_l2,finger body spheres (fitted to finger mesh),0.522661,0.280016,1.058445,0.007190,robot base,1
+a,constraint,220,ee_finger_l2,finger body spheres (fitted to finger mesh),0.484369,0.286764,1.074428,0.007182,robot base,1
+a,constraint,221,ee_finger_l2,finger body spheres (fitted to finger mesh),0.498170,0.284806,1.061363,0.007195,robot base,1
+a,constraint,222,ee_finger_l2,finger body spheres (fitted to finger mesh),0.510024,0.283096,1.050566,0.007192,robot base,1
+a,constraint,223,ee_finger_l2,finger body spheres (fitted to finger mesh),0.490591,0.291062,1.083264,0.007683,robot base,1
+a,constraint,224,ee_finger_l2,finger body spheres (fitted to finger mesh),0.503854,0.282028,1.086382,0.007195,robot base,1
+a,constraint,225,ee_finger_l2,finger body spheres (fitted to finger mesh),0.491270,0.285785,1.067895,0.007195,robot base,1
+a,constraint,226,ee_finger_l2,finger body spheres (fitted to finger mesh),0.500235,0.283663,1.072517,0.007207,robot base,1
+a,constraint,227,ee_finger_l2,finger body spheres (fitted to finger mesh),0.504140,0.283896,1.056668,0.007197,robot base,1
+a,constraint,228,ee_finger_l2,finger body spheres (fitted to finger mesh),0.507827,0.282546,1.065932,0.007200,robot base,1
+a,constraint,229,ee_finger_l2,finger body spheres (fitted to finger mesh),0.499903,0.281983,1.091591,0.006281,robot base,1
+a,constraint,230,ee_finger_l2,finger body spheres (fitted to finger mesh),0.513951,0.281813,1.058045,0.007194,robot base,1
+a,constraint,231,ee_finger_l2,finger body spheres (fitted to finger mesh),0.489611,0.286769,1.081571,0.008369,robot base,1
+a,constraint,232,ee_finger_l2,finger body spheres (fitted to finger mesh),0.519340,0.281271,1.049506,0.007187,robot base,1
+a,constraint,233,ee_finger_l2,finger body spheres (fitted to finger mesh),0.493895,0.290200,1.086194,0.007687,robot base,1
+a,constraint,234,ee_finger_l2,finger body spheres (fitted to finger mesh),0.514044,0.281579,1.045587,0.006500,robot base,1
+a,constraint,235,ee_finger_l2,finger body spheres (fitted to finger mesh),0.512446,0.281126,1.073359,0.007196,robot base,1
+a,constraint,236,ee_finger_l2,finger body spheres (fitted to finger mesh),0.499560,0.283407,1.078578,0.007210,robot base,1
+a,constraint,237,ee_finger_l2,finger body spheres (fitted to finger mesh),0.483071,0.286930,1.075940,0.006689,robot base,1
+a,constraint,238,ee_finger_l2,finger body spheres (fitted to finger mesh),0.524701,0.279534,1.043719,0.006500,robot base,1
+a,constraint,239,ee_finger_l2,finger body spheres (fitted to finger mesh),0.526681,0.278499,1.053466,0.006500,robot base,1
+a,constraint,240,ee_finger_l2,finger body spheres (fitted to finger mesh),0.491371,0.285284,1.075311,0.007212,robot base,1
+a,constraint,241,ee_finger_l2,finger body spheres (fitted to finger mesh),0.520318,0.279166,1.063139,0.006500,robot base,1
+a,constraint,242,ee_finger_l2,finger body spheres (fitted to finger mesh),0.488221,0.293567,1.083600,0.005683,robot base,1
+a,constraint,243,ee_finger_l2,finger body spheres (fitted to finger mesh),0.503199,0.283235,1.069818,0.007204,robot base,1
+a,constraint,244,ee_finger_l2,finger body spheres (fitted to finger mesh),0.491227,0.294932,1.076774,0.003392,robot base,1
+a,constraint,245,ee_finger_l2,finger body spheres (fitted to finger mesh),0.493787,0.293530,1.090366,0.004513,robot base,1
+a,constraint,246,ee_finger_l2,finger body spheres (fitted to finger mesh),0.498288,0.293004,1.084368,0.004500,robot base,1
+a,constraint,247,ee_finger_l2,finger body spheres (fitted to finger mesh),0.494783,0.284786,1.064408,0.007000,robot base,1
+a,constraint,248,ee_finger_l2,finger body spheres (fitted to finger mesh),0.506943,0.280582,1.083242,0.006394,robot base,1
+a,constraint,249,ee_finger_l2,finger body spheres (fitted to finger mesh),0.479383,0.284586,1.076338,0.004057,robot base,1
+a,constraint,250,ee_finger_l2,finger body spheres (fitted to finger mesh),0.487274,0.284937,1.069848,0.006000,robot base,1
+a,constraint,251,ee_finger_l2,finger body spheres (fitted to finger mesh),0.501185,0.278516,1.093733,0.004000,robot base,1
+a,constraint,252,ee_finger_l2,finger body spheres (fitted to finger mesh),0.499793,0.284456,1.093210,0.004708,robot base,1
+a,constraint,253,ee_finger_l2,finger body spheres (fitted to finger mesh),0.502923,0.282241,1.054483,0.005500,robot base,1
+a,constraint,254,ee_finger_l2,finger body spheres (fitted to finger mesh),0.482448,0.283658,1.081054,0.003312,robot base,1
+a,constraint,255,ee_finger_l2,finger body spheres (fitted to finger mesh),0.521054,0.278126,1.037437,0.004000,robot base,1
+a,constraint,256,ee_finger_l2,finger body spheres (fitted to finger mesh),0.501077,0.283835,1.059336,0.007000,robot base,1
+a,constraint,257,ee_finger_l2,finger body spheres (fitted to finger mesh),0.497700,0.282557,1.089638,0.006374,robot base,1
+a,constraint,258,ee_finger_l2,finger body spheres (fitted to finger mesh),0.530192,0.276643,1.047426,0.005000,robot base,1
+a,constraint,259,ee_finger_l2,finger body spheres (fitted to finger mesh),0.512553,0.281490,1.059526,0.007000,robot base,1
+a,constraint,260,ee_finger_l2,finger body spheres (fitted to finger mesh),0.515026,0.277493,1.073988,0.004408,robot base,1
+a,constraint,261,ee_finger_l2,finger body spheres (fitted to finger mesh),0.507221,0.278881,1.077054,0.004500,robot base,1
+a,constraint,262,ee_finger_l2,finger body spheres (fitted to finger mesh),0.507367,0.281171,1.049158,0.004965,robot base,1
+a,constraint,263,ee_finger_l2,finger body spheres (fitted to finger mesh),0.488382,0.296312,1.088065,0.002668,robot base,1
+a,constraint,264,ee_finger_l2,finger body spheres (fitted to finger mesh),0.481211,0.289774,1.077338,0.004199,robot base,1
+a,constraint,265,ee_finger_l2,finger body spheres (fitted to finger mesh),0.503106,0.281622,1.087107,0.007000,robot base,1
+a,constraint,266,ee_finger_l2,finger body spheres (fitted to finger mesh),0.519058,0.281258,1.050588,0.007188,robot base,1
+a,constraint,267,ee_finger_l2,finger body spheres (fitted to finger mesh),0.514024,0.278411,1.039305,0.002536,robot base,1
+a,constraint,268,ee_finger_l2,finger body spheres (fitted to finger mesh),0.483459,0.290002,1.082548,0.002616,robot base,1
+a,constraint,269,ee_finger_l2,finger body spheres (fitted to finger mesh),0.525452,0.275256,1.060040,0.003315,robot base,1
+a,constraint,270,ee_left,palm shell (fitted to hand mesh),0.447786,0.217003,1.114352,0.028966,robot base,1
+a,constraint,271,ee_left,palm shell (fitted to hand mesh),0.454943,0.252211,1.116634,0.028671,robot base,1
+a,constraint,272,ee_left,palm shell (fitted to hand mesh),0.440956,0.269412,1.115966,0.016004,robot base,1
+a,constraint,273,ee_left,palm shell (fitted to hand mesh),0.463373,0.276973,1.086772,0.015339,robot base,1
+a,constraint,274,ee_left,palm shell (fitted to hand mesh),0.428630,0.208777,1.112036,0.016587,robot base,1
+a,constraint,275,ee_left,palm shell (fitted to hand mesh),0.471640,0.188312,1.103590,0.015132,robot base,1
+a,constraint,276,ee_left,palm shell (fitted to hand mesh),0.449101,0.231078,1.113937,0.028635,robot base,1
+a,constraint,277,ee_left,palm shell (fitted to hand mesh),0.488339,0.270462,1.108915,0.015507,robot base,1
+a,constraint,278,ee_left,palm shell (fitted to hand mesh),0.446674,0.194822,1.081447,0.015329,robot base,1
+a,constraint,279,ee_left,palm shell (fitted to hand mesh),0.460047,0.264434,1.132899,0.016005,robot base,1
+a,constraint,280,ee_left,palm shell (fitted to hand mesh),0.447721,0.203799,1.128969,0.016698,robot base,1
+a,constraint,281,ee_left,palm shell (fitted to hand mesh),0.474002,0.284672,1.092406,0.014000,robot base,1
+a,constraint,282,ee_left,palm shell (fitted to hand mesh),0.463607,0.180281,1.094931,0.013616,robot base,1
+a,constraint,283,ee_left,palm shell (fitted to hand mesh),0.461661,0.253554,1.106384,0.028011,robot base,1
+a,constraint,284,ee_left,palm shell (fitted to hand mesh),0.453327,0.182961,1.085814,0.013790,robot base,1
+a,constraint,285,ee_left,palm shell (fitted to hand mesh),0.485751,0.281608,1.102827,0.013881,robot base,1
+a,constraint,286,ee_left,palm shell (fitted to hand mesh),0.477620,0.231892,1.106589,0.017356,robot base,1
+a,constraint,287,ee_left,palm shell (fitted to hand mesh),0.451218,0.216120,1.085657,0.017033,robot base,1
+a,constraint,288,ee_left,palm shell (fitted to hand mesh),0.473246,0.210376,1.105195,0.017366,robot base,1
+a,constraint,289,ee_left,palm shell (fitted to hand mesh),0.455591,0.237636,1.087051,0.017032,robot base,1
+a,constraint,290,ee_left,palm shell (fitted to hand mesh),0.440313,0.207284,1.098424,0.016592,robot base,1
+a,constraint,291,ee_left,palm shell (fitted to hand mesh),0.481994,0.253407,1.107984,0.017371,robot base,1
+a,constraint,292,ee_left,palm shell (fitted to hand mesh),0.457036,0.204811,1.115694,0.018925,robot base,1
+a,constraint,293,ee_left,palm shell (fitted to hand mesh),0.454389,0.177196,1.076779,0.010372,robot base,1
+a,constraint,294,ee_left,palm shell (fitted to hand mesh),0.493605,0.286430,1.098460,0.010447,robot base,1
+a,constraint,295,ee_left,palm shell (fitted to hand mesh),0.473767,0.264297,1.123532,0.013874,robot base,1
+a,constraint,296,ee_left,palm shell (fitted to hand mesh),0.459227,0.257630,1.082689,0.014000,robot base,1
+a,constraint,297,ee_left,palm shell (fitted to hand mesh),0.429645,0.255194,1.118396,0.014871,robot base,1
+a,constraint,298,ee_left,palm shell (fitted to hand mesh),0.448801,0.270807,1.101389,0.013551,robot base,1
+a,constraint,299,ee_left,palm shell (fitted to hand mesh),0.456079,0.248301,1.141842,0.014073,robot base,1
+a,constraint,300,ee_left,palm shell (fitted to hand mesh),0.450115,0.218961,1.139940,0.014200,robot base,1
+a,constraint,301,ee_left,palm shell (fitted to hand mesh),0.472239,0.174773,1.089721,0.009000,robot base,1
+a,constraint,302,ee_left,palm shell (fitted to hand mesh),0.423283,0.223898,1.116368,0.014984,robot base,1
+a,constraint,303,ee_left,palm shell (fitted to hand mesh),0.478351,0.288521,1.082493,0.008532,robot base,1
+a,constraint,304,ee_left,palm shell (fitted to hand mesh),0.448136,0.271141,1.129875,0.011025,robot base,1
+a,constraint,305,ee_left,palm shell (fitted to hand mesh),0.432354,0.201109,1.124008,0.011025,robot base,1
+a,constraint,306,ee_left,palm shell (fitted to hand mesh),0.455106,0.233792,1.147887,0.011231,robot base,1
+a,constraint,307,ee_left,palm shell (fitted to hand mesh),0.418391,0.243366,1.115323,0.010947,robot base,1
+a,constraint,308,ee_left,palm shell (fitted to hand mesh),0.455575,0.216008,1.105278,0.028005,robot base,1
+a,constraint,309,ee_left,palm shell (fitted to hand mesh),0.484793,0.288728,1.090645,0.008556,robot base,1
+a,constraint,310,ee_left,palm shell (fitted to hand mesh),0.460558,0.263783,1.141344,0.011025,robot base,1
+a,constraint,311,ee_left,palm shell (fitted to hand mesh),0.448775,0.209382,1.071075,0.008000,robot base,1
+a,constraint,312,ee_left,palm shell (fitted to hand mesh),0.452354,0.226986,1.072216,0.008000,robot base,1
+a,constraint,313,ee_left,palm shell (fitted to hand mesh),0.449701,0.202764,1.138716,0.011025,robot base,1
+a,constraint,314,ee_left,palm shell (fitted to hand mesh),0.430789,0.269486,1.115166,0.010856,robot base,1
+a,constraint,315,ee_left,palm shell (fitted to hand mesh),0.493442,0.238928,1.106174,0.008000,robot base,1
+a,constraint,316,ee_left,palm shell (fitted to hand mesh),0.488671,0.215456,1.104653,0.008000,robot base,1
+a,constraint,317,ee_left,palm shell (fitted to hand mesh),0.464499,0.174732,1.083081,0.007517,robot base,1
+a,constraint,318,ee_left,palm shell (fitted to hand mesh),0.455932,0.244590,1.073357,0.008000,robot base,1
+a,constraint,319,ee_left,palm shell (fitted to hand mesh),0.501280,0.280654,1.100392,0.006532,robot base,1
+a,constraint,320,ee_left,palm shell (fitted to hand mesh),0.450740,0.230478,1.118055,0.026697,robot base,1
+a,constraint,321,ee_left,palm shell (fitted to hand mesh),0.497418,0.258487,1.107442,0.008000,robot base,1
+a,constraint,322,ee_left,palm shell (fitted to hand mesh),0.415697,0.209399,1.111446,0.008317,robot base,1
+a,constraint,323,ee_left,palm shell (fitted to hand mesh),0.450836,0.184647,1.067621,0.005150,robot base,1
+a,constraint,324,ee_left,palm shell (fitted to hand mesh),0.463024,0.266593,1.090255,0.018000,robot base,1
+a,constraint,325,ee_left,palm shell (fitted to hand mesh),0.481676,0.176605,1.094975,0.005150,robot base,1
+a,constraint,326,ee_left,palm shell (fitted to hand mesh),0.458715,0.199748,1.093887,0.016009,robot base,1
+a,constraint,327,ee_left,palm shell (fitted to hand mesh),0.460931,0.270234,1.072190,0.006000,robot base,1
+a,constraint,328,ee_left,palm shell (fitted to hand mesh),0.471511,0.286358,1.074214,0.004532,robot base,1
+a,constraint,329,ee_left,palm shell (fitted to hand mesh),0.420638,0.232654,1.115782,0.013252,robot base,1
+a,constraint,330,ee_left,palm shell (fitted to hand mesh),0.493823,0.226643,1.105204,0.006000,robot base,1
+a,constraint,331,ee_left,palm shell (fitted to hand mesh),0.459551,0.235568,1.106546,0.028016,robot base,1
+a,constraint,332,ee_left,palm shell (fitted to hand mesh),0.499803,0.270223,1.108203,0.008000,robot base,1
+a,constraint,333,ee_left,palm shell (fitted to hand mesh),0.445992,0.195690,1.070187,0.008000,robot base,1
+a,constraint,334,ee_left,palm shell (fitted to hand mesh),0.485076,0.183611,1.102414,0.006000,robot base,1
+a,constraint,335,ee_left,palm shell (fitted to hand mesh),0.489052,0.203171,1.103682,0.006000,robot base,1
+a,constraint,336,ee_left,palm shell (fitted to hand mesh),0.484039,0.265578,1.103115,0.013852,robot base,1
+a,constraint,337,ee_left,palm shell (fitted to hand mesh),0.463089,0.279797,1.075639,0.007844,robot base,1
+a,constraint,338,ee_left,palm shell (fitted to hand mesh),0.497799,0.246203,1.106471,0.006000,robot base,1
+a,constraint,339,ee_left,palm shell (fitted to hand mesh),0.451479,0.224612,1.143136,0.013262,robot base,1
+a,constraint,340,ee_left,palm shell (fitted to hand mesh),0.450593,0.219379,1.068894,0.006000,robot base,1
+a,constraint,341,ee_left,palm shell (fitted to hand mesh),0.454171,0.236983,1.070035,0.006000,robot base,1
+a,constraint,342,ee_left,palm shell (fitted to hand mesh),0.457352,0.252631,1.071049,0.006000,robot base,1
+a,constraint,343,ee_left,palm shell (fitted to hand mesh),0.469725,0.195162,1.098551,0.013898,robot base,1
+a,constraint,344,ee_left,palm shell (fitted to hand mesh),0.451664,0.209652,1.089394,0.019260,robot base,1
+a,constraint,345,ee_left,palm shell (fitted to hand mesh),0.475082,0.285759,1.103793,0.007415,robot base,1
+a,constraint,346,ee_left,palm shell (fitted to hand mesh),0.458821,0.244860,1.091676,0.019460,robot base,1
+a,constraint,347,ee_left,palm shell (fitted to hand mesh),0.476963,0.250427,1.106638,0.019380,robot base,1
+a,constraint,348,ee_left,palm shell (fitted to hand mesh),0.455640,0.229212,1.090662,0.019396,robot base,1
+a,constraint,349,ee_left,palm shell (fitted to hand mesh),0.444274,0.256362,1.117601,0.022684,robot base,1
+a,constraint,350,ee_left,palm shell (fitted to hand mesh),0.471397,0.223044,1.104863,0.019301,robot base,1
+a,constraint,351,ee_left,palm shell (fitted to hand mesh),0.487064,0.193391,1.103048,0.006000,robot base,1
+a,constraint,352,ee_left,palm shell (fitted to hand mesh),0.462309,0.180446,1.096444,0.013292,robot base,1
+a,constraint,353,ee_left,palm shell (fitted to hand mesh),0.458943,0.260454,1.071556,0.006000,robot base,1
+a,constraint,354,ee_left,palm shell (fitted to hand mesh),0.421053,0.248851,1.117006,0.011568,robot base,1
+a,constraint,355,ee_left,palm shell (fitted to hand mesh),0.473968,0.205045,1.090530,0.006000,robot base,1
+a,constraint,356,ee_left,palm shell (fitted to hand mesh),0.478074,0.236238,1.101213,0.013992,robot base,1
+a,constraint,357,ee_left,palm shell (fitted to hand mesh),0.434910,0.212628,1.127583,0.014512,robot base,1
+a,constraint,358,ee_left,palm shell (fitted to hand mesh),0.456312,0.181159,1.072705,0.007000,robot base,1
+a,constraint,359,ee_left,palm shell (fitted to hand mesh),0.495016,0.232511,1.105584,0.006000,robot base,1
+a,constraint,360,ee_left,palm shell (fitted to hand mesh),0.447412,0.203731,1.067880,0.006000,robot base,1
+a,constraint,361,ee_left,palm shell (fitted to hand mesh),0.474431,0.212817,1.095364,0.009618,robot base,1
+a,constraint,362,ee_left,palm shell (fitted to hand mesh),0.492630,0.220775,1.104823,0.006000,robot base,1
+a,constraint,363,ee_left,palm shell (fitted to hand mesh),0.476809,0.272273,1.085596,0.006000,robot base,1
+a,constraint,364,ee_left,palm shell (fitted to hand mesh),0.451875,0.197585,1.085608,0.015989,robot base,1
+a,constraint,365,ee_left,palm shell (fitted to hand mesh),0.484704,0.257856,1.093953,0.006000,robot base,1
+a,constraint,366,ee_left,palm shell (fitted to hand mesh),0.470787,0.189397,1.089516,0.006000,robot base,1
+a,constraint,367,ee_left,palm shell (fitted to hand mesh),0.447390,0.258805,1.133231,0.014739,robot base,1
+a,constraint,368,ee_left,palm shell (fitted to hand mesh),0.487487,0.271548,1.094841,0.006000,robot base,1
+a,constraint,369,ee_left,palm shell (fitted to hand mesh),0.454830,0.240043,1.146965,0.011714,robot base,1
+a,constraint,370,ee_left,palm shell (fitted to hand mesh),0.490244,0.209039,1.104063,0.006000,robot base,1
+a,constraint,371,ee_left,palm shell (fitted to hand mesh),0.478740,0.228517,1.092051,0.006000,robot base,1
+a,constraint,372,ee_left,palm shell (fitted to hand mesh),0.500290,0.251905,1.105339,0.004000,robot base,1
+a,constraint,373,ee_left,palm shell (fitted to hand mesh),0.503820,0.277932,1.102870,0.004532,robot base,1
+a,constraint,374,ee_left,palm shell (fitted to hand mesh),0.446495,0.191612,1.068421,0.006000,robot base,1
+a,constraint,375,ee_left,palm shell (fitted to hand mesh),0.477270,0.177754,1.091067,0.005150,robot base,1
+a,constraint,376,ee_left,palm shell (fitted to hand mesh),0.481920,0.244164,1.093066,0.006000,robot base,1
+a,constraint,377,ee_left,palm shell (fitted to hand mesh),0.495406,0.282186,1.095182,0.006532,robot base,1
+a,constraint,378,ee_left,palm shell (fitted to hand mesh),0.472136,0.283099,1.090977,0.014000,robot base,1
+a,constraint,379,ee_left,palm shell (fitted to hand mesh),0.451185,0.187639,1.083462,0.014000,robot base,1
+a,constraint,380,ee_left,palm shell (fitted to hand mesh),0.502676,0.263641,1.106100,0.004000,robot base,1
+a,constraint,381,ee_left,palm shell (fitted to hand mesh),0.461214,0.216264,1.083641,0.009900,robot base,1
+a,constraint,382,ee_left,palm shell (fitted to hand mesh),0.431794,0.210184,1.111953,0.018613,robot base,1
+a,constraint,383,ee_left,palm shell (fitted to hand mesh),0.474846,0.287548,1.076946,0.006532,robot base,1
+a,constraint,384,ee_left,palm shell (fitted to hand mesh),0.454674,0.232905,1.068269,0.004000,robot base,1
+a,constraint,385,ee_left,palm shell (fitted to hand mesh),0.471063,0.183146,1.090438,0.006000,robot base,1
+a,constraint,386,ee_left,palm shell (fitted to hand mesh),0.468857,0.233153,1.083060,0.006000,robot base,1
+a,constraint,387,ee_left,palm shell (fitted to hand mesh),0.489157,0.197137,1.101789,0.004000,robot base,1
+a,constraint,388,ee_left,palm shell (fitted to hand mesh),0.466481,0.283377,1.072868,0.004000,robot base,1
+a,constraint,389,ee_left,palm shell (fitted to hand mesh),0.450698,0.213345,1.067001,0.004000,robot base,1
+a,constraint,390,ee_left,palm shell (fitted to hand mesh),0.475495,0.258198,1.086011,0.005003,robot base,1
+a,constraint,391,ee_left,palm shell (fitted to hand mesh),0.462893,0.203814,1.081159,0.006000,robot base,1
+a,constraint,392,ee_left,palm shell (fitted to hand mesh),0.469392,0.199023,1.103132,0.018000,robot base,1
+a,constraint,393,ee_left,palm shell (fitted to hand mesh),0.487567,0.189314,1.101282,0.004000,robot base,1
+a,constraint,394,ee_left,palm shell (fitted to hand mesh),0.478050,0.218571,1.089905,0.004000,robot base,1
+a,constraint,395,ee_left,palm shell (fitted to hand mesh),0.463422,0.275936,1.071058,0.004000,robot base,1
+a,constraint,396,ee_left,palm shell (fitted to hand mesh),0.461434,0.266157,1.070424,0.004000,robot base,1
+a,constraint,397,ee_left,palm shell (fitted to hand mesh),0.456662,0.242685,1.068903,0.004000,robot base,1
+a,constraint,398,ee_left,palm shell (fitted to hand mesh),0.461116,0.181966,1.076739,0.005150,robot base,1
+a,constraint,399,ee_left,palm shell (fitted to hand mesh),0.453773,0.183881,1.070226,0.005150,robot base,1
+a,constraint,400,ee_left,palm shell (fitted to hand mesh),0.497004,0.242291,1.106218,0.006000,robot base,1
+a,constraint,401,ee_left,palm shell (fitted to hand mesh),0.483209,0.182038,1.100985,0.006000,robot base,1
+a,constraint,402,ee_left,palm shell (fitted to hand mesh),0.466869,0.223373,1.082426,0.006000,robot base,1
+a,constraint,403,ee_left,palm shell (fitted to hand mesh),0.459763,0.259871,1.141090,0.011025,robot base,1
+a,constraint,404,ee_left,palm shell (fitted to hand mesh),0.459153,0.248387,1.067771,0.002000,robot base,1
+a,constraint,405,ee_left,palm shell (fitted to hand mesh),0.479252,0.286399,1.080854,0.006532,robot base,1
+a,constraint,406,ee_left,palm shell (fitted to hand mesh),0.499812,0.281037,1.099089,0.006532,robot base,1
+a,constraint,407,ee_left,palm shell (fitted to hand mesh),0.461319,0.210230,1.081749,0.008000,robot base,1
+a,constraint,408,ee_left,palm shell (fitted to hand mesh),0.480207,0.176988,1.093672,0.005150,robot base,1
+a,constraint,409,ee_left,palm shell (fitted to hand mesh),0.440671,0.206316,1.143800,0.005190,robot base,1
+a,constraint,410,ee_left,palm shell (fitted to hand mesh),0.485248,0.293074,1.085268,0.005233,robot base,1
+a,constraint,411,ee_left,palm shell (fitted to hand mesh),0.483113,0.250032,1.093446,0.006000,robot base,1
+a,constraint,412,ee_left,palm shell (fitted to hand mesh),0.504493,0.273638,1.103919,0.002000,robot base,1
+a,constraint,413,ee_left,palm shell (fitted to hand mesh),0.453984,0.222959,1.066123,0.002000,robot base,1
+a,constraint,414,ee_left,palm shell (fitted to hand mesh),0.489978,0.277250,1.093709,0.004000,robot base,1
+a,constraint,415,ee_left,palm shell (fitted to hand mesh),0.461806,0.191912,1.078886,0.004000,robot base,1
+a,constraint,416,ee_left,palm shell (fitted to hand mesh),0.447915,0.199653,1.066114,0.004000,robot base,1
+a,constraint,417,ee_left,palm shell (fitted to hand mesh),0.432070,0.196546,1.132199,0.005072,robot base,1
+a,constraint,418,ee_left,palm shell (fitted to hand mesh),0.474333,0.178520,1.088462,0.005150,robot base,1
+a,constraint,419,ee_left,palm shell (fitted to hand mesh),0.480720,0.286016,1.082156,0.006532,robot base,1
+a,constraint,420,ee_left,palm shell (fitted to hand mesh),0.474472,0.252113,1.088446,0.007003,robot base,1
+a,constraint,421,ee_left,palm shell (fitted to hand mesh),0.504769,0.267387,1.104841,0.002000,robot base,1
+a,constraint,422,ee_left,palm shell (fitted to hand mesh),0.503178,0.259563,1.104334,0.002000,robot base,1
+a,constraint,423,ee_left,palm shell (fitted to hand mesh),0.498407,0.236091,1.102813,0.002000,robot base,1
+a,constraint,424,ee_left,palm shell (fitted to hand mesh),0.494829,0.218487,1.101672,0.002000,robot base,1
+a,constraint,425,ee_left,palm shell (fitted to hand mesh),0.488493,0.263392,1.091309,0.002000,robot base,1
+a,constraint,426,ee_left,palm shell (fitted to hand mesh),0.483721,0.239921,1.089787,0.002000,robot base,1
+a,constraint,427,ee_left,palm shell (fitted to hand mesh),0.482131,0.232097,1.089280,0.002000,robot base,1
+a,constraint,428,ee_left,palm shell (fitted to hand mesh),0.477360,0.208625,1.087759,0.002000,robot base,1
+a,constraint,429,ee_left,palm shell (fitted to hand mesh),0.475769,0.200801,1.087252,0.002000,robot base,1
+a,constraint,430,ee_left,palm shell (fitted to hand mesh),0.460744,0.256211,1.068278,0.002000,robot base,1
+a,constraint,431,ee_left,palm shell (fitted to hand mesh),0.455575,0.230783,1.066630,0.002000,robot base,1
+a,constraint,432,ee_left,palm shell (fitted to hand mesh),0.448864,0.189108,1.068085,0.004000,robot base,1
+a,constraint,433,ee_left,palm shell (fitted to hand mesh),0.472980,0.285975,1.075517,0.004532,robot base,1
+a,constraint,434,ee_left,palm shell (fitted to hand mesh),0.442384,0.280880,1.123869,0.005002,robot base,1
+a,constraint,435,ee_left,palm shell (fitted to hand mesh),0.458489,0.226558,1.154229,0.005009,robot base,1
+a,constraint,436,ee_left,palm shell (fitted to hand mesh),0.449483,0.255164,1.151297,0.005066,robot base,1
+a,constraint,437,ee_left,palm shell (fitted to hand mesh),0.476314,0.287165,1.078248,0.006532,robot base,1
+a,constraint,438,ee_right,palm shell (fitted to hand mesh),0.455087,-0.252807,1.116692,0.028966,robot base,1
+a,constraint,439,ee_right,palm shell (fitted to hand mesh),0.447888,-0.217611,1.114373,0.028671,robot base,1
+a,constraint,440,ee_right,palm shell (fitted to hand mesh),0.428322,-0.207455,1.111917,0.016004,robot base,1
+a,constraint,441,ee_right,palm shell (fitted to hand mesh),0.446753,-0.195465,1.081445,0.015339,robot base,1
+a,constraint,442,ee_right,palm shell (fitted to hand mesh),0.440720,-0.268071,1.115911,0.016587,robot base,1
+a,constraint,443,ee_right,palm shell (fitted to hand mesh),0.488506,-0.271027,1.108996,0.015132,robot base,1
+a,constraint,444,ee_right,palm shell (fitted to hand mesh),0.450819,-0.239506,1.114488,0.028635,robot base,1
+a,constraint,445,ee_right,palm shell (fitted to hand mesh),0.471708,-0.188902,1.103585,0.015507,robot base,1
+a,constraint,446,ee_right,palm shell (fitted to hand mesh),0.463551,-0.277590,1.086857,0.015329,robot base,1
+a,constraint,447,ee_right,palm shell (fitted to hand mesh),0.447405,-0.202436,1.128847,0.016005,robot base,1
+a,constraint,448,ee_right,palm shell (fitted to hand mesh),0.459804,-0.263052,1.132842,0.016698,robot base,1
+a,constraint,449,ee_right,palm shell (fitted to hand mesh),0.453391,-0.183592,1.085800,0.014000,robot base,1
+a,constraint,450,ee_right,palm shell (fitted to hand mesh),0.484464,-0.282568,1.101617,0.013616,robot base,1
+a,constraint,451,ee_right,palm shell (fitted to hand mesh),0.453809,-0.215046,1.103868,0.028011,robot base,1
+a,constraint,452,ee_right,palm shell (fitted to hand mesh),0.474188,-0.285271,1.092500,0.013790,robot base,1
+a,constraint,453,ee_right,palm shell (fitted to hand mesh),0.465135,-0.180503,1.096218,0.013881,robot base,1
+a,constraint,454,ee_right,palm shell (fitted to hand mesh),0.476941,-0.228561,1.106372,0.017356,robot base,1
+a,constraint,455,ee_right,palm shell (fitted to hand mesh),0.459321,-0.255861,1.088254,0.017033,robot base,1
+a,constraint,456,ee_right,palm shell (fitted to hand mesh),0.481340,-0.250070,1.107789,0.017366,robot base,1
+a,constraint,457,ee_right,palm shell (fitted to hand mesh),0.454922,-0.234352,1.086837,0.017032,robot base,1
+a,constraint,458,ee_right,palm shell (fitted to hand mesh),0.452404,-0.266578,1.102300,0.016592,robot base,1
+a,constraint,459,ee_right,palm shell (fitted to hand mesh),0.472542,-0.207052,1.104954,0.017371,robot base,1
+a,constraint,460,ee_right,palm shell (fitted to hand mesh),0.468321,-0.260156,1.119311,0.018925,robot base,1
+a,constraint,461,ee_right,palm shell (fitted to hand mesh),0.477645,-0.291245,1.084233,0.010372,robot base,1
+a,constraint,462,ee_right,palm shell (fitted to hand mesh),0.470596,-0.173588,1.091085,0.010447,robot base,1
+a,constraint,463,ee_right,palm shell (fitted to hand mesh),0.460326,-0.198381,1.119224,0.013874,robot base,1
+a,constraint,464,ee_right,palm shell (fitted to hand mesh),0.450583,-0.215239,1.079919,0.014000,robot base,1
+a,constraint,465,ee_right,palm shell (fitted to hand mesh),0.423393,-0.224533,1.116392,0.014871,robot base,1
+a,constraint,466,ee_right,palm shell (fitted to hand mesh),0.435371,-0.204945,1.097084,0.013551,robot base,1
+a,constraint,467,ee_right,palm shell (fitted to hand mesh),0.449816,-0.217584,1.139834,0.014073,robot base,1
+a,constraint,468,ee_right,palm shell (fitted to hand mesh),0.455815,-0.246914,1.141767,0.014200,robot base,1
+a,constraint,469,ee_right,palm shell (fitted to hand mesh),0.494690,-0.284877,1.096917,0.009000,robot base,1
+a,constraint,470,ee_right,palm shell (fitted to hand mesh),0.429792,-0.255819,1.118454,0.014984,robot base,1
+a,constraint,471,ee_right,palm shell (fitted to hand mesh),0.456146,-0.179624,1.075375,0.008532,robot base,1
+a,constraint,472,ee_right,palm shell (fitted to hand mesh),0.433903,-0.201339,1.125312,0.011025,robot base,1
+a,constraint,473,ee_right,palm shell (fitted to hand mesh),0.446833,-0.272118,1.128649,0.011025,robot base,1
+a,constraint,474,ee_right,palm shell (fitted to hand mesh),0.454423,-0.230445,1.147668,0.011231,robot base,1
+a,constraint,475,ee_right,palm shell (fitted to hand mesh),0.417725,-0.240097,1.115110,0.010947,robot base,1
+a,constraint,476,ee_right,palm shell (fitted to hand mesh),0.462876,-0.251812,1.107618,0.028005,robot base,1
+a,constraint,477,ee_right,palm shell (fitted to hand mesh),0.461788,-0.175904,1.083271,0.008556,robot base,1
+a,constraint,478,ee_right,palm shell (fitted to hand mesh),0.447915,-0.201775,1.137291,0.011025,robot base,1
+a,constraint,479,ee_right,palm shell (fitted to hand mesh),0.460072,-0.264783,1.074696,0.008000,robot base,1
+a,constraint,480,ee_right,palm shell (fitted to hand mesh),0.456472,-0.247185,1.073536,0.008000,robot base,1
+a,constraint,481,ee_right,palm shell (fitted to hand mesh),0.461781,-0.262005,1.142588,0.011025,robot base,1
+a,constraint,482,ee_right,palm shell (fitted to hand mesh),0.418956,-0.211452,1.111373,0.010856,robot base,1
+a,constraint,483,ee_right,palm shell (fitted to hand mesh),0.488772,-0.216024,1.104677,0.008000,robot base,1
+a,constraint,484,ee_right,palm shell (fitted to hand mesh),0.493571,-0.239489,1.106223,0.008000,robot base,1
+a,constraint,485,ee_right,palm shell (fitted to hand mesh),0.487751,-0.288763,1.090534,0.007517,robot base,1
+a,constraint,486,ee_right,palm shell (fitted to hand mesh),0.452873,-0.229587,1.072376,0.008000,robot base,1
+a,constraint,487,ee_right,palm shell (fitted to hand mesh),0.479863,-0.175622,1.093527,0.006532,robot base,1
+a,constraint,488,ee_right,palm shell (fitted to hand mesh),0.452457,-0.238899,1.118605,0.026697,robot base,1
+a,constraint,489,ee_right,palm shell (fitted to hand mesh),0.484772,-0.196471,1.103389,0.008000,robot base,1
+a,constraint,490,ee_right,palm shell (fitted to hand mesh),0.428588,-0.272620,1.115578,0.008317,robot base,1
+a,constraint,491,ee_right,palm shell (fitted to hand mesh),0.471702,-0.286978,1.074310,0.005150,robot base,1
+a,constraint,492,ee_right,palm shell (fitted to hand mesh),0.450391,-0.204635,1.086206,0.018000,robot base,1
+a,constraint,493,ee_right,palm shell (fitted to hand mesh),0.502528,-0.278870,1.101659,0.005150,robot base,1
+a,constraint,494,ee_right,palm shell (fitted to hand mesh),0.472396,-0.266846,1.098272,0.016009,robot base,1
+a,constraint,495,ee_right,palm shell (fitted to hand mesh),0.447504,-0.204387,1.067886,0.006000,robot base,1
+a,constraint,496,ee_right,palm shell (fitted to hand mesh),0.450905,-0.185299,1.067609,0.004532,robot base,1
+a,constraint,497,ee_right,palm shell (fitted to hand mesh),0.423958,-0.248936,1.116846,0.013252,robot base,1
+a,constraint,498,ee_right,palm shell (fitted to hand mesh),0.493937,-0.227204,1.105240,0.006000,robot base,1
+a,constraint,499,ee_right,palm shell (fitted to hand mesh),0.458876,-0.232258,1.106330,0.028016,robot base,1
+a,constraint,500,ee_right,palm shell (fitted to hand mesh),0.482373,-0.184738,1.102615,0.008000,robot base,1
+a,constraint,501,ee_right,palm shell (fitted to hand mesh),0.462872,-0.278471,1.075598,0.008000,robot base,1
+a,constraint,502,ee_right,palm shell (fitted to hand mesh),0.502736,-0.270222,1.108075,0.006000,robot base,1
+a,constraint,503,ee_right,palm shell (fitted to hand mesh),0.498737,-0.250669,1.106787,0.006000,robot base,1
+a,constraint,504,ee_right,palm shell (fitted to hand mesh),0.469802,-0.195760,1.098552,0.013852,robot base,1
+a,constraint,505,ee_right,palm shell (fitted to hand mesh),0.445674,-0.194390,1.070057,0.007844,robot base,1
+a,constraint,506,ee_right,palm shell (fitted to hand mesh),0.489938,-0.207651,1.103952,0.006000,robot base,1
+a,constraint,507,ee_right,palm shell (fitted to hand mesh),0.454785,-0.240828,1.144195,0.013262,robot base,1
+a,constraint,508,ee_right,palm shell (fitted to hand mesh),0.457902,-0.255227,1.071237,0.006000,robot base,1
+a,constraint,509,ee_right,palm shell (fitted to hand mesh),0.454303,-0.237628,1.070077,0.006000,robot base,1
+a,constraint,510,ee_right,palm shell (fitted to hand mesh),0.451103,-0.221986,1.069046,0.006000,robot base,1
+a,constraint,511,ee_right,palm shell (fitted to hand mesh),0.484200,-0.266153,1.103191,0.013898,robot base,1
+a,constraint,512,ee_right,palm shell (fitted to hand mesh),0.462159,-0.261121,1.092758,0.019260,robot base,1
+a,constraint,513,ee_right,palm shell (fitted to hand mesh),0.453670,-0.180755,1.096930,0.007415,robot base,1
+a,constraint,514,ee_right,palm shell (fitted to hand mesh),0.454960,-0.225924,1.090438,0.019460,robot base,1
+a,constraint,515,ee_right,palm shell (fitted to hand mesh),0.469107,-0.211900,1.104120,0.019380,robot base,1
+a,constraint,516,ee_right,palm shell (fitted to hand mesh),0.458159,-0.241567,1.091469,0.019396,robot base,1
+a,constraint,517,ee_right,palm shell (fitted to hand mesh),0.436424,-0.217863,1.115084,0.022684,robot base,1
+a,constraint,518,ee_right,palm shell (fitted to hand mesh),0.474707,-0.239275,1.105924,0.019301,robot base,1
+a,constraint,519,ee_right,palm shell (fitted to hand mesh),0.500736,-0.260446,1.107431,0.006000,robot base,1
+a,constraint,520,ee_right,palm shell (fitted to hand mesh),0.483166,-0.282734,1.103129,0.013292,robot base,1
+a,constraint,521,ee_right,palm shell (fitted to hand mesh),0.449504,-0.214164,1.068531,0.006000,robot base,1
+a,constraint,522,ee_right,palm shell (fitted to hand mesh),0.417993,-0.233845,1.116025,0.011568,robot base,1
+a,constraint,523,ee_right,palm shell (fitted to hand mesh),0.484457,-0.256485,1.093892,0.006000,robot base,1
+a,constraint,524,ee_right,palm shell (fitted to hand mesh),0.475801,-0.225090,1.100485,0.013992,robot base,1
+a,constraint,525,ee_right,palm shell (fitted to hand mesh),0.444603,-0.260166,1.130690,0.014512,robot base,1
+a,constraint,526,ee_right,palm shell (fitted to hand mesh),0.477973,-0.287389,1.079648,0.007000,robot base,1
+a,constraint,527,ee_right,palm shell (fitted to hand mesh),0.492738,-0.221338,1.104854,0.006000,robot base,1
+a,constraint,528,ee_right,palm shell (fitted to hand mesh),0.461102,-0.270870,1.072268,0.006000,robot base,1
+a,constraint,529,ee_right,palm shell (fitted to hand mesh),0.481729,-0.248609,1.097704,0.009618,robot base,1
+a,constraint,530,ee_right,palm shell (fitted to hand mesh),0.495137,-0.233071,1.105627,0.006000,robot base,1
+a,constraint,531,ee_right,palm shell (fitted to hand mesh),0.460984,-0.194660,1.080523,0.006000,robot base,1
+a,constraint,532,ee_right,palm shell (fitted to hand mesh),0.467155,-0.272521,1.090506,0.015989,robot base,1
+a,constraint,533,ee_right,palm shell (fitted to hand mesh),0.473659,-0.203690,1.090413,0.006000,robot base,1
+a,constraint,534,ee_right,palm shell (fitted to hand mesh),0.487657,-0.272128,1.094923,0.006000,robot base,1
+a,constraint,535,ee_right,palm shell (fitted to hand mesh),0.437941,-0.212465,1.130203,0.014739,robot base,1
+a,constraint,536,ee_right,palm shell (fitted to hand mesh),0.470859,-0.190003,1.089511,0.006000,robot base,1
+a,constraint,537,ee_right,palm shell (fitted to hand mesh),0.451755,-0.224965,1.145979,0.011714,robot base,1
+a,constraint,538,ee_right,palm shell (fitted to hand mesh),0.497537,-0.244803,1.106400,0.006000,robot base,1
+a,constraint,539,ee_right,palm shell (fitted to hand mesh),0.479658,-0.233021,1.092346,0.006000,robot base,1
+a,constraint,540,ee_right,palm shell (fitted to hand mesh),0.490036,-0.201619,1.102053,0.004000,robot base,1
+a,constraint,541,ee_right,palm shell (fitted to hand mesh),0.483199,-0.176805,1.096261,0.004532,robot base,1
+a,constraint,542,ee_right,palm shell (fitted to hand mesh),0.464970,-0.282216,1.074343,0.006000,robot base,1
+a,constraint,543,ee_right,palm shell (fitted to hand mesh),0.498125,-0.280029,1.097752,0.005150,robot base,1
+a,constraint,544,ee_right,palm shell (fitted to hand mesh),0.476458,-0.217378,1.091315,0.006000,robot base,1
+a,constraint,545,ee_right,palm shell (fitted to hand mesh),0.473992,-0.177167,1.088318,0.006532,robot base,1
+a,constraint,546,ee_right,palm shell (fitted to hand mesh),0.452323,-0.185933,1.084626,0.014000,robot base,1
+a,constraint,547,ee_right,palm shell (fitted to hand mesh),0.470453,-0.282132,1.089638,0.014000,robot base,1
+a,constraint,548,ee_right,palm shell (fitted to hand mesh),0.487637,-0.189887,1.101280,0.004000,robot base,1
+a,constraint,549,ee_right,palm shell (fitted to hand mesh),0.468518,-0.252084,1.085983,0.009900,robot base,1
+a,constraint,550,ee_right,palm shell (fitted to hand mesh),0.443086,-0.265564,1.115572,0.018613,robot base,1
+a,constraint,551,ee_right,palm shell (fitted to hand mesh),0.453440,-0.182572,1.070085,0.006532,robot base,1
+a,constraint,552,ee_right,palm shell (fitted to hand mesh),0.456401,-0.241373,1.068822,0.004000,robot base,1
+a,constraint,553,ee_right,palm shell (fitted to hand mesh),0.490325,-0.277608,1.096612,0.006000,robot base,1
+a,constraint,554,ee_right,palm shell (fitted to hand mesh),0.468982,-0.233768,1.083100,0.006000,robot base,1
+a,constraint,555,ee_right,palm shell (fitted to hand mesh),0.501235,-0.256369,1.105661,0.004000,robot base,1
+a,constraint,556,ee_right,palm shell (fitted to hand mesh),0.447470,-0.190148,1.066774,0.004000,robot base,1
+a,constraint,557,ee_right,palm shell (fitted to hand mesh),0.460400,-0.260927,1.070111,0.004000,robot base,1
+a,constraint,558,ee_right,palm shell (fitted to hand mesh),0.465251,-0.207962,1.082728,0.005003,robot base,1
+a,constraint,559,ee_right,palm shell (fitted to hand mesh),0.474982,-0.263098,1.085033,0.006000,robot base,1
+a,constraint,560,ee_right,palm shell (fitted to hand mesh),0.482272,-0.262188,1.107260,0.018000,robot base,1
+a,constraint,561,ee_right,palm shell (fitted to hand mesh),0.502834,-0.264191,1.106176,0.004000,robot base,1
+a,constraint,562,ee_right,palm shell (fitted to hand mesh),0.482956,-0.242632,1.091478,0.004000,robot base,1
+a,constraint,563,ee_right,palm shell (fitted to hand mesh),0.447602,-0.198355,1.065988,0.004000,robot base,1
+a,constraint,564,ee_right,palm shell (fitted to hand mesh),0.449602,-0.208132,1.066632,0.004000,robot base,1
+a,constraint,565,ee_right,palm shell (fitted to hand mesh),0.454401,-0.231596,1.068178,0.004000,robot base,1
+a,constraint,566,ee_right,palm shell (fitted to hand mesh),0.481977,-0.284275,1.083426,0.005150,robot base,1
+a,constraint,567,ee_right,palm shell (fitted to hand mesh),0.474637,-0.286206,1.076914,0.005150,robot base,1
+a,constraint,568,ee_right,palm shell (fitted to hand mesh),0.490738,-0.211562,1.104209,0.006000,robot base,1
+a,constraint,569,ee_right,palm shell (fitted to hand mesh),0.501668,-0.272564,1.106902,0.006000,robot base,1
+a,constraint,570,ee_right,palm shell (fitted to hand mesh),0.470982,-0.243544,1.083745,0.006000,robot base,1
+a,constraint,571,ee_right,palm shell (fitted to hand mesh),0.448715,-0.205686,1.137549,0.011025,robot base,1
+a,constraint,572,ee_right,palm shell (fitted to hand mesh),0.454500,-0.225565,1.066279,0.002000,robot base,1
+a,constraint,573,ee_right,palm shell (fitted to hand mesh),0.457844,-0.181413,1.073992,0.006532,robot base,1
+a,constraint,574,ee_right,palm shell (fitted to hand mesh),0.478396,-0.176008,1.092225,0.006532,robot base,1
+a,constraint,575,ee_right,palm shell (fitted to hand mesh),0.471016,-0.257784,1.084857,0.008000,robot base,1
+a,constraint,576,ee_right,palm shell (fitted to hand mesh),0.501060,-0.279256,1.100356,0.005150,robot base,1
+a,constraint,577,ee_right,palm shell (fitted to hand mesh),0.451954,-0.261651,1.147416,0.005190,robot base,1
+a,constraint,578,ee_right,palm shell (fitted to hand mesh),0.460648,-0.172434,1.077384,0.005233,robot base,1
+a,constraint,579,ee_right,palm shell (fitted to hand mesh),0.475259,-0.211512,1.090928,0.006000,robot base,1
+a,constraint,580,ee_right,palm shell (fitted to hand mesh),0.485467,-0.180330,1.097821,0.002000,robot base,1
+a,constraint,581,ee_right,palm shell (fitted to hand mesh),0.459699,-0.250984,1.067954,0.002000,robot base,1
+a,constraint,582,ee_right,palm shell (fitted to hand mesh),0.470957,-0.183971,1.087612,0.004000,robot base,1
+a,constraint,583,ee_right,palm shell (fitted to hand mesh),0.478679,-0.274664,1.084294,0.004000,robot base,1
+a,constraint,584,ee_right,palm shell (fitted to hand mesh),0.463200,-0.274614,1.071013,0.004000,robot base,1
+a,constraint,585,ee_right,palm shell (fitted to hand mesh),0.448143,-0.275368,1.137351,0.005072,robot base,1
+a,constraint,586,ee_right,palm shell (fitted to hand mesh),0.495189,-0.280801,1.095147,0.005150,robot base,1
+a,constraint,587,ee_right,palm shell (fitted to hand mesh),0.459312,-0.181027,1.075294,0.006532,robot base,1
+a,constraint,588,ee_right,palm shell (fitted to hand mesh),0.466621,-0.213608,1.085929,0.007003,robot base,1
+a,constraint,589,ee_right,palm shell (fitted to hand mesh),0.488135,-0.185810,1.099510,0.002000,robot base,1
+a,constraint,590,ee_right,palm shell (fitted to hand mesh),0.489735,-0.193632,1.100025,0.002000,robot base,1
+a,constraint,591,ee_right,palm shell (fitted to hand mesh),0.494534,-0.217096,1.101571,0.002000,robot base,1
+a,constraint,592,ee_right,palm shell (fitted to hand mesh),0.498133,-0.234694,1.102731,0.002000,robot base,1
+a,constraint,593,ee_right,palm shell (fitted to hand mesh),0.475055,-0.197492,1.087002,0.002000,robot base,1
+a,constraint,594,ee_right,palm shell (fitted to hand mesh),0.479855,-0.220957,1.088548,0.002000,robot base,1
+a,constraint,595,ee_right,palm shell (fitted to hand mesh),0.481454,-0.228778,1.089063,0.002000,robot base,1
+a,constraint,596,ee_right,palm shell (fitted to hand mesh),0.486254,-0.252242,1.090610,0.002000,robot base,1
+a,constraint,597,ee_right,palm shell (fitted to hand mesh),0.487853,-0.260064,1.091125,0.002000,robot base,1
+a,constraint,598,ee_right,palm shell (fitted to hand mesh),0.452900,-0.217743,1.065764,0.002000,robot base,1
+a,constraint,599,ee_right,palm shell (fitted to hand mesh),0.458099,-0.243163,1.067439,0.002000,robot base,1
+a,constraint,600,ee_right,palm shell (fitted to hand mesh),0.468136,-0.283619,1.074262,0.004000,robot base,1
+a,constraint,601,ee_right,palm shell (fitted to hand mesh),0.452372,-0.184913,1.068911,0.004532,robot base,1
+a,constraint,602,ee_right,palm shell (fitted to hand mesh),0.424964,-0.195448,1.118285,0.005002,robot base,1
+a,constraint,603,ee_right,palm shell (fitted to hand mesh),0.460197,-0.234933,1.154777,0.005009,robot base,1
+a,constraint,604,ee_right,palm shell (fitted to hand mesh),0.440827,-0.212713,1.148522,0.005066,robot base,1
+a,constraint,605,ee_right,palm shell (fitted to hand mesh),0.454908,-0.182185,1.071387,0.006532,robot base,1
+b,constraint,23,ee_right,palm axis chain (gap-filling capsules x 0.05),0.059329,-0.001371,-0.073826,0.006223,ee_right,1
+b,constraint,24,ee_right,palm axis chain (gap-filling capsules x 0.05),0.054383,-0.001199,-0.062894,0.006223,ee_right,1
+b,constraint,25,ee_right,palm axis chain (gap-filling capsules x 0.05),0.049436,-0.001026,-0.051962,0.006223,ee_right,1
+b,constraint,26,ee_right,palm axis chain (gap-filling capsules x 0.05),0.044490,-0.000854,-0.041029,0.006223,ee_right,1
+b,constraint,27,ee_right,palm axis chain (gap-filling capsules x 0.05),0.039544,-0.000681,-0.030097,0.006223,ee_right,1
+b,constraint,28,ee_right,palm axis chain (gap-filling capsules x 0.05),0.034597,-0.000509,-0.019165,0.006223,ee_right,1
+b,constraint,29,ee_right,palm axis chain (gap-filling capsules x 0.05),0.029651,-0.000336,-0.008233,0.006223,ee_right,1
+b,constraint,30,ee_right,palm axis chain (gap-filling capsules x 0.05),0.024705,-0.000163,0.002699,0.006223,ee_right,1
+b,constraint,31,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001333,0.033159,-0.003671,0.005704,ee_right,1
+b,constraint,32,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001434,0.022109,-0.003689,0.005704,ee_right,1
+b,constraint,33,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001536,0.011059,-0.003706,0.005704,ee_right,1
+b,constraint,34,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001637,0.000008,-0.003724,0.005704,ee_right,1
+b,constraint,35,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001738,-0.011042,-0.003741,0.005704,ee_right,1
+b,constraint,36,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001840,-0.022092,-0.003759,0.005704,ee_right,1
+b,constraint,37,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.001941,-0.033142,-0.003776,0.005704,ee_right,1
+b,constraint,38,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.026642,0.000500,0.002181,0.006129,ee_right,1
+b,constraint,39,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.031235,0.000612,-0.008701,0.006129,ee_right,1
+b,constraint,40,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.035828,0.000723,-0.019582,0.006129,ee_right,1
+b,constraint,41,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.040422,0.000835,-0.030464,0.006129,ee_right,1
+b,constraint,42,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.045015,0.000946,-0.041346,0.006129,ee_right,1
+b,constraint,43,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.049609,0.001057,-0.052227,0.006129,ee_right,1
+b,constraint,44,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.054202,0.001169,-0.063109,0.006129,ee_right,1
+b,constraint,45,ee_right,palm axis chain (gap-filling capsules x 0.05),-0.058796,0.001280,-0.073991,0.006129,ee_right,1
+b,constraint,46,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.005841,-0.128841,0.007183,ee_right,0
+b,constraint,47,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.006159,-0.128341,0.007183,ee_right,0
+b,constraint,48,ee_finger_r1,finger body spheres (fitted to finger mesh),0.056159,-0.003341,-0.077841,0.008442,ee_right,1
+b,constraint,49,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.008841,-0.106341,0.007194,ee_right,0
+b,constraint,50,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.010341,-0.093841,0.007194,ee_right,1
+b,constraint,51,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.007341,-0.117341,0.007190,ee_right,0
+b,constraint,52,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.011659,-0.079841,0.007182,ee_right,1
+b,constraint,53,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.009659,-0.098841,0.007195,ee_right,1
+b,constraint,54,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.007659,-0.114841,0.007192,ee_right,0
+b,constraint,55,ee_finger_r1,finger body spheres (fitted to finger mesh),0.060659,0.002159,-0.076841,0.007683,ee_right,1
+b,constraint,56,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.011341,-0.083841,0.007195,ee_right,1
+b,constraint,57,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.010659,-0.089341,0.007195,ee_right,1
+b,constraint,58,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.000659,-0.091841,0.007207,ee_right,1
+b,constraint,59,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.008159,-0.106341,0.007197,ee_right,0
+b,constraint,60,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.000841,-0.101841,0.007200,ee_right,1
+b,constraint,61,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,-0.011841,-0.077341,0.006281,ee_right,1
+b,constraint,62,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.000341,-0.111841,0.007194,ee_right,0
+b,constraint,63,ee_finger_r1,finger body spheres (fitted to finger mesh),0.056159,0.003159,-0.077841,0.008369,ee_right,1
+b,constraint,64,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.001159,-0.121841,0.007187,ee_right,0
+b,constraint,65,ee_finger_r1,finger body spheres (fitted to finger mesh),0.060659,-0.002341,-0.076841,0.007687,ee_right,1
+b,constraint,66,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053659,0.007659,-0.121341,0.006500,ee_right,0
+b,constraint,67,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.009341,-0.099341,0.007196,ee_right,1
+b,constraint,68,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,-0.002841,-0.086841,0.007210,ee_right,1
+b,constraint,69,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.011659,-0.077841,0.006689,ee_right,1
+b,constraint,70,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053659,0.000659,-0.129841,0.006500,ee_right,0
+b,constraint,71,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053659,-0.007341,-0.123841,0.006500,ee_right,0
+b,constraint,72,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.005659,-0.083841,0.007212,ee_right,1
+b,constraint,73,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053659,-0.008841,-0.112341,0.006500,ee_right,0
+b,constraint,74,ee_finger_r1,finger body spheres (fitted to finger mesh),0.062659,0.004159,-0.074841,0.005683,ee_right,1
+b,constraint,75,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.000159,-0.095841,0.007204,ee_right,1
+b,constraint,76,ee_finger_r1,finger body spheres (fitted to finger mesh),0.064159,0.006659,-0.081841,0.003392,ee_right,1
+b,constraint,77,ee_finger_r1,finger body spheres (fitted to finger mesh),0.064159,-0.004341,-0.073341,0.004513,ee_right,1
+b,constraint,78,ee_finger_r1,finger body spheres (fitted to finger mesh),0.064159,-0.003841,-0.080841,0.004500,ee_right,1
+b,constraint,79,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,0.010159,-0.094341,0.007000,ee_right,1
+b,constraint,80,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053659,-0.011841,-0.088341,0.006394,ee_right,1
+b,constraint,81,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051659,0.013659,-0.075341,0.004057,ee_right,1
+b,constraint,82,ee_finger_r1,finger body spheres (fitted to finger mesh),0.053159,0.012159,-0.085341,0.006000,ee_right,1
+b,constraint,83,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051159,-0.014841,-0.076841,0.004000,ee_right,1
+b,constraint,84,ee_finger_r1,finger body spheres (fitted to finger mesh),0.056659,-0.012341,-0.075841,0.004708,ee_right,1
+b,constraint,85,ee_finger_r1,finger body spheres (fitted to finger mesh),0.052659,0.010159,-0.107341,0.005500,ee_right,1
+b,constraint,86,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051659,0.008159,-0.073841,0.003312,ee_right,1
+b,constraint,87,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051159,0.007159,-0.132341,0.004000,ee_right,0
+b,constraint,88,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,0.008659,-0.102341,0.007000,ee_right,1
+b,constraint,89,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,-0.008841,-0.077341,0.006374,ee_right,1
+b,constraint,90,ee_finger_r1,finger body spheres (fitted to finger mesh),0.052159,-0.006341,-0.130841,0.005000,ee_right,0
+b,constraint,91,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,-0.000341,-0.109841,0.007000,ee_right,0
+b,constraint,92,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051659,-0.012341,-0.100841,0.004408,ee_right,1
+b,constraint,93,ee_finger_r1,finger body spheres (fitted to finger mesh),0.051659,-0.008341,-0.093341,0.004500,ee_right,1
+b,constraint,94,ee_finger_r1,finger body spheres (fitted to finger mesh),0.052159,0.010159,-0.114341,0.004965,ee_right,0
+b,constraint,95,ee_finger_r1,finger body spheres (fitted to finger mesh),0.065659,0.001659,-0.071341,0.002668,ee_right,1
+b,constraint,96,ee_finger_r1,finger body spheres (fitted to finger mesh),0.057159,0.012659,-0.075341,0.004199,ee_right,1
+b,constraint,97,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054159,-0.011341,-0.082841,0.007000,ee_right,1
+b,constraint,98,ee_finger_r1,finger body spheres (fitted to finger mesh),0.054659,0.000659,-0.120841,0.007188,ee_right,0
+b,constraint,99,ee_finger_r1,finger body spheres (fitted to finger mesh),0.050159,0.011159,-0.126341,0.002536,ee_right,0
+b,constraint,100,ee_finger_r1,finger body spheres (fitted to finger mesh),0.058159,0.007659,-0.072841,0.002616,ee_right,1
+b,constraint,101,ee_finger_r1,finger body spheres (fitted to finger mesh),0.050659,-0.011341,-0.118341,0.003315,ee_right,0
+b,constraint,102,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.005841,-0.128841,0.007183,ee_right,0
+b,constraint,103,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.006159,-0.128341,0.007183,ee_right,0
+b,constraint,104,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.056159,0.003341,-0.077841,0.008442,ee_right,1
+b,constraint,105,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.008841,-0.106341,0.007194,ee_right,0
+b,constraint,106,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.010341,-0.093841,0.007194,ee_right,1
+b,constraint,107,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.007341,-0.117341,0.007190,ee_right,0
+b,constraint,108,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.011659,-0.079841,0.007182,ee_right,1
+b,constraint,109,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.009659,-0.098841,0.007195,ee_right,1
+b,constraint,110,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.007659,-0.114841,0.007192,ee_right,0
+b,constraint,111,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.060659,-0.002159,-0.076841,0.007683,ee_right,1
+b,constraint,112,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.011341,-0.083841,0.007195,ee_right,1
+b,constraint,113,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.010659,-0.089341,0.007195,ee_right,1
+b,constraint,114,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.000659,-0.091841,0.007207,ee_right,1
+b,constraint,115,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.008159,-0.106341,0.007197,ee_right,0
+b,constraint,116,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.000841,-0.101841,0.007200,ee_right,1
+b,constraint,117,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,0.011841,-0.077341,0.006281,ee_right,1
+b,constraint,118,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.000341,-0.111841,0.007194,ee_right,0
+b,constraint,119,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.056159,-0.003159,-0.077841,0.008369,ee_right,1
+b,constraint,120,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.001159,-0.121841,0.007187,ee_right,0
+b,constraint,121,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.060659,0.002341,-0.076841,0.007687,ee_right,1
+b,constraint,122,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053659,-0.007659,-0.121341,0.006500,ee_right,0
+b,constraint,123,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.009341,-0.099341,0.007196,ee_right,1
+b,constraint,124,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,0.002841,-0.086841,0.007210,ee_right,1
+b,constraint,125,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.011659,-0.077841,0.006689,ee_right,1
+b,constraint,126,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053659,-0.000659,-0.129841,0.006500,ee_right,0
+b,constraint,127,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053659,0.007341,-0.123841,0.006500,ee_right,0
+b,constraint,128,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.005659,-0.083841,0.007212,ee_right,1
+b,constraint,129,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053659,0.008841,-0.112341,0.006500,ee_right,0
+b,constraint,130,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.062659,-0.004159,-0.074841,0.005683,ee_right,1
+b,constraint,131,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.000159,-0.095841,0.007204,ee_right,1
+b,constraint,132,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.064159,-0.006659,-0.081841,0.003392,ee_right,1
+b,constraint,133,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.064159,0.004341,-0.073341,0.004513,ee_right,1
+b,constraint,134,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.064159,0.003841,-0.080841,0.004500,ee_right,1
+b,constraint,135,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,-0.010159,-0.094341,0.007000,ee_right,1
+b,constraint,136,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053659,0.011841,-0.088341,0.006394,ee_right,1
+b,constraint,137,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051659,-0.013659,-0.075341,0.004057,ee_right,1
+b,constraint,138,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.053159,-0.012159,-0.085341,0.006000,ee_right,1
+b,constraint,139,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051159,0.014841,-0.076841,0.004000,ee_right,1
+b,constraint,140,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.056659,0.012341,-0.075841,0.004708,ee_right,1
+b,constraint,141,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.052659,-0.010159,-0.107341,0.005500,ee_right,1
+b,constraint,142,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051659,-0.008159,-0.073841,0.003312,ee_right,1
+b,constraint,143,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051159,-0.007159,-0.132341,0.004000,ee_right,0
+b,constraint,144,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,-0.008659,-0.102341,0.007000,ee_right,1
+b,constraint,145,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,0.008841,-0.077341,0.006374,ee_right,1
+b,constraint,146,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.052159,0.006341,-0.130841,0.005000,ee_right,0
+b,constraint,147,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,0.000341,-0.109841,0.007000,ee_right,0
+b,constraint,148,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051659,0.012341,-0.100841,0.004408,ee_right,1
+b,constraint,149,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.051659,0.008341,-0.093341,0.004500,ee_right,1
+b,constraint,150,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.052159,-0.010159,-0.114341,0.004965,ee_right,0
+b,constraint,151,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.065659,-0.001659,-0.071341,0.002668,ee_right,1
+b,constraint,152,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.057159,-0.012659,-0.075341,0.004199,ee_right,1
+b,constraint,153,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054159,0.011341,-0.082841,0.007000,ee_right,1
+b,constraint,154,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.054659,-0.000659,-0.120841,0.007188,ee_right,0
+b,constraint,155,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.050159,-0.011159,-0.126341,0.002536,ee_right,0
+b,constraint,156,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.058159,-0.007659,-0.072841,0.002616,ee_right,1
+b,constraint,157,ee_finger_r2,finger body spheres (fitted to finger mesh),-0.050659,0.011341,-0.118341,0.003315,ee_right,0
+b,constraint,438,ee_right,palm shell (fitted to hand mesh),0.018309,0.000838,-0.031690,0.028966,ee_right,1
+b,constraint,439,ee_right,palm shell (fitted to hand mesh),-0.017691,0.000838,-0.031690,0.028671,ee_right,1
+b,constraint,440,ee_right,palm shell (fitted to hand mesh),-0.031691,-0.013162,-0.021690,0.016004,ee_right,1
+b,constraint,441,ee_right,palm shell (fitted to hand mesh),-0.041691,-0.017162,-0.057690,0.015339,ee_right,1
+b,constraint,442,ee_right,palm shell (fitted to hand mesh),0.030309,-0.013162,-0.021690,0.016587,ee_right,1
+b,constraint,443,ee_right,palm shell (fitted to hand mesh),0.042309,0.016838,-0.057690,0.015132,ee_right,1
+b,constraint,444,ee_right,palm shell (fitted to hand mesh),0.004309,-0.001162,-0.031690,0.028635,ee_right,1
+b,constraint,445,ee_right,palm shell (fitted to hand mesh),-0.041691,0.016838,-0.057690,0.015507,ee_right,1
+b,constraint,446,ee_right,palm shell (fitted to hand mesh),0.042309,-0.017162,-0.057690,0.015329,ee_right,1
+b,constraint,447,ee_right,palm shell (fitted to hand mesh),-0.031691,0.012838,-0.021690,0.016005,ee_right,1
+b,constraint,448,ee_right,palm shell (fitted to hand mesh),0.030309,0.012838,-0.021690,0.016698,ee_right,1
+b,constraint,449,ee_right,palm shell (fitted to hand mesh),-0.051691,-0.007162,-0.059690,0.014000,ee_right,1
+b,constraint,450,ee_right,palm shell (fitted to hand mesh),0.052309,0.006838,-0.059690,0.013616,ee_right,1
+b,constraint,451,ee_right,palm shell (fitted to hand mesh),-0.019691,-0.001162,-0.043690,0.028011,ee_right,1
+b,constraint,452,ee_right,palm shell (fitted to hand mesh),0.052309,-0.007162,-0.059690,0.013790,ee_right,1
+b,constraint,453,ee_right,palm shell (fitted to hand mesh),-0.051691,0.008838,-0.059690,0.013881,ee_right,1
+b,constraint,454,ee_right,palm shell (fitted to hand mesh),-0.001691,0.014838,-0.055690,0.017356,ee_right,1
+b,constraint,455,ee_right,palm shell (fitted to hand mesh),0.020309,-0.015162,-0.055690,0.017033,ee_right,1
+b,constraint,456,ee_right,palm shell (fitted to hand mesh),0.020309,0.014838,-0.055690,0.017366,ee_right,1
+b,constraint,457,ee_right,palm shell (fitted to hand mesh),-0.001691,-0.015162,-0.055690,0.017032,ee_right,1
+b,constraint,458,ee_right,palm shell (fitted to hand mesh),0.030309,-0.013162,-0.039690,0.016592,ee_right,1
+b,constraint,459,ee_right,palm shell (fitted to hand mesh),-0.023691,0.014838,-0.055690,0.017371,ee_right,1
+b,constraint,460,ee_right,palm shell (fitted to hand mesh),0.028309,0.010838,-0.037690,0.018925,ee_right,1
+b,constraint,461,ee_right,palm shell (fitted to hand mesh),0.058309,-0.011162,-0.067690,0.010372,ee_right,1
+b,constraint,462,ee_right,palm shell (fitted to hand mesh),-0.057691,0.010838,-0.067690,0.010447,ee_right,1
+b,constraint,463,ee_right,palm shell (fitted to hand mesh),-0.033691,0.016838,-0.037690,0.013874,ee_right,1
+b,constraint,464,ee_right,palm shell (fitted to hand mesh),-0.021691,-0.019162,-0.059690,0.014000,ee_right,1
+b,constraint,465,ee_right,palm shell (fitted to hand mesh),-0.015691,-0.017162,-0.013690,0.014871,ee_right,1
+b,constraint,466,ee_right,palm shell (fitted to hand mesh),-0.033691,-0.017162,-0.037690,0.013551,ee_right,1
+b,constraint,467,ee_right,palm shell (fitted to hand mesh),-0.015691,0.018838,-0.013690,0.014073,ee_right,1
+b,constraint,468,ee_right,palm shell (fitted to hand mesh),0.014309,0.018838,-0.013690,0.014200,ee_right,1
+b,constraint,469,ee_right,palm shell (fitted to hand mesh),0.056309,0.010838,-0.069690,0.009000,ee_right,1
+b,constraint,470,ee_right,palm shell (fitted to hand mesh),0.016309,-0.017162,-0.013690,0.014984,ee_right,1
+b,constraint,471,ee_right,palm shell (fitted to hand mesh),-0.055691,-0.011162,-0.069690,0.008532,ee_right,1
+b,constraint,472,ee_right,palm shell (fitted to hand mesh),-0.035691,0.000838,-0.015690,0.011025,ee_right,1
+b,constraint,473,ee_right,palm shell (fitted to hand mesh),0.036309,-0.001162,-0.015690,0.011025,ee_right,1
+b,constraint,474,ee_right,palm shell (fitted to hand mesh),-0.001691,0.024838,-0.009690,0.011231,ee_right,1
+b,constraint,475,ee_right,palm shell (fitted to hand mesh),-0.001691,-0.025162,-0.009690,0.010947,ee_right,1
+b,constraint,476,ee_right,palm shell (fitted to hand mesh),0.018309,0.000838,-0.043690,0.028005,ee_right,1
+b,constraint,477,ee_right,palm shell (fitted to hand mesh),-0.057691,-0.001162,-0.067690,0.008556,ee_right,1
+b,constraint,478,ee_right,palm shell (fitted to hand mesh),-0.031691,0.018838,-0.015690,0.011025,ee_right,1
+b,constraint,479,ee_right,palm shell (fitted to hand mesh),0.028309,-0.025162,-0.065690,0.008000,ee_right,1
+b,constraint,480,ee_right,palm shell (fitted to hand mesh),0.010309,-0.025162,-0.065690,0.008000,ee_right,1
+b,constraint,481,ee_right,palm shell (fitted to hand mesh),0.030309,0.020838,-0.015690,0.011025,ee_right,1
+b,constraint,482,ee_right,palm shell (fitted to hand mesh),-0.029691,-0.021162,-0.015690,0.010856,ee_right,1
+b,constraint,483,ee_right,palm shell (fitted to hand mesh),-0.011691,0.024838,-0.065690,0.008000,ee_right,1
+b,constraint,484,ee_right,palm shell (fitted to hand mesh),0.012309,0.024838,-0.065690,0.008000,ee_right,1
+b,constraint,485,ee_right,palm shell (fitted to hand mesh),0.058309,0.000838,-0.069690,0.007517,ee_right,1
+b,constraint,486,ee_right,palm shell (fitted to hand mesh),-0.007691,-0.025162,-0.065690,0.008000,ee_right,1
+b,constraint,487,ee_right,palm shell (fitted to hand mesh),-0.053691,0.018838,-0.071690,0.006532,ee_right,1
+b,constraint,488,ee_right,palm shell (fitted to hand mesh),0.004309,0.002838,-0.029690,0.026697,ee_right,1
+b,constraint,489,ee_right,palm shell (fitted to hand mesh),-0.031691,0.024838,-0.065690,0.008000,ee_right,1
+b,constraint,490,ee_right,palm shell (fitted to hand mesh),0.032309,-0.023162,-0.013690,0.008317,ee_right,1
+b,constraint,491,ee_right,palm shell (fitted to hand mesh),0.052309,-0.021162,-0.071690,0.005150,ee_right,1
+b,constraint,492,ee_right,palm shell (fitted to hand mesh),-0.031691,-0.013162,-0.055690,0.018000,ee_right,1
+b,constraint,493,ee_right,palm shell (fitted to hand mesh),0.052309,0.020838,-0.071690,0.005150,ee_right,1
+b,constraint,494,ee_right,palm shell (fitted to hand mesh),0.034309,-0.001162,-0.055690,0.016009,ee_right,1
+b,constraint,495,ee_right,palm shell (fitted to hand mesh),-0.033691,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,496,ee_right,palm shell (fitted to hand mesh),-0.051691,-0.021162,-0.071690,0.004532,ee_right,1
+b,constraint,497,ee_right,palm shell (fitted to hand mesh),0.008309,-0.021162,-0.011690,0.013252,ee_right,1
+b,constraint,498,ee_right,palm shell (fitted to hand mesh),0.000309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,499,ee_right,palm shell (fitted to hand mesh),-0.001691,0.000838,-0.043690,0.028016,ee_right,1
+b,constraint,500,ee_right,palm shell (fitted to hand mesh),-0.043691,0.024838,-0.065690,0.008000,ee_right,1
+b,constraint,501,ee_right,palm shell (fitted to hand mesh),0.042309,-0.025162,-0.065690,0.008000,ee_right,1
+b,constraint,502,ee_right,palm shell (fitted to hand mesh),0.044309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,503,ee_right,palm shell (fitted to hand mesh),0.024309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,504,ee_right,palm shell (fitted to hand mesh),-0.035691,0.010838,-0.059690,0.013852,ee_right,1
+b,constraint,505,ee_right,palm shell (fitted to hand mesh),-0.043691,-0.025162,-0.065690,0.007844,ee_right,1
+b,constraint,506,ee_right,palm shell (fitted to hand mesh),-0.019691,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,507,ee_right,palm shell (fitted to hand mesh),0.008309,0.020838,-0.011690,0.013262,ee_right,1
+b,constraint,508,ee_right,palm shell (fitted to hand mesh),0.018309,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,509,ee_right,palm shell (fitted to hand mesh),0.000309,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,510,ee_right,palm shell (fitted to hand mesh),-0.015691,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,511,ee_right,palm shell (fitted to hand mesh),0.036309,0.010838,-0.059690,0.013898,ee_right,1
+b,constraint,512,ee_right,palm shell (fitted to hand mesh),0.026309,-0.011162,-0.053690,0.019260,ee_right,1
+b,constraint,513,ee_right,palm shell (fitted to hand mesh),-0.053691,0.000838,-0.051690,0.007415,ee_right,1
+b,constraint,514,ee_right,palm shell (fitted to hand mesh),-0.009691,-0.011162,-0.053690,0.019460,ee_right,1
+b,constraint,515,ee_right,palm shell (fitted to hand mesh),-0.019691,0.010838,-0.053690,0.019380,ee_right,1
+b,constraint,516,ee_right,palm shell (fitted to hand mesh),0.006309,-0.011162,-0.053690,0.019396,ee_right,1
+b,constraint,517,ee_right,palm shell (fitted to hand mesh),-0.019691,-0.007162,-0.023690,0.022684,ee_right,1
+b,constraint,518,ee_right,palm shell (fitted to hand mesh),0.008309,0.010838,-0.053690,0.019301,ee_right,1
+b,constraint,519,ee_right,palm shell (fitted to hand mesh),0.034309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,520,ee_right,palm shell (fitted to hand mesh),0.052309,0.006838,-0.057690,0.013292,ee_right,1
+b,constraint,521,ee_right,palm shell (fitted to hand mesh),-0.023691,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,522,ee_right,palm shell (fitted to hand mesh),-0.007691,-0.023162,-0.009690,0.011568,ee_right,1
+b,constraint,523,ee_right,palm shell (fitted to hand mesh),0.026309,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,524,ee_right,palm shell (fitted to hand mesh),-0.005691,0.010838,-0.059690,0.013992,ee_right,1
+b,constraint,525,ee_right,palm shell (fitted to hand mesh),0.024309,0.000838,-0.013690,0.014512,ee_right,1
+b,constraint,526,ee_right,palm shell (fitted to hand mesh),0.054309,-0.013162,-0.071690,0.007000,ee_right,1
+b,constraint,527,ee_right,palm shell (fitted to hand mesh),-0.005691,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,528,ee_right,palm shell (fitted to hand mesh),0.034309,-0.027162,-0.067690,0.006000,ee_right,1
+b,constraint,529,ee_right,palm shell (fitted to hand mesh),0.018309,0.008838,-0.063690,0.009618,ee_right,1
+b,constraint,530,ee_right,palm shell (fitted to hand mesh),0.006309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,531,ee_right,palm shell (fitted to hand mesh),-0.039691,-0.007162,-0.067690,0.006000,ee_right,1
+b,constraint,532,ee_right,palm shell (fitted to hand mesh),0.038309,-0.011162,-0.057690,0.015989,ee_right,1
+b,constraint,533,ee_right,palm shell (fitted to hand mesh),-0.027691,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,534,ee_right,palm shell (fitted to hand mesh),0.042309,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,535,ee_right,palm shell (fitted to hand mesh),-0.023691,0.004838,-0.013690,0.014739,ee_right,1
+b,constraint,536,ee_right,palm shell (fitted to hand mesh),-0.041691,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,537,ee_right,palm shell (fitted to hand mesh),-0.007691,0.022838,-0.009690,0.011714,ee_right,1
+b,constraint,538,ee_right,palm shell (fitted to hand mesh),0.018309,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,539,ee_right,palm shell (fitted to hand mesh),0.002309,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,540,ee_right,palm shell (fitted to hand mesh),-0.025691,0.026838,-0.069690,0.004000,ee_right,1
+b,constraint,541,ee_right,palm shell (fitted to hand mesh),-0.051691,0.022838,-0.071690,0.004532,ee_right,1
+b,constraint,542,ee_right,palm shell (fitted to hand mesh),0.046309,-0.025162,-0.067690,0.006000,ee_right,1
+b,constraint,543,ee_right,palm shell (fitted to hand mesh),0.052309,0.014838,-0.071690,0.005150,ee_right,1
+b,constraint,544,ee_right,palm shell (fitted to hand mesh),-0.013691,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,545,ee_right,palm shell (fitted to hand mesh),-0.053691,0.010838,-0.071690,0.006532,ee_right,1
+b,constraint,546,ee_right,palm shell (fitted to hand mesh),-0.049691,-0.009162,-0.059690,0.014000,ee_right,1
+b,constraint,547,ee_right,palm shell (fitted to hand mesh),0.048309,-0.011162,-0.059690,0.014000,ee_right,1
+b,constraint,548,ee_right,palm shell (fitted to hand mesh),-0.037691,0.026838,-0.069690,0.004000,ee_right,1
+b,constraint,549,ee_right,palm shell (fitted to hand mesh),0.018309,-0.009162,-0.063690,0.009900,ee_right,1
+b,constraint,550,ee_right,palm shell (fitted to hand mesh),0.028309,-0.011162,-0.023690,0.018613,ee_right,1
+b,constraint,551,ee_right,palm shell (fitted to hand mesh),-0.053691,-0.017162,-0.071690,0.006532,ee_right,1
+b,constraint,552,ee_right,palm shell (fitted to hand mesh),0.004309,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,553,ee_right,palm shell (fitted to hand mesh),0.048309,0.008838,-0.067690,0.006000,ee_right,1
+b,constraint,554,ee_right,palm shell (fitted to hand mesh),0.000309,-0.007162,-0.067690,0.006000,ee_right,1
+b,constraint,555,ee_right,palm shell (fitted to hand mesh),0.030309,0.026838,-0.069690,0.004000,ee_right,1
+b,constraint,556,ee_right,palm shell (fitted to hand mesh),-0.047691,-0.025162,-0.069690,0.004000,ee_right,1
+b,constraint,557,ee_right,palm shell (fitted to hand mesh),0.024309,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,558,ee_right,palm shell (fitted to hand mesh),-0.025691,-0.005162,-0.067690,0.005003,ee_right,1
+b,constraint,559,ee_right,palm shell (fitted to hand mesh),0.030309,-0.007162,-0.067690,0.006000,ee_right,1
+b,constraint,560,ee_right,palm shell (fitted to hand mesh),0.032309,0.012838,-0.055690,0.018000,ee_right,1
+b,constraint,561,ee_right,palm shell (fitted to hand mesh),0.038309,0.026838,-0.069690,0.004000,ee_right,1
+b,constraint,562,ee_right,palm shell (fitted to hand mesh),0.012309,0.006838,-0.069690,0.004000,ee_right,1
+b,constraint,563,ee_right,palm shell (fitted to hand mesh),-0.039691,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,564,ee_right,palm shell (fitted to hand mesh),-0.029691,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,565,ee_right,palm shell (fitted to hand mesh),-0.005691,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,566,ee_right,palm shell (fitted to hand mesh),0.052309,-0.007162,-0.071690,0.005150,ee_right,1
+b,constraint,567,ee_right,palm shell (fitted to hand mesh),0.052309,-0.017162,-0.071690,0.005150,ee_right,1
+b,constraint,568,ee_right,palm shell (fitted to hand mesh),-0.015691,0.026838,-0.067690,0.006000,ee_right,1
+b,constraint,569,ee_right,palm shell (fitted to hand mesh),0.046309,0.024838,-0.067690,0.006000,ee_right,1
+b,constraint,570,ee_right,palm shell (fitted to hand mesh),0.010309,-0.007162,-0.067690,0.006000,ee_right,1
+b,constraint,571,ee_right,palm shell (fitted to hand mesh),-0.027691,0.018838,-0.015690,0.011025,ee_right,1
+b,constraint,572,ee_right,palm shell (fitted to hand mesh),-0.011691,-0.027162,-0.071690,0.002000,ee_right,1
+b,constraint,573,ee_right,palm shell (fitted to hand mesh),-0.053691,-0.011162,-0.071690,0.006532,ee_right,1
+b,constraint,574,ee_right,palm shell (fitted to hand mesh),-0.053691,0.016838,-0.071690,0.006532,ee_right,1
+b,constraint,575,ee_right,palm shell (fitted to hand mesh),0.024309,-0.009162,-0.065690,0.008000,ee_right,1
+b,constraint,576,ee_right,palm shell (fitted to hand mesh),0.052309,0.018838,-0.071690,0.005150,ee_right,1
+b,constraint,577,ee_right,palm shell (fitted to hand mesh),0.028309,0.016838,-0.005690,0.005190,ee_right,1
+b,constraint,578,ee_right,palm shell (fitted to hand mesh),-0.061691,-0.005162,-0.071690,0.005233,ee_right,1
+b,constraint,579,ee_right,palm shell (fitted to hand mesh),-0.019691,0.006838,-0.067690,0.006000,ee_right,1
+b,constraint,580,ee_right,palm shell (fitted to hand mesh),-0.047691,0.024838,-0.071690,0.002000,ee_right,1
+b,constraint,581,ee_right,palm shell (fitted to hand mesh),0.014309,-0.027162,-0.071690,0.002000,ee_right,1
+b,constraint,582,ee_right,palm shell (fitted to hand mesh),-0.047691,0.006838,-0.069690,0.004000,ee_right,1
+b,constraint,583,ee_right,palm shell (fitted to hand mesh),0.042309,-0.007162,-0.069690,0.004000,ee_right,1
+b,constraint,584,ee_right,palm shell (fitted to hand mesh),0.038309,-0.027162,-0.069690,0.004000,ee_right,1
+b,constraint,585,ee_right,palm shell (fitted to hand mesh),0.040309,0.004838,-0.009690,0.005072,ee_right,1
+b,constraint,586,ee_right,palm shell (fitted to hand mesh),0.052309,0.010838,-0.071690,0.005150,ee_right,1
+b,constraint,587,ee_right,palm shell (fitted to hand mesh),-0.053691,-0.009162,-0.071690,0.006532,ee_right,1
+b,constraint,588,ee_right,palm shell (fitted to hand mesh),-0.019691,-0.003162,-0.065690,0.007003,ee_right,1
+b,constraint,589,ee_right,palm shell (fitted to hand mesh),-0.041691,0.026838,-0.071690,0.002000,ee_right,1
+b,constraint,590,ee_right,palm shell (fitted to hand mesh),-0.033691,0.026838,-0.071690,0.002000,ee_right,1
+b,constraint,591,ee_right,palm shell (fitted to hand mesh),-0.009691,0.026838,-0.071690,0.002000,ee_right,1
+b,constraint,592,ee_right,palm shell (fitted to hand mesh),0.008309,0.026838,-0.071690,0.002000,ee_right,1
+b,constraint,593,ee_right,palm shell (fitted to hand mesh),-0.033691,0.006838,-0.071690,0.002000,ee_right,1
+b,constraint,594,ee_right,palm shell (fitted to hand mesh),-0.009691,0.006838,-0.071690,0.002000,ee_right,1
+b,constraint,595,ee_right,palm shell (fitted to hand mesh),-0.001691,0.006838,-0.071690,0.002000,ee_right,1
+b,constraint,596,ee_right,palm shell (fitted to hand mesh),0.022309,0.006838,-0.071690,0.002000,ee_right,1
+b,constraint,597,ee_right,palm shell (fitted to hand mesh),0.030309,0.006838,-0.071690,0.002000,ee_right,1
+b,constraint,598,ee_right,palm shell (fitted to hand mesh),-0.019691,-0.027162,-0.071690,0.002000,ee_right,1
+b,constraint,599,ee_right,palm shell (fitted to hand mesh),0.006309,-0.027162,-0.071690,0.002000,ee_right,1
+b,constraint,600,ee_right,palm shell (fitted to hand mesh),0.048309,-0.023162,-0.069690,0.004000,ee_right,1
+b,constraint,601,ee_right,palm shell (fitted to hand mesh),-0.051691,-0.019162,-0.071690,0.004532,ee_right,1
+b,constraint,602,ee_right,palm shell (fitted to hand mesh),-0.043691,-0.009162,-0.015690,0.005002,ee_right,1
+b,constraint,603,ee_right,palm shell (fitted to hand mesh),0.004309,0.032838,-0.007690,0.005009,ee_right,1
+b,constraint,604,ee_right,palm shell (fitted to hand mesh),-0.021691,0.018838,-0.001690,0.005066,ee_right,1
+b,constraint,605,ee_right,palm shell (fitted to hand mesh),-0.053691,-0.015162,-0.071690,0.006532,ee_right,1

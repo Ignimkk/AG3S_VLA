@@ -49,3 +49,12 @@ core.*
 # External paper PDFs (reading material, not source) stay local; never commit (user 2026-11-10).
 /papers/**/*.pdf
 /references/**/*.pdf
+
+# 연구 종료 정리 (2026-11-24): 외부 논문 변환본 · supplement 무거운 데이터는 디스크에만
+/papers/papers_md/
+/supplyment/raw_real/
+/supplyment/**/*.npz
+/supplyment/**/*.npy
+/supplyment/**/*.mp4
+/supplyment/**/*.pdf
+/supplyment/**/__pycache__/

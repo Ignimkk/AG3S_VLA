@@ -1,0 +1,287 @@
+{
+ "description": "A2: action-query attention (head camera, last action token, denoise step 0) of the selected unit, the mean over all heads, and the inherited unit on held-out pre-grasp requests",
+ "frame_rule": "* pool L held-out episodes (LIBERO-Spatial task 4, 6-9; init 0; run seeds 7, 8, 9) that have a carried grasp event;\n  * eligible requests: pre-grasp policy calls (t < t_c) with phase segmentation, >= MIN_PX (64) target pixels in the head\n    view (224 px, same test as analyze.gt_terms), the projected later grasp point p_c inside the head view and not\n    occluded (same test as the R4 score), and present in the attention features;\n  * numpy default_rng(20261117): draw 5 distinct episodes (sorted by seed, task, init) without replacement, then one\n    eligible request uniformly in each drawn episode. No success filter.",
+ "units": {
+  "selected": "last:L12H3",
+  "mean": "mean over last:L0-17 H0-7 (144 maps)",
+  "inherited": "last:L8H2"
+ },
+ "index_convention": "layer and head 0-based; patch (row, col) on the 16 x 16 head-camera grid in policy image orientation (row 0 = top, col 0 = left as displayed)",
+ "mass_3x3": "sum of the block-normalized map over the 3 x 3 patch neighbourhood of the grasp patch (uniform map = 9/256 = 0.0352); ratio_over_uniform = mass * 256 / |N|",
+ "color_scale": {
+  "selected": [
+   0.0,
+   0.4570982793716705
+  ],
+  "mean": [
+   0.0,
+   0.12499234786223885
+  ],
+  "inherited": [
+   0.0,
+   0.4324612209573264
+  ]
+ },
+ "eligible_episodes": 14,
+ "eligible_requests": 207,
+ "excluded_heldout_episodes": [
+  {
+   "task": 7,
+   "init": 0,
+   "seed": 7,
+   "reason": "no eligible pre-grasp request"
+  }
+ ],
+ "frames": [
+  {
+   "task": 8,
+   "init": 0,
+   "seed": 7,
+   "request_index": 8,
+   "env_step": 50,
+   "grasp_step": 66,
+   "episode_success": true,
+   "grasp_patch": [
+    10,
+    3
+   ],
+   "grasp_pixel_224": [
+    43.98,
+    144.15
+   ],
+   "target_pixels_224": 682,
+   "cells": {
+    "selected": {
+     "mass_3x3": 0.31479744298957985,
+     "ratio_over_uniform": 8.95423837837027,
+     "top_patch": [
+      9,
+      1
+     ],
+     "top_patch_label": "target",
+     "map_max": 0.3141497683079441
+    },
+    "mean": {
+     "mass_3x3": 0.07951423258347022,
+     "ratio_over_uniform": 2.261738171263153,
+     "top_patch": [
+      1,
+      15
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.10331380355052988
+    },
+    "inherited": {
+     "mass_3x3": 0.4640775335346583,
+     "ratio_over_uniform": 13.200427620541392,
+     "top_patch": [
+      10,
+      2
+     ],
+     "top_patch_label": "target",
+     "map_max": 0.38204930121497294
+    }
+   }
+  },
+  {
+   "task": 9,
+   "init": 0,
+   "seed": 7,
+   "request_index": 10,
+   "env_step": 60,
+   "grasp_step": 94,
+   "episode_success": true,
+   "grasp_patch": [
+    6,
+    13
+   ],
+   "grasp_pixel_224": [
+    193.55,
+    90.23
+   ],
+   "target_pixels_224": 904,
+   "cells": {
+    "selected": {
+     "mass_3x3": 0.7292897831556278,
+     "ratio_over_uniform": 20.74424272087119,
+     "top_patch": [
+      6,
+      14
+     ],
+     "top_patch_label": "target",
+     "map_max": 0.44357277963484876
+    },
+    "mean": {
+     "mass_3x3": 0.10537279703945392,
+     "ratio_over_uniform": 2.997270671344467,
+     "top_patch": [
+      12,
+      1
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.071706199146265
+    },
+    "inherited": {
+     "mass_3x3": 0.2732993197278911,
+     "ratio_over_uniform": 7.773847316704458,
+     "top_patch": [
+      12,
+      4
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.19047619047619047
+    }
+   }
+  },
+  {
+   "task": 7,
+   "init": 0,
+   "seed": 8,
+   "request_index": 1,
+   "env_step": 15,
+   "grasp_step": 42,
+   "episode_success": true,
+   "grasp_patch": [
+    6,
+    9
+   ],
+   "grasp_pixel_224": [
+    135.75,
+    93.58
+   ],
+   "target_pixels_224": 417,
+   "cells": {
+    "selected": {
+     "mass_3x3": 0.9918820939959413,
+     "ratio_over_uniform": 28.213535118106776,
+     "top_patch": [
+      6,
+      9
+     ],
+     "top_patch_label": "target",
+     "map_max": 0.45327638189141417
+    },
+    "mean": {
+     "mass_3x3": 0.1294053597381904,
+     "ratio_over_uniform": 3.6808635658863045,
+     "top_patch": [
+      12,
+      1
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.07771607346737877
+    },
+    "inherited": {
+     "mass_3x3": 0.1310687141306034,
+     "ratio_over_uniform": 3.7281767574927187,
+     "top_patch": [
+      12,
+      4
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.15883356599968979
+    }
+   }
+  },
+  {
+   "task": 6,
+   "init": 0,
+   "seed": 9,
+   "request_index": 18,
+   "env_step": 100,
+   "grasp_step": 142,
+   "episode_success": false,
+   "grasp_patch": [
+    12,
+    8
+   ],
+   "grasp_pixel_224": [
+    120.89,
+    170.21
+   ],
+   "target_pixels_224": 646,
+   "cells": {
+    "selected": {
+     "mass_3x3": 0.17494606644613833,
+     "ratio_over_uniform": 4.976243667801268,
+     "top_patch": [
+      0,
+      1
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.19145692506831583
+    },
+    "mean": {
+     "mass_3x3": 0.07031797680199904,
+     "ratio_over_uniform": 2.000155784590195,
+     "top_patch": [
+      14,
+      1
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.12499234786223885
+    },
+    "inherited": {
+     "mass_3x3": 0.04520338193196192,
+     "ratio_over_uniform": 1.2857850860646947,
+     "top_patch": [
+      15,
+      13
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.4324612209573264
+    }
+   }
+  },
+  {
+   "task": 7,
+   "init": 0,
+   "seed": 9,
+   "request_index": 0,
+   "env_step": 10,
+   "grasp_step": 39,
+   "episode_success": true,
+   "grasp_patch": [
+    6,
+    9
+   ],
+   "grasp_pixel_224": [
+    133.02,
+    90.33
+   ],
+   "target_pixels_224": 417,
+   "cells": {
+    "selected": {
+     "mass_3x3": 0.9690615312547909,
+     "ratio_over_uniform": 27.564416889025164,
+     "top_patch": [
+      6,
+      10
+     ],
+     "top_patch_label": "target",
+     "map_max": 0.4570982793716705
+    },
+    "mean": {
+     "mass_3x3": 0.11254414460567261,
+     "ratio_over_uniform": 3.2012556687835763,
+     "top_patch": [
+      12,
+      1
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.08938451619522252
+    },
+    "inherited": {
+     "mass_3x3": 0.1527623285131628,
+     "ratio_over_uniform": 4.34523956659663,
+     "top_patch": [
+      12,
+      4
+     ],
+     "top_patch_label": "other",
+     "map_max": 0.13199851687059697
+    }
+   }
+  }
+ ]
+}

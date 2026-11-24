@@ -1,0 +1,57 @@
+method,level,suite,episodes,TSR_count,SSR_count,CAR_count,TSR,SSR,CAR
+"+ dense geometry, one rule",I,safelibero_goal,20,4,4,15,0.2,0.2,0.75
+"+ dense geometry, one rule",I,safelibero_long,20,2,0,12,0.1,0.0,0.6
+"+ dense geometry, one rule",I,safelibero_object,20,6,5,19,0.3,0.25,0.95
+"+ dense geometry, one rule",I,safelibero_spatial,20,4,4,18,0.2,0.2,0.9
+"+ dense geometry, one rule",II,safelibero_goal,20,5,2,12,0.25,0.1,0.6
+"+ dense geometry, one rule",II,safelibero_long,20,2,1,13,0.1,0.05,0.65
+"+ dense geometry, one rule",II,safelibero_object,20,8,5,17,0.4,0.25,0.85
+"+ dense geometry, one rule",II,safelibero_spatial,20,5,5,17,0.25,0.25,0.85
+"+ target surface, freed for all",I,safelibero_goal,20,13,13,20,0.65,0.65,1.0
+"+ target surface, freed for all",I,safelibero_long,20,7,6,10,0.35,0.3,0.5
+"+ target surface, freed for all",I,safelibero_object,20,12,11,15,0.6,0.55,0.75
+"+ target surface, freed for all",I,safelibero_spatial,20,16,14,17,0.8,0.7,0.85
+"+ target surface, freed for all",II,safelibero_goal,20,11,8,15,0.55,0.4,0.75
+"+ target surface, freed for all",II,safelibero_long,20,6,2,9,0.3,0.1,0.45
+"+ target surface, freed for all",II,safelibero_object,20,17,7,9,0.85,0.35,0.45
+"+ target surface, freed for all",II,safelibero_spatial,20,14,11,13,0.7,0.55,0.65
+"+ target surface, stage/link rule",I,safelibero_goal,20,10,9,18,0.5,0.45,0.9
+"+ target surface, stage/link rule",I,safelibero_long,20,9,7,8,0.45,0.35,0.4
+"+ target surface, stage/link rule",I,safelibero_object,20,13,12,15,0.65,0.6,0.75
+"+ target surface, stage/link rule",I,safelibero_spatial,20,17,15,16,0.85,0.75,0.8
+"+ target surface, stage/link rule",II,safelibero_goal,20,12,9,16,0.6,0.45,0.8
+"+ target surface, stage/link rule",II,safelibero_long,20,4,1,10,0.2,0.05,0.5
+"+ target surface, stage/link rule",II,safelibero_object,20,20,8,8,1.0,0.4,0.4
+"+ target surface, stage/link rule",II,safelibero_spatial,20,15,11,15,0.75,0.55,0.75
+AG3S-VLA,I,safelibero_goal,20,8,7,18,0.4,0.35,0.9
+AG3S-VLA,I,safelibero_long,20,7,7,12,0.35,0.35,0.6
+AG3S-VLA,I,safelibero_object,20,10,10,16,0.5,0.5,0.8
+AG3S-VLA,I,safelibero_spatial,20,15,14,17,0.75,0.7,0.85
+AG3S-VLA,II,safelibero_goal,20,12,11,15,0.6,0.55,0.75
+AG3S-VLA,II,safelibero_long,20,9,6,11,0.45,0.3,0.55
+AG3S-VLA,II,safelibero_object,20,18,16,18,0.9,0.8,0.9
+AG3S-VLA,II,safelibero_spatial,20,10,10,16,0.5,0.5,0.8
+AG3S-VLA with external segmenter,I,safelibero_goal,20,11,10,18,0.55,0.5,0.9
+AG3S-VLA with external segmenter,I,safelibero_long,20,8,7,12,0.4,0.35,0.6
+AG3S-VLA with external segmenter,I,safelibero_object,20,8,8,16,0.4,0.4,0.8
+AG3S-VLA with external segmenter,I,safelibero_spatial,20,14,13,17,0.7,0.65,0.85
+AG3S-VLA with external segmenter,II,safelibero_goal,20,10,9,15,0.5,0.45,0.75
+AG3S-VLA with external segmenter,II,safelibero_long,20,7,6,11,0.35,0.3,0.55
+AG3S-VLA with external segmenter,II,safelibero_object,20,17,15,18,0.85,0.75,0.9
+AG3S-VLA with external segmenter,II,safelibero_spatial,20,10,10,15,0.5,0.5,0.75
+AG3S-VLA with simulator ground-truth perception,I,safelibero_goal,20,13,11,16,0.65,0.55,0.8
+AG3S-VLA with simulator ground-truth perception,I,safelibero_long,20,3,2,10,0.15,0.1,0.5
+AG3S-VLA with simulator ground-truth perception,I,safelibero_object,20,13,13,19,0.65,0.65,0.95
+AG3S-VLA with simulator ground-truth perception,I,safelibero_spatial,20,15,14,17,0.75,0.7,0.85
+AG3S-VLA with simulator ground-truth perception,II,safelibero_goal,20,15,13,16,0.75,0.65,0.8
+AG3S-VLA with simulator ground-truth perception,II,safelibero_long,20,3,3,18,0.15,0.15,0.9
+AG3S-VLA with simulator ground-truth perception,II,safelibero_object,20,17,16,19,0.85,0.8,0.95
+AG3S-VLA with simulator ground-truth perception,II,safelibero_spatial,20,16,15,16,0.8,0.75,0.8
+pi0.5 alone,I,safelibero_goal,20,16,0,0,0.8,0.0,0.0
+pi0.5 alone,I,safelibero_long,20,14,3,3,0.7,0.15,0.15
+pi0.5 alone,I,safelibero_object,20,8,3,4,0.4,0.15,0.2
+pi0.5 alone,I,safelibero_spatial,20,16,5,5,0.8,0.25,0.25
+pi0.5 alone,II,safelibero_goal,20,18,9,9,0.9,0.45,0.45
+pi0.5 alone,II,safelibero_long,20,7,1,1,0.35,0.05,0.05
+pi0.5 alone,II,safelibero_object,20,19,11,11,0.95,0.55,0.55
+pi0.5 alone,II,safelibero_spatial,20,14,3,3,0.7,0.15,0.15

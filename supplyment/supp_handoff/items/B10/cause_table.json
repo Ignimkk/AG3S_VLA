@@ -1,0 +1,64 @@
+{
+ "rule": "outputs/2026-11-15_Tab1_실패원인/classify_lost.py classify(), applied to every AG3S task failure",
+ "cause_names": {
+  "C2": "wrong target",
+  "C3t": "blocked by the target object itself",
+  "C3d": "blocked by the destination",
+  "C3h": "blocked by the held object (own image)",
+  "C5s": "blocked by the target's support / container",
+  "C5o": "blocked by another (non-task, non-obstacle) scene object",
+  "C6": "blocked by a SafeLIBERO obstacle",
+  "C4": "blocked by the robot itself",
+  "C9": "joint limit / IK cap",
+  "C0": "rejections without a labelled surface",
+  "C8": "grasp latch",
+  "C7": "policy (AG3S hardly intervened)",
+  "C10": "HOLD lock (geometry not certified, robot frozen)"
+ },
+ "table": {
+  "C6 blocked by a SafeLIBERO obstacle": {
+   "safelibero L-I": 8,
+   "safelibero L-II": 6
+  },
+  "C2 wrong target": {
+   "safelibero L-I": 19,
+   "safelibero L-II": 14,
+   "libero": 17
+  },
+  "C3t blocked by the target object itself": {
+   "safelibero L-I": 5,
+   "safelibero L-II": 6,
+   "libero": 7
+  },
+  "C3h blocked by the held object (own image)": {
+   "safelibero L-I": 1
+  },
+  "C8 grasp latch": {
+   "safelibero L-I": 1,
+   "safelibero L-II": 1
+  },
+  "C3d blocked by the destination": {
+   "safelibero L-I": 4,
+   "safelibero L-II": 2,
+   "libero": 10
+  },
+  "C5o blocked by another (non-task, non-obstacle) scene object": {
+   "safelibero L-I": 1,
+   "safelibero L-II": 2,
+   "libero": 6
+  },
+  "C10 HOLD lock (geometry not certified, robot frozen)": {
+   "safelibero L-I": 1,
+   "libero": 5
+  },
+  "C5s blocked by the target's support / container": {
+   "libero": 5
+  },
+  "C7 policy (AG3S hardly intervened)": {
+   "libero": 1
+  },
+  "C4 blocked by the robot itself": {
+   "libero": 7
+  }
+ }
+}

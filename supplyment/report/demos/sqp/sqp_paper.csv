@@ -1,0 +1,5 @@
+cls,cell,chunk,stem,call,grasp,status,sqp_iterations,returned,time_budget_hit,ref_min_clearance_mm,out_min_clearance_mm,ref_rows_violating,out_rows_violating,max_joint_dev_deg,final_check,wall_ms
+palm,long-LI-LI,71,safelibero_long_t0_e25,15,latched,FEASIBLE,1,accepted,True,-4.65,5.01,4,0,1.632,EXECUTE,228.2
+palm,long-LII-LII,959,safelibero_long_t2_e6,89,latched,FEASIBLE,1,accepted,True,-5.47,4.92,10,0,8.594,EXECUTE,132.8
+finger,long-LII-LII,1602,safelibero_long_t3_e17,39,latched,OPTIMAL,0,initial,False,16.38,16.38,0,0,0.0,EXECUTE,8.1
+arm,spatial-LII-LII,650,safelibero_spatial_t2_e24,11,closing,FEASIBLE,1,accepted,True,1.78,4.9,0,0,1.337,EXECUTE,127.5

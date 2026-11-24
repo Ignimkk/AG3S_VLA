@@ -1,0 +1,49 @@
+{
+ "episodes": 40,
+ "requests": 2172,
+ "attempts": 84,
+ "attempts_attached": 32,
+ "R1": {
+  "fired": 15,
+  "fired_attached": 2,
+  "fired_not_attached": 13,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_close_run_outcome": {
+   "EMPTY": 4,
+   "EMPTY,HELD": 3,
+   "EMPTY,HELD,PARTIAL": 0,
+   "EMPTY,PARTIAL": 2,
+   "HELD": 5,
+   "HELD,PARTIAL": 1,
+   "PARTIAL": 0
+  },
+  "not_fired_attached": 30,
+  "not_fired_not_attached": 39
+ },
+ "R2": {
+  "fired": 39,
+  "fired_attached": 4,
+  "fired_not_attached": 35,
+  "false_veto_attached_and_episode_success": 0,
+  "fired_close_run_outcome": {
+   "EMPTY": 16,
+   "EMPTY,HELD": 3,
+   "EMPTY,HELD,PARTIAL": 1,
+   "EMPTY,PARTIAL": 11,
+   "HELD": 5,
+   "HELD,PARTIAL": 2,
+   "PARTIAL": 1
+  },
+  "not_fired_attached": 28,
+  "not_fired_not_attached": 17
+ },
+ "close_run_outcome_all": {
+  "EMPTY": 27,
+  "EMPTY,HELD": 5,
+  "EMPTY,HELD,PARTIAL": 1,
+  "EMPTY,PARTIAL": 12,
+  "HELD": 25,
+  "HELD,PARTIAL": 3,
+  "PARTIAL": 11
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "paper_values": {
+  "cost.w_track": 1.0,
+  "cost.w_smooth": 0.05,
+  "cost.w_continuity": 0.5,
+  "cost.w_slack": 1000.0,
+  "cost.w_deflection_rate": 0.0,
+  "reduction.linearization_backoff": 0.005,
+  "horizon.lookahead": "off",
+  "sqp.max_iterations": 3,
+  "sqp.time_budget_ms": 50.0,
+  "sqp.min_iterations": 1,
+  "sqp.trust_radius": 0.15,
+  "sqp.trust_radius_min": 0.01,
+  "sqp.trust_radius_max": 0.6,
+  "sqp.trust_expand": 2.0,
+  "sqp.trust_shrink": 0.5,
+  "sqp.accept_ratio": 0.1,
+  "sqp.passthrough_when_clear": true,
+  "sqp.passthrough_tolerance": 0.0,
+  "sqp.minimal_intervention": null,
+  "safety.violation_tolerance": 0.0
+ },
+ "override": "",
+ "records": [
+  {
+   "cls": "palm",
+   "pool": 480,
+   "cell": "long-LI-LI",
+   "chunk": 71,
+   "stem": "safelibero_long_t0_e25",
+   "call": 15,
+   "obs": 95,
+   "grasp": "latched",
+   "recorded_obstacle_row_violation_mm": 13.78,
+   "recorded_worst_link": "panda_hand",
+   "status": "FEASIBLE",
+   "sqp_iterations": 1,
+   "returned": "accepted",
+   "time_budget_hit": true,
+   "continuity": {
+    "used": true,
+    "source": "feedback",
+    "aligned_from_step": 5,
+    "off_by": null
+   },
+   "wall_ms": 228.2,
+   "ref_min_clearance_mm": -4.65,
+   "out_min_clearance_mm": 5.01,
+   "ref_rows_violating": 4,
+   "out_rows_violating": 0,
+   "final_check": "EXECUTE",
+   "max_joint_dev_deg": 1.632,
+   "candidates": [
+    {
+     "iteration": 1,
+     "merit": 0.0017054598322874396,
+     "violation_m": 0.0,
+     "accepted": true,
+     "step_size_rad": 0.028475717886319973,
+     "trust_radius_rad": 0.15
+    }
+   ],
+   "initial_merit": 4.649398034975759,
+   "passthrough": {
+    "applied": false,
+    "reference_violation_m": 0.004646680984519445,
+    "reason": "collision",
+    "limit_tolerance": 0.2
+   },
+   "limit_overshoot": {
+    "position": 0.0,
+    "velocity": 0.0,
+    "acceleration": 1.50869478854343e-08
+   },
+   "notes": [
+    "time budget 50 ms reached after 1 iteration(s); returning the best iterate so far",
+    "reduction.rows_per_step=24 bound on at least one step; some near-active constraints were not shown to the QP (the final check still sees all of them)"
+   ]
+  },
+  {
+   "cls": "palm",
+   "pool": 480,
+   "cell": "long-LII-LII",
+   "chunk": 959,
+   "stem": "safelibero_long_t2_e6",
+   "call": 89,
+   "obs": 465,
+   "grasp": "latched",
+   "recorded_obstacle_row_violation_mm": 26.53,
+   "recorded_worst_link": "panda_hand",
+   "status": "FEASIBLE",
+   "sqp_iterations": 1,
+   "returned": "accepted",
+   "time_budget_hit": true,
+   "continuity": {
+    "used": true,
+    "source": "feedback",
+    "aligned_from_step": 5,
+    "off_by": null
+   },
+   "wall_ms": 132.8,
+   "ref_min_clearance_mm": -5.47,
+   "out_min_clearance_mm": 4.92,
+   "ref_rows_violating": 10,
+   "out_rows_violating": 0,
+   "final_check": "EXECUTE",
+   "max_joint_dev_deg": 8.594,
+   "candidates": [
+    {
+     "iteration": 1,
+     "merit": 0.08461342973921708,
+     "violation_m": 0.0,
+     "accepted": true,
+     "step_size_rad": 0.14999945272462942,
+     "trust_radius_rad": 0.15
+    }
+   ],
+   "initial_merit": 5.474274372384542,
+   "passthrough": {
+    "applied": false,
+    "reference_violation_m": 0.005466541275048389,
+    "reason": "collision",
+    "limit_tolerance": 0.2
+   },
+   "limit_overshoot": {
+    "position": 0.0,
+    "velocity": 1.1572027165951404e-06,
+    "acceleration": 3.552945775087135e-07
+   },
+   "notes": [
+    "time budget 50 ms reached after 1 iteration(s); returning the best iterate so far",
+    "reduction.rows_per_step=24 bound on at least one step; some near-active constraints were not shown to the QP (the final check still sees all of them)",
+    "limit overshoot (m or m/step): {'position': 0.0, 'velocity': 1e-06, 'acceleration': 0.0}"
+   ]
+  },
+  {
+   "cls": "finger",
+   "pool": 470,
+   "cell": "long-LII-LII",
+   "chunk": 1602,
+   "stem": "safelibero_long_t3_e17",
+   "call": 39,
+   "obs": 215,
+   "grasp": "latched",
+   "recorded_obstacle_row_violation_mm": 8.28,
+   "recorded_worst_link": "panda_rightfinger",
+   "status": "OPTIMAL",
+   "sqp_iterations": 0,
+   "returned": "initial",
+   "time_budget_hit": false,
+   "continuity": {
+    "used": true,
+    "source": "feedback",
+    "aligned_from_step": 5,
+    "off_by": null
+   },
+   "wall_ms": 8.1,
+   "ref_min_clearance_mm": 16.38,
+   "out_min_clearance_mm": 16.38,
+   "ref_rows_violating": 0,
+   "out_rows_violating": 0,
+   "final_check": "EXECUTE",
+   "max_joint_dev_deg": 0.0,
+   "candidates": [],
+   "initial_merit": null,
+   "passthrough": {
+    "applied": true,
+    "reference_violation_m": 0.0,
+    "obstacle_rows": {
+     "tolerance_m": 0.0,
+     "violation_m": 0.0,
+     "worst": {
+      "step": 9,
+      "link": "panda_rightfinger",
+      "obstacle": null,
+      "clearance_m": 0.01638453590767326,
+      "point_m": [
+       0.4657,
+       0.2286,
+       0.1713
+      ],
+      "n_obstacle_rows": 1677,
+      "n_rows": 1700,
+      "n_beneath": 0,
+      "n_object_points": null
+     },
+     "margin_m": 0.015,
+     "patience": {
+      "calls": 6,
+      "blocked_calls": 0,
+      "relaxed": false
+     }
+    },
+    "reason": "clear",
+    "limit_tolerance": 0.2,
+    "limit_overshoot": {},
+    "previous_plan_seam_rad": 0.021045401692390442
+   },
+   "limit_overshoot": {
+    "position": 0.0,
+    "velocity": 0.0,
+    "acceleration": 0.0
+   },
+   "notes": [
+    "T88: the policy chunk has no violation and is inside the limits; passed through unchanged"
+   ]
+  },
+  {
+   "cls": "arm",
+   "pool": 204,
+   "cell": "spatial-LII-LII",
+   "chunk": 650,
+   "stem": "safelibero_spatial_t2_e24",
+   "call": 11,
+   "obs": 75,
+   "grasp": "closing",
+   "recorded_obstacle_row_violation_mm": 23.22,
+   "recorded_worst_link": "panda_link7",
+   "status": "FEASIBLE",
+   "sqp_iterations": 1,
+   "returned": "accepted",
+   "time_budget_hit": true,
+   "continuity": {
+    "used": true,
+    "source": "feedback",
+    "aligned_from_step": 5,
+    "off_by": null
+   },
+   "wall_ms": 127.5,
+   "ref_min_clearance_mm": 1.78,
+   "out_min_clearance_mm": 4.9,
+   "ref_rows_violating": 0,
+   "out_rows_violating": 0,
+   "final_check": "EXECUTE",
+   "max_joint_dev_deg": 1.337,
+   "candidates": [
+    {
+     "iteration": 1,
+     "merit": 0.004101389635278143,
+     "violation_m": 0.0,
+     "accepted": true,
+     "step_size_rad": 0.02334066910559862,
+     "trust_radius_rad": 0.15
+    }
+   ],
+   "initial_merit": 0.007424414787262893,
+   "passthrough": {
+    "applied": false,
+    "reference_violation_m": 0.0,
+    "obstacle_rows": {
+     "tolerance_m": 0.0,
+     "violation_m": 0.013216836729630442,
+     "worst": {
+      "step": 9,
+      "link": "panda_link7",
+      "obstacle": null,
+      "clearance_m": 0.0017831632703695574,
+      "point_m": [
+       0.5275,
+       -0.0008,
+       0.2922
+      ],
+      "n_obstacle_rows": 1592,
+      "n_rows": 1700,
+      "n_beneath": 0,
+      "n_object_points": null
+     },
+     "margin_m": 0.015,
+     "patience": {
+      "calls": 6,
+      "blocked_calls": 1,
+      "relaxed": false
+     }
+    },
+    "reason": "obstacle",
+    "limit_tolerance": 0.2
+   },
+   "limit_overshoot": {
+    "position": 0.0,
+    "velocity": 0.0,
+    "acceleration": 0.0
+   },
+   "notes": [
+    "time budget 50 ms reached after 1 iteration(s); returning the best iterate so far",
+    "reduction.rows_per_step=24 bound on at least one step; some near-active constraints were not shown to the QP (the final check still sees all of them)"
+   ]
+  }
+ ]
+}

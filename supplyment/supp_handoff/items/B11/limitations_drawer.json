@@ -1,0 +1,20 @@
+{
+ "cell": "goal-LI",
+ "stem": "safelibero_goal_t3_e8",
+ "frames": 52,
+ "id_accuracy": 0.0,
+ "selected": {
+  "plate_1": 30,
+  "wine_rack_1": 21,
+  "none": 1
+ },
+ "cabinet_selected": 0,
+ "requests": [
+  0,
+  17,
+  36,
+  59
+ ],
+ "instruction": "open the top drawer and put the bowl inside",
+ "task_success": false
+}

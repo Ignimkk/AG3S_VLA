@@ -1,0 +1,6 @@
+2026-11-17T23:51:02 supp hold queue: HEAD 85a44ce8 V=AG3S-commonto-att-termsoff-pass-zr-ee-hdp-loose2-obst4-pts-nocarve-fh-t100-pe12345811-to0-om15p10s40-ntc-pt6-pg4-hr150-hb-qs-rs-gh156a-fwd-tro cells=[goal spatial long] level I inits 30,31,32,33,34
+2026-11-17T23:51:02 start hold safelibero_goal LI task 0-3 init 30,31,32,33,34
+2026-11-18T00:29:34 done rc=0
+2026-11-18T00:29:34 start hold safelibero_spatial LI task 0-3 init 30,31,32,33,34
+2026-11-18T01:10:12 done rc=0
+2026-11-18T01:10:12 start hold safelibero_long LI task 0-3 init 30,31,32,33,34

@@ -1,0 +1,6 @@
+grasp_state,true_approach,true_grasp,true_lift,true_transport,true_placement
+searching,268,11,4,13,0
+latched,695,5,3,7,0
+closing,394,47,23,185,13
+held,56,43,25,254,59
+placed,27,0,0,0,40

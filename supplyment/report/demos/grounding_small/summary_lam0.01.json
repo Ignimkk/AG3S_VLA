@@ -1,0 +1,149 @@
+{
+ "params": {
+  "lam": 0.01
+ },
+ "random40": {
+  "n": 40,
+  "ag3s": {
+   "iou": [
+    0.363,
+    40
+   ],
+   "prec_frames_with_output": [
+    0.663,
+    40
+   ],
+   "prec_frames_both_output": [
+    0.723,
+    34
+   ],
+   "rec": [
+    0.369,
+    40
+   ],
+   "id": 0.675,
+   "empty": 0
+  },
+  "gsam2": {
+   "iou": [
+    0.398,
+    40
+   ],
+   "prec_frames_with_output": [
+    0.482,
+    34
+   ],
+   "prec_frames_both_output": [
+    0.482,
+    34
+   ],
+   "rec": [
+    0.493,
+    40
+   ],
+   "id": 0.375,
+   "empty": 6
+  },
+  "boot": {
+   "prec": {
+    "diff": 0.241,
+    "ci95": [
+     0.025,
+     0.463
+    ],
+    "frames": 34,
+    "episodes": 27
+   },
+   "rec": {
+    "diff": -0.124,
+    "ci95": [
+     -0.34,
+     0.093
+    ],
+    "frames": 40,
+    "episodes": 32
+   },
+   "iou": {
+    "diff": -0.035,
+    "ci95": [
+     -0.218,
+     0.152
+    ],
+    "frames": 40,
+    "episodes": 32
+   }
+  }
+ },
+ "tuning20": {
+  "n": 20,
+  "ag3s": {
+   "iou": [
+    0.369,
+    20
+   ],
+   "prec_frames_with_output": [
+    0.54,
+    20
+   ],
+   "prec_frames_both_output": [
+    0.63,
+    14
+   ],
+   "rec": [
+    0.375,
+    20
+   ],
+   "id": 0.55,
+   "empty": 0
+  },
+  "gsam2": {
+   "iou": [
+    0.277,
+    20
+   ],
+   "prec_frames_with_output": [
+    0.423,
+    14
+   ],
+   "prec_frames_both_output": [
+    0.423,
+    14
+   ],
+   "rec": [
+    0.387,
+    20
+   ],
+   "id": 0.3,
+   "empty": 6
+  },
+  "boot": {
+   "prec": {
+    "diff": 0.207,
+    "ci95": [
+     0.017,
+     0.413
+    ],
+    "frames": 14,
+    "episodes": 12
+   },
+   "rec": {
+    "diff": -0.012,
+    "ci95": [
+     -0.179,
+     0.154
+    ],
+    "frames": 20,
+    "episodes": 17
+   },
+   "iou": {
+    "diff": 0.093,
+    "ci95": [
+     -0.046,
+     0.24
+    ],
+    "frames": 20,
+    "episodes": 17
+   }
+  }
+ }
+}

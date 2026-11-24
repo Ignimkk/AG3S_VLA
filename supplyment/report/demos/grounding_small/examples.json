@@ -1,0 +1,38 @@
+[
+ {
+  "cell": "long-LI",
+  "stem": "safelibero_long_t3_e28",
+  "call": "51",
+  "ag3s_prec": "0.0",
+  "gsam2_prec": "0.4438138479001135",
+  "ag3s_iou": "0.0",
+  "gsam2_iou": "0.4383408071748879"
+ },
+ {
+  "cell": "spatial-LII",
+  "stem": "safelibero_spatial_t0_e16",
+  "call": "8",
+  "ag3s_prec": "0.9806678962664878",
+  "gsam2_prec": "0.9706838034928844",
+  "ag3s_iou": "0.3880400823595366",
+  "gsam2_iou": "0.9674026784347359"
+ },
+ {
+  "cell": "spatial-LI",
+  "stem": "safelibero_spatial_t2_e8",
+  "call": "9",
+  "ag3s_prec": "0.9973625420331201",
+  "gsam2_prec": "0.622716913731592",
+  "ag3s_iou": "0.2777309956606773",
+  "gsam2_iou": "0.5820897709465234"
+ },
+ {
+  "cell": "object-LII",
+  "stem": "safelibero_object_t1_e15",
+  "call": "1",
+  "ag3s_prec": "0.9834478808705613",
+  "gsam2_prec": "0.0",
+  "ag3s_iou": "0.7077395488783785",
+  "gsam2_iou": "0.0"
+ }
+]

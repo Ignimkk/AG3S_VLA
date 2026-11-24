@@ -1,0 +1,81 @@
+{
+ "layer": 8,
+ "pooled_eval_requests": {
+  "before lift": {
+   "V0": {
+    "acc": 0.8247126436781609,
+    "n": 348,
+    "wrong_won_by_twin": 8,
+    "wrong": 61
+   },
+   "V1": {
+    "acc": 0.8333333333333334,
+    "n": 348,
+    "wrong_won_by_twin": 9,
+    "wrong": 58
+   },
+   "V2": {
+    "acc": 0.8505747126436781,
+    "n": 348,
+    "wrong_won_by_twin": 8,
+    "wrong": 52
+   },
+   "V3": {
+    "acc": 0.8333333333333334,
+    "n": 348,
+    "wrong_won_by_twin": 19,
+    "wrong": 58
+   },
+   "V4": {
+    "acc": 0.8045977011494253,
+    "n": 348,
+    "wrong_won_by_twin": 8,
+    "wrong": 68
+   },
+   "V5": {
+    "acc": 0.8017241379310345,
+    "n": 348,
+    "wrong_won_by_twin": 12,
+    "wrong": 69
+   }
+  },
+  "bowl lifted in the gripper": {
+   "V0": {
+    "acc": 0.1953125,
+    "n": 128,
+    "wrong_won_by_twin": 16,
+    "wrong": 103
+   },
+   "V1": {
+    "acc": 0.25,
+    "n": 128,
+    "wrong_won_by_twin": 16,
+    "wrong": 96
+   },
+   "V2": {
+    "acc": 0.2734375,
+    "n": 128,
+    "wrong_won_by_twin": 13,
+    "wrong": 93
+   },
+   "V3": {
+    "acc": 0.2890625,
+    "n": 128,
+    "wrong_won_by_twin": 16,
+    "wrong": 91
+   },
+   "V4": {
+    "acc": 0.2109375,
+    "n": 128,
+    "wrong_won_by_twin": 18,
+    "wrong": 101
+   },
+   "V5": {
+    "acc": 0.265625,
+    "n": 128,
+    "wrong_won_by_twin": 7,
+    "wrong": 94
+   }
+  }
+ }
+}

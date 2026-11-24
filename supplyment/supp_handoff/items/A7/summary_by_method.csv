@@ -1,0 +1,4 @@
+method,runs,episodes,requests,median_ms,mean_ms,p90_ms,p95_ms,min_ms,max_ms,n_pass,n_corrected,n_hold,vlm_calls,detector_calls
+AG3S,4,28,1468,299.5,383.9,640.4,886.4,224.9,2269.2,1094,374,0,0,0
+AEGIS,4,28,1366,97.0,121.9,133.3,140.7,68.0,14772.0,772,594,0,28,28
+KNOWS*,4,28,1541,261.7,266.0,296.4,308.6,194.1,685.5,1051,490,0,0,1541

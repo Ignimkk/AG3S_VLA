@@ -1,0 +1,16 @@
+reader,true_stage,pred_approach,pred_grasp,pred_lift,pred_transport,pred_placement
+probe argmax,approach,1266,40,72,6,56
+probe argmax,grasp,11,43,51,0,1
+probe argmax,lift,6,1,39,4,5
+probe argmax,transport,20,0,207,167,65
+probe argmax,placement,31,6,14,31,30
+fused (probe x grasp-state filter),approach,1305,27,65,4,39
+fused (probe x grasp-state filter),grasp,30,40,36,0,0
+fused (probe x grasp-state filter),lift,11,4,39,1,0
+fused (probe x grasp-state filter),transport,24,0,150,200,85
+fused (probe x grasp-state filter),placement,28,4,17,31,32
+rule fusion (not reported),approach,1282,106,19,4,29
+rule fusion (not reported),grasp,24,39,42,0,1
+rule fusion (not reported),lift,12,22,16,3,2
+rule fusion (not reported),transport,27,179,86,111,56
+rule fusion (not reported),placement,34,13,8,23,34

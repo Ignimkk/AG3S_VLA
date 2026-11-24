@@ -1,0 +1,13 @@
+robot,config,link,group,source,n_spheres,radius_min_mm,radius_median_mm,radius_max_mm
+Panda,LIBERO / SafeLIBERO evaluation,panda_link1,arm,cuRobo franka.yml collision_spheres,4,55.00,60.00,60.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link2,arm,cuRobo franka.yml collision_spheres,4,55.00,55.00,55.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link3,arm,cuRobo franka.yml collision_spheres,4,50.00,52.00,60.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link4,arm,cuRobo franka.yml collision_spheres,4,52.00,52.00,55.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link5,arm,cuRobo franka.yml collision_spheres,13,22.00,22.00,50.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link6,arm,cuRobo franka.yml collision_spheres,3,45.00,45.00,45.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_link7,arm,cuRobo franka.yml collision_spheres,5,20.00,24.00,45.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_hand,contact: palm,cuRobo franka.yml collision_spheres,18,22.00,22.00,23.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_hand,contact: palm,palm shell (fitted to hand mesh),111,1.89,13.89,34.19
+Panda,LIBERO / SafeLIBERO evaluation,panda_hand,contact: palm,all sources (link total),129,1.89,15.89,34.19
+Panda,LIBERO / SafeLIBERO evaluation,panda_leftfinger,contact: finger,cuRobo franka.yml collision_spheres,2,11.00,11.00,11.00
+Panda,LIBERO / SafeLIBERO evaluation,panda_rightfinger,contact: finger,cuRobo franka.yml collision_spheres,2,11.00,11.00,11.00

@@ -1,0 +1,154 @@
+{
+ "artifact_id": "FS-twin-identity",
+ "status": "MEASURED (offline replay of recorded runs); qualitative example selected by the stated rule",
+ "scope": "LIBERO-Spatial (Panda, frozen pi0.5-LIBERO), held-out tasks 4,6-9 x seeds 7,8,9 = 15 episodes; every scene has two identical akita_black_bowl instances. Offline: does not measure closed-loop SR/SSR.",
+ "panels": {
+  "a-c": {
+   "episode": "gtto-pkgFrssdm-libero9s7-vla_v11ab-AG3S-commonto-att-termsoff-pass-zr-ee-hdp-loose2-obst4-pts-nocarve-fh-t100-pe12345811-to0-om15p10s40-ntc-pt6-pg4-hr150-hb-qs-rs-tro-C/libero_spatial_t8_e0",
+   "t": 20,
+   "twin": "akita_black_bowl_2",
+   "grasp_patch": [
+    10,
+    3
+   ],
+   "maps": {
+    "inherited": {
+     "unit": "last:L8H2",
+     "top_patch": [
+      8,
+      2
+     ],
+     "top_label": "twin"
+    },
+    "selected": {
+     "unit": "last:L12H3",
+     "top_patch": [
+      10,
+      2
+     ],
+     "top_label": "target"
+    }
+   },
+   "map_normalisation": "per-view attention / max, sqrt for display only",
+   "display_crop_rows_cols": [
+    30,
+    190,
+    0,
+    175
+   ],
+   "example_rule": "first held-out pre-grasp head view in (tag, stem, t) order with target and twin >= 64 px whose inherited-unit peak is on the twin and selected-unit peak on the target",
+   "view_counts_inherited_vs_selected": {
+    "other->other": 40,
+    "other->target": 117,
+    "other->twin": 2,
+    "target->other": 6,
+    "target->target": 38,
+    "twin->other": 13,
+    "twin->target": 27
+   },
+   "n_views_both_bowls": 243
+  },
+  "d": {
+   "metric": "E1 = fraction of pre-grasp (call, camera) views whose top-attention patch's majority GT label is the target (target >= 64 px); E2 = same with the twin bowl",
+   "aggregation": "per-episode mean then mean over 15 held-out episodes; 95 % CI = episode bootstrap 2000, seed 20261113 (episodes share scenes across seeds -> CI optimistic)",
+   "values": {
+    "E1": {
+     "R0": {
+      "mean": 0.2538932959999938,
+      "ci95": [
+       0.18245788958418302,
+       0.3302278509705712
+      ],
+      "unit": "last:L8H2"
+     },
+     "R3": {
+      "mean": 0.02151114720887183,
+      "ci95": [
+       0.004035639412997904,
+       0.04368348564086011
+      ],
+      "unit": "mean:L7H7"
+     },
+     "R2": {
+      "mean": 0.5529463561265978,
+      "ci95": [
+       0.49340488623908296,
+       0.6129669803017458
+      ],
+      "unit": "mean:L12H3"
+     },
+     "R4": {
+      "mean": 0.6192930229579644,
+      "ci95": [
+       0.5549444498285542,
+       0.6896623702843879
+      ],
+      "unit": "last:L12H3"
+     }
+    },
+    "E2": {
+     "R0": {
+      "mean": 0.08285375316267765,
+      "ci95": [
+       0.02560207336523126,
+       0.14797140788273508
+      ],
+      "unit": "last:L8H2"
+     },
+     "R3": {
+      "mean": 0.0027777777777777775,
+      "ci95": [
+       0.0,
+       0.008333333333333333
+      ],
+      "unit": "mean:L7H7"
+     },
+     "R2": {
+      "mean": 0.0009259259259259259,
+      "ci95": [
+       0.0,
+       0.0027777777777777775
+      ],
+      "unit": "mean:L12H3"
+     },
+     "R4": {
+      "mean": 0.0018518518518518517,
+      "ci95": [
+       0.0,
+       0.005555555555555555
+      ],
+      "unit": "last:L12H3"
+     }
+    }
+   }
+  },
+  "e": {
+   "metric": "AUROC of cosine to the stored target descriptor: target vs other valid objects, and target vs identical twin; layer 8, head camera, GT-mask regions",
+   "aggregation": "eval requests pooled (476), no CI",
+   "values": {
+    "V0": {
+     "other objects": 0.7826311360278982,
+     "identical twin": 0.8378253740520598
+    },
+    "V1": {
+     "other objects": 0.8998967742716684,
+     "identical twin": 0.8336982243008068
+    }
+   }
+  }
+ },
+ "sources": {
+  "action_head_summary": {
+   "path": "/mnt/dev/AG3S_VLA/outputs/2026-11-13_action_head_intent_selection/summary.json",
+   "sha256": "8f5bc3d680b5a664169904c04304429280f70d3b1fc8c4adf0714eb21929a1e7"
+  },
+  "identity_centering_summary": {
+   "path": "/mnt/dev/AG3S_VLA/outputs/2026-11-13_identity_centering_offline/summary.json",
+   "sha256": "e0c47dcf351b800d99447dfbc4643c57db8a49c22a3c8211d6da4d607f09d701"
+  },
+  "attention_features": "/mnt/dev/AG3S_VLA-storage/results/benchmark/20261113_110ae677_sdm-action-head-attn",
+  "records": "action-head README §8; identity-centering README §6A"
+ },
+ "script": "paper/tools/plotting/supp_twin_identity.py",
+ "not_shown": "close-seed grounding (object under the policy's planned grasp point) is described in the caption only; its replay numbers are in outputs/2026-11-08_PE_경로끝점_identity/README.md"
+}

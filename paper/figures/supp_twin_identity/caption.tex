@@ -1,0 +1,12 @@
+% FS-twin-identity. Source: supp-twin-identity.json (offline replay, LIBERO-Spatial held-out). Generated 2026-11-16.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/supp_twin_identity/supp-twin-identity.pdf}
+  \caption{\textbf{Telling identical objects apart.} Every LIBERO-Spatial scene contains two identical black bowls, one of which is the target.
+  (a)~Held-out policy view: target (blue), its identical twin (orange), and the patch where the policy later closes its gripper (red), obtained from proprioception and camera calibration.
+  (b, c)~Action-query attention on the same view; dashed square = top patch. The unit used before selection (layer~8, head~2) peaks on the twin; the unit selected by the grasp-location score of Eq.~\eqref{eq:headscore} (layer~12, head~3) peaks on the target. The example is the first held-out view (in a fixed order) where the two units disagree in this direction; among the 243 held-out views in which both bowls are visible, this disagreement occurs in 27 and the opposite in none.
+  (d)~Fraction of held-out pre-grasp views (15 episodes, 491 views) whose top patch lies on the target or on the twin, for four ways of choosing the unit; error bars are 95\% episode-bootstrap intervals. Because the score is computed against the instance the policy actually grasps, the selected unit almost never peaks on the twin (0.002), without using pixel labels.
+  (e)~Region descriptors from the policy's hidden states: frame-mean centering separates the target from other objects (AUROC 0.78$\rightarrow$0.90) but not from its identical twin (0.84$\rightarrow$0.83). Identical instances are therefore separated by the policy's action and by depth-separated 3D components, not by appearance.
+  All panels are offline analyses of recorded rollouts with a frozen $\pi_{0.5}$; they do not measure closed-loop success.}
+  \label{fig:supp_twin_identity}
+\end{figure*}

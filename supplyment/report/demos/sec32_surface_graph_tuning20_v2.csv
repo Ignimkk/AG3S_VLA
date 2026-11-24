@@ -1,0 +1,21 @@
+params,category,cell,stem,call,grasp_state,seed_mass_on_target,n_selected,why,iou_R,precision_R,recall_R,target_voxels,pred_voxels_R,ms_build,ms_solve
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t2_e16,49,latched,0.0,2466,,0.0,0.0,0.0,440.0,2466,166.102,31.166
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t2_e19,20,closing,0.0,2403,,0.0,0.0,0.0,426.0,2403,184.677,36.915
+"{""lam"": 0.01}",tuning,object-LII,safelibero_object_t3_e10,3,searching,0.492,217,,0.666,0.978,0.676,313.91063103563107,217,150.91,45.156
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t1_e25,27,latched,0.0,2696,,0.0,0.001,0.002,646.7556092600211,2696,140.623,26.56
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t3_e16,2,searching,0.09,273,,0.0,0.0,0.0,527.4960317460317,273,157.441,54.807
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t1_e7,7,latched,0.656,198,,0.628,0.984,0.635,306.9904761904762,198,173.831,27.955
+"{""lam"": 0.01}",tuning,spatial-LI,safelibero_spatial_t3_e23,49,closing,0.0,330,,0.0,0.0,0.0,475.8333333333333,330,127.924,22.041
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t0_e26,13,latched,0.422,571,,0.96,0.974,0.986,564.1289533995416,571,119.402,23.021
+"{""lam"": 0.01}",tuning,goal-LII,safelibero_goal_t3_e12,49,latched,0.734,166,,0.595,0.985,0.6,272.5071239172808,166,101.981,11.289
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t0_e28,67,latched,0.0,703,,0.0,0.0,0.0,469.18333333333334,703,144.421,21.568
+"{""lam"": 0.01}",tuning,goal-LI,safelibero_goal_t1_e6,3,searching,0.708,397,,0.414,0.983,0.417,935.9224913974914,397,118.757,21.125
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t2_e19,18,closing,0.0,1099,,0.0,0.0,0.0,426.0,1099,191.442,40.015
+"{""lam"": 0.01}",tuning,goal-LII,safelibero_goal_t3_e6,2,searching,0.0,799,,0.0,0.0,0.0,248.9170634920635,799,132.633,34.743
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t1_e25,1,searching,0.326,242,,0.0,0.0,0.0,692.9984626484627,242,156.765,55.998
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t1_e26,14,latched,0.581,543,,0.962,0.978,0.983,540.5332140520297,543,128.341,23.909
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t1_e21,81,closing,0.0,2758,,0.0,0.0,0.0,523.15,2758,171.861,29.238
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t1_e30,2,searching,0.0,248,,0.0,0.0,0.0,186.5,248,179.799,83.899
+"{""lam"": 0.01}",tuning,object-LI,safelibero_object_t2_e7,2,searching,0.0,1488,,0.0,0.0,0.0,418.66666666666663,1488,186.837,52.61
+"{""lam"": 0.01}",tuning,object-LII,safelibero_object_t3_e15,12,closing,0.626,58,,0.187,0.931,0.19,284.3466418385536,58,140.659,22.183
+"{""lam"": 0.01}",tuning,long-LI,safelibero_long_t1_e26,1,searching,0.085,132,,0.0,0.0,0.0,704.2293631205396,132,142.362,46.661

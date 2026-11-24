@@ -1,0 +1,169 @@
+{
+ "source": {
+  "batch": "libero_panda_ag3s",
+  "suite": "LIBERO-Spatial",
+  "task_id": 5,
+  "init_id": 17,
+  "request": 6,
+  "seed": 7,
+  "instruction": "pick up the black bowl on the ramekin and place it on the plate",
+  "grasp_state": "latched",
+  "episode_task_success": false
+ },
+ "grid": {
+  "voxel_m": 0.005,
+  "shape": [
+   128,
+   128,
+   128
+  ],
+  "first_voxel_centre_m": [
+   0.14013906836509704,
+   -0.1457105326652527,
+   -0.19893565505743027
+  ],
+  "arrays": "fine tier of the main field (d_t) and fine target-removed tier, float16 as recorded"
+ },
+ "slice": {
+  "normal_axis": "y",
+  "index": 71,
+  "position_m": 0.2092894673347473,
+  "horizontal_axis": "x",
+  "viewed_along": "+y",
+  "extent_m": [
+   0.362639068365097,
+   0.582639068365097,
+   -0.026435655057430254,
+   0.14356434494256975
+  ],
+  "colour_scale_mm": [
+   -20.0,
+   60.0
+  ]
+ },
+ "ball": {
+  "centre_m": [
+   0.4727724822804032,
+   0.21062748443058238,
+   0.046474073281906336
+  ],
+  "radius_mm": 74.837,
+  "z_min_m": 0.006575474953590258,
+  "pad_mm": 5.0,
+  "support_plane_z_m": 0.001575474953590258,
+  "centre_method": "centroid"
+ },
+ "ownership_record": {
+  "exclusion_method": "ball_owned",
+  "n_seeds_in_ball": 2692,
+  "n_removed": 2540,
+  "n_target_owned": 1842,
+  "n_kept_nontarget": 1,
+  "n_ambiguous": 151,
+  "n_unowned_removed": 698,
+  "n_unowned_kept": 0,
+  "owned": {
+   "tie_voxels": 1.0,
+   "max_dist_voxels": 3.0,
+   "unowned": "remove",
+   "n_target_points": 300,
+   "n_nontarget_points": 1381,
+   "n_nontarget_near": 5
+  }
+ },
+ "nontarget_evidence_record": {
+  "source": "proximity",
+  "n_cloud": 6478,
+  "n_target_dropped": 239,
+  "n_support_dropped": 4858,
+  "proximity_reason": {
+   "why": "points_mismatch",
+   "stand_in_flags": [],
+   "grasp_active": false,
+   "manipulated_state": "visible",
+   "observed_frame": 6,
+   "request_frame": 6
+  },
+  "evidence": {
+   "method": "surface",
+   "shell_mm": 10.0,
+   "tie_mm": 5.0,
+   "applied": false,
+   "n_candidates": 0,
+   "n_protected": 0,
+   "n_dropped": 0,
+   "why": "no_surface_fit (residual 10.0 mm > 4.0 mm (the surface is not a sphere))"
+  },
+  "n_points_owned": 1381,
+  "n_points": 1381
+ },
+ "nontarget_samples_rebuilt": {
+  "count_matches_record": true,
+  "n": 1381
+ },
+ "in_slice_counts": {
+  "removed": 124,
+  "kept_nontarget": 0,
+  "ambiguous": 5,
+  "seeds_d_t": 266,
+  "seeds_d_free": 142
+ },
+ "check_slice": {
+  "removed_d_t_mm": [
+   0.0,
+   0.0
+  ],
+  "removed_d_free_min_median_max_mm": [
+   -7.072,
+   12.245,
+   33.539
+  ],
+  "removed_n_d_free_positive": 101,
+  "removed_n_d_free_negative": 23,
+  "kept_and_ambiguous_n_d_free_zero": 5,
+  "kept_and_ambiguous_n": 5,
+  "n_cells_d_t_le_0": 382,
+  "n_cells_d_free_le_0": 240
+ },
+ "check_3d": {
+  "removed_voxels_d_t": {
+   "n": 2540,
+   "min_mm": 0.0,
+   "median_mm": 0.0,
+   "max_mm": 0.0,
+   "n_zero": 2540,
+   "n_negative": 0
+  },
+  "removed_voxels_d_free": {
+   "n": 2540,
+   "min_mm": -7.072,
+   "median_mm": 14.145,
+   "max_mm": 36.743,
+   "n_zero": 0,
+   "n_negative": 418
+  },
+  "kept_nontarget_d_free": {
+   "n": 1,
+   "min_mm": 0.0,
+   "median_mm": 0.0,
+   "max_mm": 0.0,
+   "n_zero": 1,
+   "n_negative": 0
+  },
+  "ambiguous_d_free": {
+   "n": 151,
+   "min_mm": 0.0,
+   "median_mm": 0.0,
+   "max_mm": 0.0,
+   "n_zero": 151,
+   "n_negative": 0
+  },
+  "n_voxels_d_free_gt_d_t_by_1mm": 416838,
+  "n_voxels_d_free_lt_d_t_by_1mm": 494,
+  "max_gain_mm": 40.977,
+  "min_gain_mm": -7.072,
+  "seeds_outside_ball_changed": 0,
+  "n_seeds_d_t": 74755,
+  "n_seeds_d_free": 72215
+ }
+}
